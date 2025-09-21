@@ -175,7 +175,9 @@ export default function BlogPostPage() {
       if (error) {
         console.error(error);
       } else {
-        const categories = (data?.categories || []).map((cat: any) => cat.name);
+        // Define the correct type at the top
+        interface Category { name: string }
+        const categories = (data?.categories || []).map((cat: Category) => cat.name);
         setPost({ ...data, categories });
       }
     }
