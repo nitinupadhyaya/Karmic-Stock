@@ -1,0 +1,135 @@
+"use client";
+
+import { useState } from "react";
+import { supabase } from "@/lib/supabaseClient";
+import { Button } from "@/components/ui/button";
+import { Inter } from "next/font/google";
+import { motion } from "framer-motion";
+
+const inter = Inter({ subsets: ["latin"] });
+
+export default function AuthPage() {
+  const [email, setEmail] = useState("");
+  const [otp, setOtp] = useState("");
+  const [step, setStep] = useState<"email" | "otp">("email");
+  const [message, setMessage] = useState("");
+  const [error, setError] = useState("");
+
+  // Step 1: Request OTP
+  const handleRequestOtp = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setMessage("");
+    setError("");
+
+    if (!email) {
+      setError("Please enter a valid email.");
+      return;
+    }
+
+    const { error: supabaseError } = await supabase.auth.signInWithOtp({
+      email,
+      options: {
+        shouldCreateUser: true, // auto-register if new
+      },
+    });
+
+    if (supabaseError) {
+      setError(supabaseError.message);
+    } else {
+      setStep("otp");
+      setMessage("We’ve sent a 6-digit code to your email. Enter it below.");
+    }
+  };
+
+  // Step 2: Verify OTP
+  const handleVerifyOtp = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setMessage("");
+    setError("");
+
+    if (!otp) {
+      setError("Please enter the code from your email.");
+      return;
+    }
+
+    const { data, error: supabaseError } = await supabase.auth.verifyOtp({
+      email,
+      token: otp,
+      type: "email", // verifying OTP from email
+    });
+
+    if (supabaseError) {
+      setError(supabaseError.message);
+    } else if (data?.session) {
+      setMessage("Login successful! Redirecting to dashboard...");
+      window.location.href = "/dashboard";
+    }
+  };
+
+  return (
+    <main
+      className={`${inter.className} min-h-screen flex items-center justify-center bg-gradient-to-b from-white to-teal-50 px-6`}
+    >
+      <motion.div
+        initial={{ opacity: 0, y: 40 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.8 }}
+        className="w-full max-w-md bg-white rounded-2xl shadow-lg p-8"
+      >
+        <h1 className="text-3xl font-bold text-gray-900 mb-6 text-center">
+          Sign In to Your Emotional Portfolio
+        </h1>
+
+        {step === "email" && (
+          <form onSubmit={handleRequestOtp} className="flex flex-col gap-4">
+            <input
+              type="email"
+              placeholder="Enter your email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              className="w-full px-4 py-3 rounded-xl border border-gray-300 text-gray-900 focus:outline-none focus:ring-2 focus:ring-teal-400"
+            />
+            <Button
+              type="submit"
+              className="bg-teal-600 text-white rounded-xl py-3 hover:bg-teal-700"
+            >
+              Send OTP
+            </Button>
+          </form>
+        )}
+
+        {step === "otp" && (
+          <form onSubmit={handleVerifyOtp} className="flex flex-col gap-4">
+            <input
+              type="text"
+              placeholder="Enter 6-digit code"
+              value={otp}
+              onChange={(e) => setOtp(e.target.value)}
+              className="w-full px-4 py-3 rounded-xl border border-gray-300 text-gray-900 focus:outline-none focus:ring-2 focus:ring-teal-400 tracking-widest text-center"
+            />
+            <Button
+              type="submit"
+              className="bg-teal-600 text-white rounded-xl py-3 hover:bg-teal-700"
+            >
+              Verify OTP
+            </Button>
+          </form>
+        )}
+
+        {message && (
+          <p className="mt-4 text-green-600 text-center font-medium">{message}</p>
+        )}
+        {error && (
+          <p className="mt-4 text-red-600 text-center font-medium">{error}</p>
+        )}
+
+        <p className="mt-6 text-sm text-gray-500 text-center">
+          {step === "email"
+            ? "You’ll receive a 6-digit code to login securely."
+            : "Didn’t get the code? Check your spam folder."}
+        </p>
+      </motion.div>
+    </main>
+  );
+}
+

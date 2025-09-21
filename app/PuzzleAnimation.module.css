@@ -1,0 +1,43 @@
+.puzzle1 {
+  animation: moveA 2s 1s forwards;
+  transform: translate(-120px,40px);
+}
+.puzzle2 {
+  animation: moveB 2s 1.5s forwards;
+  transform: translate(350px,60px);
+}
+.puzzle3 {
+  animation: moveC 2s 2s forwards;
+  transform: translate(80px,230px);
+}
+.puzzle4 {
+  animation: moveD 2s 2.5s forwards;
+  transform: translate(400px,200px);
+}
+
+@keyframes moveA {
+  to { transform: translate(90px,40px);}
+}
+@keyframes moveB {
+  to { transform: translate(210px,60px);}
+}
+@keyframes moveC {
+  to { transform: translate(160px,150px);}
+}
+@keyframes moveD {
+  to { transform: translate(230px,150px);}
+}
+
+/* People fade-in */
+.person {
+  opacity: 0;
+  animation: fadeIn 0.8s ease forwards;
+}
+.person1 { animation-delay: 2.2s; }
+.person2 { animation-delay: 2.4s; }
+.person3 { animation-delay: 2.6s; }
+.person4 { animation-delay: 2.8s; }
+
+@keyframes fadeIn {
+  to { opacity: 1; }
+}
