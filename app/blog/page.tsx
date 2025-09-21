@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabaseClient";
 
@@ -118,11 +119,15 @@ export default function BlogList() {
             <div className="group rounded-lg border border-teal-100 hover:shadow-xl bg-white p-6 transition cursor-pointer flex flex-col gap-4">
               {blog.cover_url && (
                 // Replace with <Image /> from next/image if possible
-                <img
+               
+                <Image
                   src={blog.cover_url}
                   alt={blog.title}
+                  width={400} // Supply an appropriate width
+                  height={160} // Supply an appropriate height
                   className="object-cover h-40 w-full rounded-md mb-2"
                 />
+
               )}
               <h2 className="text-2xl font-semibold text-teal-700 group-hover:underline">{blog.title}</h2>
               <div className="flex justify-between text-sm text-gray-500">
