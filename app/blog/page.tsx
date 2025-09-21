@@ -1,75 +1,23 @@
-// app/blog/page.tsx
-
-/*
-
 "use client";
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabaseClient";
 
-interface Blog {
+interface CategoryAPI {
+  name: string;
+}
+
+interface BlogAPI {
   id: string;
+  slug: string;
   title: string;
   excerpt: string;
-  slug: string;
   created_at: string;
+  reading_time: number;
   cover_url?: string;
+  categories?: CategoryAPI[];
 }
-
-export default function BlogList() {
-  const [blogs, setBlogs] = useState<Blog[]>([]);
-
-  useEffect(() => {
-    async function fetchBlogs() {
-      const { data, error } = await supabase
-        .from<Blog>("blogs")
-        .select("id, title, excerpt, slug, created_at, cover_url")
-        .order("created_at", { ascending: false });
-
-      if (error) {
-        console.error("Error fetching blogs:", error);
-      } else {
-        setBlogs(data || []);
-      }
-    }
-    fetchBlogs();
-  }, []);
-
-  return (
-    <section className="px-6 py-12 max-w-4xl mx-auto">
-      <h1 className="text-4xl font-bold mb-10 text-gray-700">Latest Reflections</h1>
-      <div className="grid md:grid-cols-2 gap-8">
-        {blogs.map((blog) => (
-          <Link key={blog.id} href={`/blog/${blog.slug}`}>
-            <div className="group rounded-lg border border-teal-100 hover:shadow-xl bg-white p-6 transition cursor-pointer flex flex-col gap-4">
-              {blog.cover_url && (
-                <img
-                  src={blog.cover_url}
-                  alt={blog.title}
-                  className="object-cover h-40 w-full rounded-md mb-2"
-                />
-              )}
-              <h2 className="text-2xl font-semibold text-teal-700 group-hover:underline">{blog.title}</h2>
-              <p className="text-gray-600 mb-2">{blog.excerpt}</p>
-              <span className="text-xs text-gray-400">
-                {new Date(blog.created_at).toLocaleDateString()}
-              </span>
-            </div>
-          </Link>
-        ))}
-      </div>
-    </section>
-  );
-}
-
-*/
-
-"use client";
-
-import Link from "next/link";
-import { useEffect, useState } from "react";
-import { supabase } from "@/lib/supabaseClient";
 
 interface Blog {
   id: string;
@@ -95,7 +43,7 @@ export default function BlogList() {
   useEffect(() => {
     async function fetchCategories() {
       const { data, error } = await supabase.from("categories").select("*");
-      if (!error) setCategories(data || []);
+      if (!error) setCategories(data as Category[]);
     }
     fetchCategories();
   }, []);
@@ -111,6 +59,7 @@ export default function BlogList() {
           excerpt,
           created_at,
           reading_time,
+          cover_url,
           categories:categories(name)
         `)
         .order("created_at", { ascending: false });
@@ -121,9 +70,9 @@ export default function BlogList() {
 
       const { data, error } = await query;
       if (!error) {
-        const blogsWithCats = (data || []).map((b: any) => ({
+        const blogsWithCats: Blog[] = (data as BlogAPI[]).map((b) => ({
           ...b,
-          categories: b.categories?.map((cat: any) => cat.name) || [],
+          categories: b.categories ? b.categories.map((cat) => cat.name) : [],
         }));
         setBlogs(blogsWithCats);
       }
@@ -168,6 +117,7 @@ export default function BlogList() {
           <Link key={blog.id} href={`/blog/${blog.slug}`}>
             <div className="group rounded-lg border border-teal-100 hover:shadow-xl bg-white p-6 transition cursor-pointer flex flex-col gap-4">
               {blog.cover_url && (
+                // Replace with <Image /> from next/image if possible
                 <img
                   src={blog.cover_url}
                   alt={blog.title}
