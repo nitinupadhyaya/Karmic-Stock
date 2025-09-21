@@ -5,7 +5,7 @@ import Link from "next/link";
 import { Inter } from "next/font/google";
 import { Button } from "@/components/ui/button";
 import { motion } from "framer-motion";
-import PuzzleSVG from './PuzzleSVG';
+//import PuzzleSVG from './PuzzleSVG';
 
 const inter = Inter({ subsets: ["latin"] });
 
