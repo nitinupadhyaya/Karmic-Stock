@@ -100,7 +100,20 @@ const pieOptions: ChartOptions<"pie"> = {
     },
   };
 
- const pieData = stocks.length === 0
+ 
+export default function DashboardPage() {
+  const [habits, setHabits] = useState<Habit[]>([]);
+  const [selectedHabitId, setSelectedHabitId] = useState<number | null>(null);
+  const [mood, setMood] = useState<string | null>(null);
+  const [currentHabit, setCurrentHabit] = useState<UserHabit | null>(null);
+  const [habitLog, setHabitLog] = useState<HabitLog | null>(null);
+  const [note, setNote] = useState("");
+
+  const [stocks, setStocks] = useState<UserStock[]>([]);
+  const [totalValue, setTotalValue] = useState(0);
+
+
+  const pieData = stocks.length === 0
   ? demoPieData
   : {
       labels: stocks.map((s) => s.habit_name),
@@ -124,17 +137,7 @@ const pieOptions: ChartOptions<"pie"> = {
       ],
     };
 
-export default function DashboardPage() {
-  const [habits, setHabits] = useState<Habit[]>([]);
-  const [selectedHabitId, setSelectedHabitId] = useState<number | null>(null);
-  const [mood, setMood] = useState<string | null>(null);
-  const [currentHabit, setCurrentHabit] = useState<UserHabit | null>(null);
-  const [habitLog, setHabitLog] = useState<HabitLog | null>(null);
-  const [note, setNote] = useState("");
-
-  const [stocks, setStocks] = useState<UserStock[]>([]);
-  const [totalValue, setTotalValue] = useState(0);
-
+  
   // Verse reflection states
   const [showModal, setShowModal] = useState(false);
   const [verse, setVerse] = useState<Verse | null>(null);
