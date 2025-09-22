@@ -2,6 +2,8 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { useRouter } from 'next/navigation';
+import { supabase } from '@/lib/supabaseClient';
 import { Inter } from "next/font/google";
 import { Button } from "@/components/ui/button";
 import { motion } from "framer-motion";
@@ -16,6 +18,18 @@ const stepVariants = {
 };
 
 export default function Home() {
+
+  const router = useRouter();
+
+  const handleStartTracking = async () => {
+    const { data } = await supabase.auth.getSession();
+    if (data?.session) {
+      router.push("/dashboard");
+    } else {
+      router.push("/auth");
+    }
+  };
+
   return (
     <main className={`${inter.className} bg-white text-gray-900`}>
       {/* Hero Section */}
@@ -43,14 +57,10 @@ export default function Home() {
           transition={{ duration: 1, delay: 0.6 }}
           className="flex gap-4"
         >
-          <Link href="/auth">
-            <Button className="bg-teal-600 text-white rounded-xl px-6 py-3 hover:bg-teal-700">
+            <Button onClick={handleStartTracking}
+              className="bg-teal-600 text-white rounded-xl px-6 py-3 hover:bg-teal-700">
               Start Tracking
             </Button>
-          </Link>
-          <Button variant="outline" className="rounded-xl px-6 py-3 border-gray-300">
-            Learn More
-          </Button>
           <Link href="/blog">
             <Button variant="outline" className="rounded-xl px-6 py-3 border-teal-600 text-teal-600 hover:bg-teal-100">
               Read Our Blogs
@@ -268,7 +278,7 @@ export default function Home() {
           </div>
         </div>
       </section>
-      
+
       {/* Daily Nudges, Testimonials and Footer stay as they are too */}
 
        {/* Testimonials */}
@@ -308,3 +318,5 @@ export default function Home() {
     </main>
   );
 }
+
+
