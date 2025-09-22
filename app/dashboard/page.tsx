@@ -51,6 +51,16 @@ type Verse = {
   source?: string;
 };
 
+type SupabaseStockRow = {
+  id: string;
+  habit_id: string;
+  quantity: number;
+  stock_value: number;
+  awarded_at: string;
+  habit?: { name?: string };
+};
+
+
 type UserStock = {
   id: string;
   habit_id: string;
