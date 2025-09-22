@@ -59,13 +59,7 @@ export default function RootLayout({
                 Building stronger emotional bonds, one nudge at a time.
               </p>
               <p className="text-sm text-gray-900 mb-4">
-                Contact us:{" "}
-                <a
-                  href="mailto:support@relationshipslab.com"
-                  className="text-accent hover:underline"
-                >
-                  support@relationshipslab.com
-                </a>
+                 WhatsApp Us:{" "}+919540964715
               </p>
               <div className="flex space-x-4">
                 <a
