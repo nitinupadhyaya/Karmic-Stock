@@ -94,6 +94,30 @@ const demoPieData = {
 };
 
 const pieOptions: ChartOptions<"pie"> = {
+  const pieData = stocks.length === 0
+  ? demoPieData
+  : {
+      labels: stocks.map((s) => s.habit_name),
+      datasets: [
+        {
+          data: stocks.map((s) => s.quantity * s.stock_value),
+          backgroundColor: [
+            "#34D399",
+            "#60A5FA",
+            "#FBBF24",
+            "#F87171",
+            "#A78BFA",
+            "#F472B6",
+            "#22D3EE",
+            "#EAA6A6",
+            "#9CA3AF",
+            "#6B7280",
+          ],
+          borderWidth: 1,
+        },
+      ],
+    };
+
   responsive: true,
   plugins: {
     legend: { position: "bottom" },
@@ -338,7 +362,8 @@ export default function DashboardPage() {
           {stocks.length === 0 ? (
             <>
               <p className="text-lg text-gray-600 mb-6">Example portfolio: Start building habits to see your real emotional stocks!</p>
-              <Pie data={demoPieData} options={pieOptions} />
+              <Pie data={pieData} options={pieOptions} />
+
             </>
           ) : (
             <div className="md:flex md:space-x-6">
@@ -353,6 +378,7 @@ export default function DashboardPage() {
               <div className="md:flex-1">
                 <div className="text-right text-2xl font-bold text-teal-600 mb-4">Total Portfolio Value: ₹{totalValue}</div>
                 <Pie data={pieData} options={pieOptions} />
+
               </div>
             </div>
           )}
