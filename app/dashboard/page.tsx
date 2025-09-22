@@ -121,13 +121,13 @@ export default function DashboardPage() {
         .eq("user_id", user.id);
 
       if (!error && data && data.length > 0) {
-        const stocksWithHabitName: UserStock[] = data.map((item: any) => ({
-          id: item.id,
-          habit_id: item.habit_id,
-          quantity: item.quantity,
-          stock_value: item.stock_value,
-          awarded_at: item.awarded_at,
-          habit_name: item.habit?.name || "Habit",
+        const stocksWithHabitName: UserStock[] = (data as SupabaseStockRow[]).map((item) => ({
+        id: item.id,
+        habit_id: item.habit_id,
+        quantity: item.quantity,
+        stock_value: item.stock_value,
+        awarded_at: item.awarded_at,
+        habit_name: item.habit?.name || "Habit",
         }));
         setStocks(stocksWithHabitName);
         const total = stocksWithHabitName.reduce(
