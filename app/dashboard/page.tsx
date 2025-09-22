@@ -94,7 +94,13 @@ const demoPieData = {
 };
 
 const pieOptions: ChartOptions<"pie"> = {
-  const pieData = stocks.length === 0
+    responsive: true,
+    plugins: {
+      legend: { position: "bottom" },
+    },
+  };
+
+ const pieData = stocks.length === 0
   ? demoPieData
   : {
       labels: stocks.map((s) => s.habit_name),
@@ -117,12 +123,6 @@ const pieOptions: ChartOptions<"pie"> = {
         },
       ],
     };
-
-  responsive: true,
-  plugins: {
-    legend: { position: "bottom" },
-  },
-};
 
 export default function DashboardPage() {
   const [habits, setHabits] = useState<Habit[]>([]);
