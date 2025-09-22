@@ -1,6 +1,7 @@
 // app/layout.tsx
 import "./globals.css";
 import Image from "next/image";
+import Link from "next/link";
 import { Inter } from "next/font/google";
 import {
   Youtube,
@@ -28,6 +29,7 @@ export default function RootLayout({
         {/* Header */}
         <header className="w-full px-6 py-4 bg-white">
           <div className="max-w-6xl mx-auto flex items-center justify-between">
+            <Link href="https://karmic-stock.vercel.app/">
             <Image
                     src="/Heart.png"
                     alt="The Relationships Lab"
@@ -35,7 +37,7 @@ export default function RootLayout({
                     height={150}
                     className="rounded-2xl"
             />
-            
+            </Link>
             
           </div>
         </header>
@@ -53,10 +55,10 @@ export default function RootLayout({
               <h2 className="text-xl font-bold text-accent mb-2 text-gray-600">
                 The Relationships Lab
               </h2>
-              <p className="text-sm text-muted mb-4 text-gray-600">
+              <p className="text-sm text-muted mb-4 text-gray-900">
                 Building stronger emotional bonds, one nudge at a time.
               </p>
-              <p className="text-sm text-gray-600 mb-4">
+              <p className="text-sm text-gray-900 mb-4">
                 Contact us:{" "}
                 <a
                   href="mailto:support@relationshipslab.com"
