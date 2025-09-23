@@ -8,6 +8,7 @@ import { Inter } from "next/font/google";
 import { Youtube, Linkedin, Facebook } from "lucide-react";
 import { useState, useEffect } from "react";
 import { supabase } from "@/lib/supabaseClient";
+import 'next-pwa/register';
 
 const inter = Inter({ subsets: ["latin"] });
 
