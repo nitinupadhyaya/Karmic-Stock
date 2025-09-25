@@ -1,45 +1,35 @@
 // supabase/functions/sendDailyEmails/index.ts
 import { serve } from "https://deno.land/std@0.181.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
-import { SmtpClient } from "https://deno.land/x/smtp@v0.12.0/mod.ts";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SUPABASE_SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
-const SMTP_HOST = Deno.env.get("SMTP_HOST")!;  // smtp.secureserver.net
-const SMTP_PORT = Number(Deno.env.get("SMTP_PORT")!); // 465 (SSL) or 587 (TLS)
-const SMTP_USER = Deno.env.get("SMTP_USER")!; // admin@therelationshipslab.com
-const SMTP_PASS = Deno.env.get("SMTP_PASS")!; // Your email password
-
-const FROM_EMAIL = "admin@therelationshipslab.com";
-const smtpClient = new SmtpClient();
+const SENDGRID_API_KEY = Deno.env.get("SENDGRID_API_KEY")!;
+const FROM_EMAIL = "nitigna.u@gmail.com";
 
 const supabase = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY);
 
-// Send one email
-async function sendEmail({
-  to,
-  subject,
-  content,
-}: {
-  to: string;
-  subject: string;
-  content: string;
-}) {
-  await smtpClient.connectTLS({
-    hostname: SMTP_HOST,
-    port: SMTP_PORT,
-    username: SMTP_USER,
-    password: SMTP_PASS,
-  });
+async function sendEmail(to: string, subject: string, text: string) {
+  console.log("SendGrid API Key present:", !!Deno.env.get("SENDGRID_API_KEY"));
 
-  await smtpClient.send({
-    from: FROM_EMAIL,
-    to,
-    subject,
-    content,
+  await fetch("https://api.sendgrid.com/v3/mail/send", {
+    method: "POST",
+    headers: {
+      "Authorization": `Bearer ${SENDGRID_API_KEY}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      personalizations: [{ to: [{ email: to }] }],
+      from: { email: FROM_EMAIL },
+      subject,
+      content: [
+        {
+          type: "text/plain",
+          value: text,
+        },
+      ],
+    }),
   });
-
-  await smtpClient.close();
 }
 
 serve(async (req) => {
@@ -52,9 +42,8 @@ serve(async (req) => {
 
     if (userError || !users) throw new Error(userError?.message || "No users");
 
-    const today = new Date();
-    const yesterday = new Date(today);
-    yesterday.setDate(today.getDate() - 1);
+    const yesterday = new Date();
+    yesterday.setDate(yesterday.getDate() - 1);
     const yesterdayISO = yesterday.toISOString();
 
     for (const user of users) {
@@ -105,11 +94,7 @@ Keep up the great work!
 `;
 
       // Send email
-      await sendEmail({
-        to: user.email,
-        subject: "Your Daily Emotional Nudge",
-        content: emailContent,
-      });
+      await sendEmail(user.email, "Your Daily Emotional Nudge", emailContent);
     }
 
     return new Response("Daily emails sent.", { status: 200 });
