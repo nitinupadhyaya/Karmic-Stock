@@ -2,7 +2,7 @@
   "crons": [
     {
       "path": "/api/cron-sendEmails",
-      "schedule": "20 17 * * *"
+      "schedule": "40 17 * * *"
     }
   ]
 }
