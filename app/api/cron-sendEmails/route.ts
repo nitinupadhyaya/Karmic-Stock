@@ -29,7 +29,7 @@ export async function GET(req: Request) {
     }
 
     return NextResponse.json({ success: true, body });
-  } catch (e: any) {
+  } catch (e: unknown) {
     console.error('Unhandled error in cron endpoint:', e?.message ?? e);
     return new Response('Internal Server Error', { status: 500 });
   }
