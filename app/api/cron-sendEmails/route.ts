@@ -1,26 +1,36 @@
 import { NextResponse } from 'next/server';
 
 export async function GET(req: Request) {
-  const AUTH_HEADER = req.headers.get('Authorization');
-  if (AUTH_HEADER !== `Bearer ${process.env.CRON_SECRET}`) {
-    return new Response('Unauthorized', { status: 401 });
-  }
-
-  // Call your Supabase Edge Function URL here
-  const supabaseFunctionUrl = process.env.SUPABASE_SENDDAILYEMAILS_URL!;
-  const supabaseAuthToken = process.env.SUPABASE_SERVICE_ROLE_KEY!;
-
-  const response = await fetch(supabaseFunctionUrl, {
-    method: "GET",
-    headers: {
-      "Authorization": `Bearer ${supabaseAuthToken}`
+  try {
+    const auth = req.headers.get('Authorization');
+    if (auth !== `Bearer ${process.env.CRON_SECRET}`) {
+      return new Response("Unauthorized", { status: 401 });
     }
-  });
 
-  if (response.ok) {
-    return NextResponse.json({ status: 'Emails triggered successfully' });
-  } else {
-    const errorText = await response.text();
-    return new Response(`Failed to trigger emails: ${errorText}`, { status: 500 });
+    const url = process.env.SUPABASE_SENDDAILYEMAILS_URL;
+    const token = process.env.SUPABASE_SERVICE_ROLE_KEY;
+
+    if (!url || !token) {
+      console.error('Missing required env vars:', { url, token });
+      return new Response("Server misconfigured", { status: 500 });
+    }
+
+    const supabaseRes = await fetch(url, {
+      method: "GET",
+      headers: {
+        "Authorization": `Bearer ${token}`,
+      },
+    });
+
+    const body = await supabaseRes.text();
+    if (!supabaseRes.ok) {
+      console.error('Supabase API error:', supabaseRes.status, body);
+      return new Response(`Supabase API error: ${supabaseRes.status} - ${body}`, { status: 500 });
+    }
+
+    return NextResponse.json({ success: true, body });
+  } catch (e: any) {
+    console.error('Unhandled error in cron endpoint:', e?.message ?? e);
+    return new Response('Internal Server Error', { status: 500 });
   }
 }
