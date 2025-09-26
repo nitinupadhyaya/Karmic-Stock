@@ -4,13 +4,5 @@
       "path": "/api/cron-sendEmails",
       "schedule": "30 20 * * *"
     }
-  ],
-  "build": {
-    "env": {},
-    "ignoreBuildStep": false
-  },
-  "functions": {},
-  "excludeFiles": [
-    "supabase/functions/**"
   ]
 }
