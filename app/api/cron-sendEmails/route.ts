@@ -30,7 +30,10 @@ export async function GET(req: Request) {
 
     return NextResponse.json({ success: true, body });
   } catch (e: unknown) {
-    console.error('Unhandled error in cron endpoint:', e?.message ?? e);
-    return new Response('Internal Server Error', { status: 500 });
+  if (e instanceof Error) {
+    console.error('Unhandled error in cron endpoint:', e.message);
+  } else {
+    console.error('Unhandled error in cron endpoint:', e);
   }
+  return new Response('Internal Server Error', { status: 500 });
 }
