@@ -95,8 +95,12 @@ export async function GET(req: Request) {
       failedCount,
       total: users.length,
     });
-  } catch (err: any) {
-    console.error("Error in cron job:", err);
+  } catch (err: unknown) {
+  if (err instanceof Error) {
+    console.error("Error sending emails:", err.message);
     return new Response(`Failed: ${err.message}`, { status: 500 });
   }
+  console.error("Unknown error:", err);
+  return new Response("Failed: Unknown error", { status: 500 });
+}
 }
