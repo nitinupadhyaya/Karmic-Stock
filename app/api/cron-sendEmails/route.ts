@@ -24,7 +24,8 @@ export async function GET(req: Request) {
       .select("id, email");
     if (usersError) throw usersError;
 
-    const since = new Date(Date.now() - 6 * 24 * 60 * 60 * 1000)
+    // Only yesterday’s date
+    const yesterday = new Date(Date.now() - 24 * 60 * 60 * 1000)
       .toISOString()
       .split("T")[0]; // YYYY-MM-DD
 
@@ -39,43 +40,45 @@ export async function GET(req: Request) {
       }
 
       try {
-        // 2. Fetch logs and moods
+        // 2. Fetch notes for yesterday
         const { data: notes } = await supabaseAdmin
           .from("habit_logs")
           .select("log_date, note")
           .eq("user_id", user.id)
-          .gte("log_date", since);
+          .eq("log_date", yesterday);
 
+        // 3. Fetch moods for yesterday
         const { data: moods } = await supabaseAdmin
           .from("mood_checkins")
           .select("log_date, mood")
           .eq("user_id", user.id)
-          .gte("log_date", since);
+          .eq("log_date", yesterday);
 
         if ((!notes || notes.length === 0) && (!moods || moods.length === 0)) {
           skippedCount++;
           continue;
         }
 
-        // 3. Build digest HTML
+        // 4. Build digest HTML
         const digestHtml = `
-          <h2>Your 6-Day Reflection Digest</h2>
+          <h2>Your Daily Reflection Digest</h2>
+          <p>Here’s a summary of your reflections for <b>${yesterday}</b>.</p>
           <h3>Notes</h3>
-          <ul>${notes?.map((n) => `<li>${n.log_date}: ${n.note || "—"}</li>`).join("") || "<li>None</li>"}</ul>
+          <ul>${notes?.map((n) => `<li>${n.note || "—"}</li>`).join("") || "<li>None</li>"}</ul>
           <h3>Moods</h3>
-          <ul>${moods?.map((m) => `<li>${m.log_date}: ${m.mood}</li>`).join("") || "<li>None</li>"}</ul>
+          <ul>${moods?.map((m) => `<li>${m.mood}</li>`).join("") || "<li>None</li>"}</ul>
         `;
 
-        // 4. Send email
+        // 5. Send email
         await sgMail.send({
           from: {
             email: "digest@therelationshipslab.com",
             name: "The Relationships Lab",
           },
           to: user.email,
-          subject: "🌱 Your 6-Day Habit Digest",
+          subject: "🌿 Your Daily Reflection Digest",
           html: digestHtml,
-          text: "Here’s your 6-day digest of moods & notes. Open in HTML email client to view details.",
+          text: `Daily digest for ${yesterday}.\n\nNotes: ${notes?.map((n) => n.note).join(", ") || "None"}\nMoods: ${moods?.map((m) => m.mood).join(", ") || "None"}`,
         });
 
         sentCount++;
