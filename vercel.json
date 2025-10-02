@@ -2,7 +2,10 @@
   "crons": [
     {
       "path": "/api/cron-sendEmails",
-      "schedule": "00 20 * * *"
+      "schedule": "00 20 * * *",
+      "headers": {
+        "Authorization": "Bearer super-secure-token-here"
+      }
     }
   ]
 }
