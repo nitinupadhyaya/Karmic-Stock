@@ -18,7 +18,7 @@ export async function GET(req: Request) {
   }
 
   try {
-    // 1. Get all active users from auth.users
+    // 1. Get all active users
     const { data: users, error: usersError } = await supabaseAdmin
       .from("auth.users")
       .select("id, email");
@@ -36,28 +36,25 @@ export async function GET(req: Request) {
       }
 
       try {
-        // 2. Fetch last 6 days of notes for this user
-        const since = new Date();
-        since.setDate(since.getDate() - 6);
-
+        // 2. Fetch last 6 entries for this user
         const { data: logs, error: logsError } = await supabaseAdmin
           .from("daily_entries")
           .select("log_date, note")
           .eq("user_id", user.id)
-          .gte("log_date", since.toISOString().split("T")[0])
-          .order("log_date", { ascending: false });
+          .order("created_at", { ascending: false })
+          .limit(6);
 
         if (logsError) throw logsError;
 
-        if (!logs || logs.length === 0) {
+        if (!logs || logs.length < 6) {
           skippedCount++;
-          continue;
+          continue; // Only send if user has at least 6 entries
         }
 
         // 3. Build digest HTML
         const digestHtml = `
           <h2>Your Reflection Digest</h2>
-          <p>Here’s your log summary for the last 6 days.</p>
+          <p>Here’s your last 6 reflections.</p>
           <ul>
             ${logs
               .map(
