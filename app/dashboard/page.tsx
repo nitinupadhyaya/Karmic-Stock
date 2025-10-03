@@ -681,31 +681,48 @@ useEffect(() => {
             Todays totals — Credits: <strong>{todayCredits}</strong> | Debits: <strong>{todayDebits}</strong>
           </p>
 
-          <ul className="space-y-2">
-            {dailyEntries
-              .filter((entry) => entry.user_habit_id === currentHabit.id)
-              .map((entry) => {
-                // determine display time: prefer entry_time if present, otherwise created_at
-                const timeStr = hasEntryTime(entry) ? entry.entry_time : (entry.created_at ?? "");
-                return (
-                  <li key={entry.id} className="p-3 border rounded bg-gray-50 flex justify-between">
-                    <div>
-                      <p className="text-sm text-gray-800">{entry.note ?? "(Mood / empty note)"}</p>
-                      <p className="text-xs text-gray-500">
-                        {timeStr ? new Date(timeStr).toLocaleString() : ""}
-                      </p>
-                    </div>
-                    <span
-                      className={`font-semibold ${
-                        (entry.credits ?? 0) > 0 ? "text-green-600" : (entry.debits ?? 0) > 0 ? "text-red-600" : ""
-                      }`}
-                    >
-                      {(entry.credits ?? 0) > 0 ? `+${entry.credits}` : (entry.debits ?? 0) > 0 ? `-${entry.debits}` : ""}
-                    </span>
-                  </li>
-                );
+         <ul className="space-y-2">
+          {dailyEntries
+            .filter((entry) => entry.user_habit_id === currentHabit.id)
+            .slice(-6)   // 👈 only show last 6
+            .map((entry) => {
+            // determine display time: prefer entry_time if present, otherwise created_at
+            const timeStr = hasEntryTime(entry)
+              ? entry.entry_time
+              : (entry.created_at ?? "");
+              return (
+              <li
+                key={entry.id}
+                className="p-3 border rounded bg-gray-50 flex justify-between"
+                >
+              <div>
+              <p className="text-sm text-gray-800">
+              {entry.note ?? "(Mood / empty note)"}
+                </p>
+                <p className="text-xs text-gray-500">
+                  {timeStr ? new Date(timeStr).toLocaleString() : ""}
+                </p>
+              </div>
+              <span
+              className={`font-semibold ${
+              (entry.credits ?? 0) > 0
+                ? "text-green-600"
+                : (entry.debits ?? 0) > 0
+                ? "text-red-600"
+                : ""
+                }`}
+              >
+              {(entry.credits ?? 0) > 0
+              ? `+${entry.credits}`
+              : (entry.debits ?? 0) > 0
+              ? `-${entry.debits}`
+              : ""}
+              </span>
+              </li>
+              );
               })}
-          </ul>
+            </ul>
+
         </section>
       )}
 
