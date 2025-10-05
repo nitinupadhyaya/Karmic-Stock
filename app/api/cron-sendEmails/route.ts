@@ -1,4 +1,5 @@
 // app/api/cron-sendEmails/route.ts
+// app/api/cron-sendEmails/route.ts
 import { NextResponse } from "next/server";
 import sgMail from "@sendgrid/mail";
 import { createClient } from "@supabase/supabase-js";
