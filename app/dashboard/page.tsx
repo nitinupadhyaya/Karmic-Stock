@@ -657,13 +657,14 @@ useEffect(() => {
           <p className="text-sm text-gray-600 mb-4">
             Stage {currentHabit.stage} • Days Completed: {dateDiffDays(currentHabit.start_date, todayISO()) + 1} / 6
           </p>
+          {/*
           <p className="text-sm text-gray-600 mb-2">
             Working on: <span className="text-emerald-600">{currentHabit.habits?.name}</span>
           </p>
           <p className="text-sm text-gray-500 mb-4">
             Days Completed: {Math.min(dateDiffDays(currentHabit.start_date, todayISO()), 6)} / 6
           </p>
-
+           */}
           <textarea
             value={note}
             onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) => setNote(e.target.value)}
