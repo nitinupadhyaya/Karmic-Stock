@@ -654,6 +654,15 @@ useEffect(() => {
           <h2 className="text-lg font-semibold mb-2">
             Current Habit: <span className="text-emerald-600">{currentHabit.habits?.name}</span>
           </h2>
+          <p className="text-sm text-gray-600 mb-4">
+            Stage {currentHabit.stage} • Days Completed: {dateDiffDays(currentHabit.start_date, todayISO()) + 1} / 6
+          </p>
+          <p className="text-sm text-gray-600 mb-2">
+            Working on: <span className="text-emerald-600">{currentHabit.habits?.name}</span>
+          </p>
+          <p className="text-sm text-gray-500 mb-4">
+            Days Completed: {Math.min(dateDiffDays(currentHabit.start_date, todayISO()), 6)} / 6
+          </p>
 
           <textarea
             value={note}
@@ -726,7 +735,7 @@ useEffect(() => {
         </section>
       )}
 
-      {/* Daily Log / aggregated actions */}
+      {/* Daily Log / aggregated actions 
       {currentHabit && (
         <section className="bg-white p-6 rounded-xl shadow mb-8">
           <h2 className="text-lg font-semibold mb-2">
@@ -769,7 +778,8 @@ useEffect(() => {
           </button>
         </section>
       )}
-
+      */}
+      
       {/* Verse Reflection Modal */}
       {showModal && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
@@ -892,3 +902,4 @@ useEffect(() => {
     </main>
   );
 }
+
