@@ -693,7 +693,7 @@ useEffect(() => {
          <ul className="space-y-2">
           {dailyEntries
             .filter((entry) => entry.user_habit_id === currentHabit.id)
-            //.slice(-6)   // 👈 only show last 6
+            .slice(-6)   // 👈 only show last 6
             .map((entry) => {
             // determine display time: prefer entry_time if present, otherwise created_at
             const timeStr = hasEntryTime(entry)
