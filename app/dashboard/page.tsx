@@ -20,7 +20,6 @@ type DailyEntryInsert = Database["public"]["Tables"]["daily_entries"]["Insert"];
 type Verse = Database["public"]["Tables"]["verses"]["Row"];
 type UserStockRow = Database["public"]["Tables"]["user_stocks"]["Row"];
 
-// Join for stocks (we'll shape this safely)
 type UserStockWithJoin = UserStockRow & {
   user_habits?: {
     id?: string;
@@ -56,17 +55,12 @@ const demoPieData = {
 };
 const pieOptions: ChartOptions<"pie"> = { responsive: true, plugins: { legend: { position: "bottom" } } };
 
-// ================
-// Helpers
-// ================
+// Helper: get current date ISO string
 const todayISO = () => new Date().toISOString().split("T")[0];
+
+// Helper: get days difference (int)
 const dateDiffDays = (start: string, end: string) =>
   Math.floor((new Date(end).getTime() - new Date(start).getTime()) / (1000 * 60 * 60 * 24));
-
-// Type guard to detect entry_time on fetched rows (some generated types may be stale)
-//function hasEntryTime(e: DailyEntryRow | Record<string, unknown>): e is DailyEntryRow & { entry_time: string } {
-//  return Object.prototype.hasOwnProperty.call(e, "entry_time") && typeof (e as any).entry_time === "string";
-//}
 
 function hasEntryTime(
   e: DailyEntryRow | Record<string, unknown>
@@ -77,7 +71,6 @@ function hasEntryTime(
   );
 }
 
-
 // Safe getters for unknown/raw objects returned by supabase .select with nested joins
 function getString(v: unknown): string | null {
   return typeof v === "string" ? v : null;
@@ -86,39 +79,65 @@ function getNumber(v: unknown): number | null {
   return typeof v === "number" ? v : null;
 }
 
-// ========================
+// Helper: habit completed or locked?
+const isHabitCompleted = (habit: UserHabitWithHabit | null): boolean => {
+  if (!habit) return true; // no habit means no logging allowed
+  const daysDone = dateDiffDays(habit.start_date, todayISO()) + 1;
+  return daysDone > 6 || habit.is_active === false;
+};
+
+// Add completed habit as stock
+const addCompletedHabitToStocks = async (completedHabit: UserHabitWithHabit) => {
+  const { data: userAuth } = await supabase.auth.getUser();
+  const userId = userAuth?.user?.id ?? null;
+  if (!userId) return;
+
+  const quantity = 108;
+  const stock_value = 6;
+
+  const { error } = await supabase
+    .from("user_stocks")
+    .insert([
+      {
+        user_id: userId,
+        user_habit_id: completedHabit.id,
+        quantity,
+        stock_value,
+        awarded_at: new Date().toISOString(),
+      },
+    ]);
+  if (error) {
+    console.error("Failed to insert completed habit as stock:", error);
+    alert("Stock portfolio update failed.");
+  }
+};
+
 // Main Component
-// ========================
 export default function DashboardPage() {
-  // Core app state
+  // Core state
   const [habits, setHabits] = useState<Habit[]>([]);
   const [userHabits, setUserHabits] = useState<UserHabitWithHabit[]>([]);
   const [currentHabit, setCurrentHabit] = useState<UserHabitWithHabit | null>(null);
 
-  // dailyEntries is the list of entries (notes, credit/debit events, reflections) for the user
   const [dailyEntries, setDailyEntries] = useState<DailyEntryRow[]>([]);
-  const [, setDailyEntry] = useState<DailyEntryRow | null>(null); // optional single "current aggregated" (kept for backward compatibility)
+  const [, setDailyEntry] = useState<DailyEntryRow | null>(null);
   const [note, setNote] = useState<string>("");
   const [mood, setMood] = useState<string | null>(null);
 
   const [selectedHabitId, setSelectedHabitId] = useState<string | null>(null);
 
-  // Verse / reflection timer
   const [showModal, setShowModal] = useState(false);
   const [verse, setVerse] = useState<Verse | null>(null);
   const [timerSec, setTimerSec] = useState<number>(360);
   const [canClaim, setCanClaim] = useState(false);
   const timerRef = useRef<number | null>(null);
 
-  // Stocks / portfolio
   const [stocks, setStocks] = useState<UserStockWithJoin[]>([]);
   const [totalValue, setTotalValue] = useState<number>(0);
 
-  // UI totals for today (aggregated)
   const [todayCredits, setTodayCredits] = useState<number>(0);
   const [todayDebits, setTodayDebits] = useState<number>(0);
 
-  // Utility: recalc today's totals for current habit (or all if no currentHabit)
   const recalcTodayTotals = (entries: DailyEntryRow[], habitId?: string | null) => {
     const today = todayISO();
     const filtered = entries.filter((e) => e.log_date === today && (!habitId || e.user_habit_id === habitId));
@@ -128,7 +147,7 @@ export default function DashboardPage() {
     setTodayDebits(debitsSum);
   };
 
-  // ---------------- Fetch Habits ----------------
+  // Fetch habits
   useEffect(() => {
     supabase
       .from("habits")
@@ -140,7 +159,7 @@ export default function DashboardPage() {
       });
   }, []);
 
-  // ---------------- Fetch User Habits ----------------
+  // Fetch user habits
   useEffect(() => {
     const fetchUserHabits = async () => {
       const { data: userData } = await supabase.auth.getUser();
@@ -158,100 +177,96 @@ export default function DashboardPage() {
         return;
       }
       if (data) {
-        // data should be typed but may come with nested arrays; coerce safely
-        const typedData = data as unknown as UserHabitWithHabit[];
+        const typedData = data as UserHabitWithHabit[];
         setUserHabits(typedData);
 
         const active = typedData.find((uh) => uh.is_active !== false);
         if (active) {
           setCurrentHabit(active);
           setSelectedHabitId(active.habit_id);
+        } else {
+          setCurrentHabit(null);
+          setSelectedHabitId(null);
         }
       }
     };
     fetchUserHabits();
   }, []);
 
-  // ---------------- Fetch Portfolio ----------------
-// ---------------- Fetch Portfolio ----------------
-useEffect(() => {
-  const fetchPortfolio = async () => {
-    const { data: userData } = await supabase.auth.getUser();
-    const userId = userData?.user?.id ?? null;
-    if (!userId) return;
+  // Fetch stocks portfolio
+  useEffect(() => {
+    const fetchPortfolio = async () => {
+      const { data: userData } = await supabase.auth.getUser();
+      const userId = userData?.user?.id ?? null;
+      if (!userId) return;
 
-    const { data: stocksData, error } = await supabase
-      .from("user_stocks")
-      .select("id, user_id, userhabitid, quantity, stock_value, awarded_at, user_habits(habits(name))")
-      .eq("user_id", userId);
+      const { data: stocksData, error } = await supabase
+        .from("user_stocks")
+        .select("id, user_id, userhabitid, quantity, stock_value, awarded_at, user_habits(habits(name))")
+        .eq("user_id", userId);
 
-    if (error) {
-      console.error("Error fetching stocks:", error);
-      return;
-    }
-
-    if (stocksData) {
-      const mappedData: UserStockWithJoin[] = (stocksData as Record<string, unknown>[]).map((raw) => {
-        const id = getString(raw["id"]) ?? "";
-        const user_id = getString(raw["user_id"]) ?? "";
-        const user_habit_id = getString(raw["userhabitid"]) ?? getString(raw["user_habit_id"]) ?? null;
-        const quantity = getNumber(raw["quantity"]) ?? 0;
-        const stock_value = getNumber(raw["stock_value"]) ?? 0;
-        const awarded_at = getString(raw["awarded_at"]) ?? null;
-
-        // parse user_habits with nested habits
-
-        let user_habits: UserStockWithJoin["user_habits"] = null;
-        const uhRaw = raw["user_habits"];
-
-        if (Array.isArray(uhRaw) && uhRaw.length > 0) {
-          const firstUH = uhRaw[0] as Record<string, unknown>;
-          const habitsRaw = firstUH["habits"];
-
-          let habitObj: { name?: string | null } | null = null;
-          if (Array.isArray(habitsRaw) && habitsRaw.length > 0) {
-            const firstHabit = habitsRaw[0] as Record<string, unknown>;
-            habitObj = { name: getString(firstHabit["name"]) ?? null };
-          }
-
-      user_habits = [
-        {
-        id: getString(firstUH["id"]) ?? undefined,
-        user_id: getString(firstUH["user_id"]) ?? undefined,
-        habit_id: getString(firstUH["habit_id"]) ?? undefined,
-        stage: getNumber(firstUH["stage"]) ?? undefined,
-        start_date: getString(firstUH["start_date"]) ?? undefined,
-        end_date: getString(firstUH["end_date"]) ?? null,
-        is_active: Boolean(firstUH["is_active"]),
-        shares_allocated: getNumber(firstUH["shares_allocated"]) ?? null,
-        created_at: getString(firstUH["created_at"]) ?? null,
-        habits: habitObj ? [habitObj] : null,
-        },
-      ];
+      if (error) {
+        console.error("Error fetching stocks:", error);
+        return;
       }
 
-        return {
-          id,
-          user_id,
-          user_habit_id,
-          quantity,
-          stock_value,
-          awarded_at,
-          user_habits,
-        };
-      });
+      if (stocksData) {
+        const mappedData: UserStockWithJoin[] = (stocksData as Record<string, unknown>[]).map((raw) => {
+          const id = typeof raw["id"] === "string" ? raw["id"] : "";
+          const user_id = typeof raw["user_id"] === "string" ? raw["user_id"] : "";
+          const user_habit_id = typeof raw["userhabitid"] === "string" ? raw["userhabitid"] : null;
+          const quantity = typeof raw["quantity"] === "number" ? raw["quantity"] : 0;
+          const stock_value = typeof raw["stock_value"] === "number" ? raw["stock_value"] : 0;
+          const awarded_at = typeof raw["awarded_at"] === "string" ? raw["awarded_at"] : null;
 
-      setStocks(mappedData);
-      const total = mappedData.reduce((s, it) => s + it.quantity * it.stock_value, 0);
-      setTotalValue(total);
-    }
-  };
+          let user_habits: UserStockWithJoin["user_habits"] = null;
+          const uhRaw = raw["user_habits"];
 
-  fetchPortfolio();
-}, []);
+          if (Array.isArray(uhRaw) && uhRaw.length > 0) {
+            const firstUH = uhRaw[0] as Record<string, unknown>;
+            const habitsRaw = firstUH["habits"];
 
+            let habitObj: { name?: string | null } | null = null;
+            if (Array.isArray(habitsRaw) && habitsRaw.length > 0) {
+              const firstHabit = habitsRaw[0] as Record<string, unknown>;
+              habitObj = { name: typeof firstHabit["name"] === "string" ? firstHabit["name"] : null };
+            }
 
-  // --------------- Fetch a verse --------------------
+            user_habits = [
+              {
+                id: typeof firstUH["id"] === "string" ? firstUH["id"] : undefined,
+                user_id: typeof firstUH["user_id"] === "string" ? firstUH["user_id"] : undefined,
+                habit_id: typeof firstUH["habit_id"] === "string" ? firstUH["habit_id"] : undefined,
+                stage: typeof firstUH["stage"] === "number" ? firstUH["stage"] : undefined,
+                start_date: typeof firstUH["start_date"] === "string" ? firstUH["start_date"] : undefined,
+                end_date: typeof firstUH["end_date"] === "string" ? firstUH["end_date"] : null,
+                is_active: Boolean(firstUH["is_active"]),
+                shares_allocated: typeof firstUH["shares_allocated"] === "number" ? firstUH["shares_allocated"] : null,
+                created_at: typeof firstUH["created_at"] === "string" ? firstUH["created_at"] : null,
+                habits: habitObj ? [habitObj] : null,
+              },
+            ];
+          }
+
+          return {
+            id,
+            user_id,
+            user_habit_id,
+            quantity,
+            stock_value,
+            awarded_at,
+            user_habits,
+          };
+        });
+        setStocks(mappedData);
+        const total = mappedData.reduce((sum, stock) => sum + (stock.quantity ?? 0) * (stock.stock_value ?? 0), 0);
+        setTotalValue(total);
+      }
+    };
+    fetchPortfolio();
+  }, []);
+
+  // Fetch verse & set
   useEffect(() => {
     const fetchVerse = async () => {
       const { data, error } = await supabase.from("verses").select("*").limit(1).single();
@@ -259,13 +274,12 @@ useEffect(() => {
         console.error("Error fetching verse:", error);
         return;
       }
-      if (data) setVerse(data as Verse);
+      setVerse(data as Verse);
     };
     fetchVerse();
   }, []);
 
-  // ---------------- Fetch Daily Entries ----------------
-  // fetch all entries for user (we'll filter in UI per habit/day)
+  // Fetch daily entries, filtered later by habit/day
   useEffect(() => {
     const fetchEntries = async () => {
       const { data: userData } = await supabase.auth.getUser();
@@ -284,20 +298,22 @@ useEffect(() => {
       }
 
       if (data) {
-        // coerce to DailyEntryRow[] (the generated type may or may not include entry_time)
-        const typed = data as unknown as DailyEntryRow[];
+        const typed = data as DailyEntryRow[];
         setDailyEntries(typed);
         recalcTodayTotals(typed, currentHabit?.id ?? null);
       }
     };
-
     fetchEntries();
-    // also refresh when currentHabit changes so totals update
   }, [currentHabit]);
 
-  // ---------------- Add Note (insert) ----------------
+  // --- HANDLE NOTE SAVE ---
   const handleSaveNote = async (isCredit: boolean) => {
     if (!note.trim()) return alert("Please enter a note.");
+    if (!currentHabit) return alert("No active habit selected");
+    if (isHabitCompleted(currentHabit)) {
+      alert("This habit stage is complete! Select a new habit to continue.");
+      return;
+    }
 
     const { data: userData } = await supabase.auth.getUser();
     const userId = userData?.user?.id;
@@ -319,14 +335,10 @@ useEffect(() => {
       return alert("❌ Could not save note. Try again.");
     }
 
-    // update client-side state
     setDailyEntries((prev) => [data as DailyEntryRow, ...prev]);
-    // recalc totals for today
     recalcTodayTotals([data as DailyEntryRow, ...dailyEntries], currentHabit?.id ?? null);
-    // clear note
     setNote("");
 
-    // trigger email (digest) for new note
     try {
       const email = userData?.user?.email ?? null;
       if (email) {
@@ -337,11 +349,16 @@ useEffect(() => {
     }
   };
 
-  // ---------------- Save Daily Log (reflection + note) ----------------
+  // --- SAVE DAILY LOG (reflection + note) ---
   const saveDailyLog = async () => {
     if (!currentHabit) return alert("No habit selected");
     if (!note.trim()) return alert("Please write a reflection before saving.");
     if (note.length > 1000) return alert("Reflection too long. Max 1000 chars.");
+
+    if (isHabitCompleted(currentHabit)) {
+      alert("This habit stage is complete! Select a new habit to continue.");
+      return;
+    }
 
     try {
       const { data: userAuth } = await supabase.auth.getUser();
@@ -380,9 +397,20 @@ useEffect(() => {
         await sendLogEmail(userId, email);
       }
 
+      // Habit completion check & handling
       const daysDone = dateDiffDays(currentHabit!.start_date, todayISO()) + 1;
       if (daysDone >= 6) {
         alert(`🎉 Stage ${currentHabit!.stage} completed! Next stage unlocked.`);
+
+        await supabase
+          .from("user_habits")
+          .update({ is_active: false, end_date: todayISO() })
+          .eq("id", currentHabit!.id);
+
+        await addCompletedHabitToStocks(currentHabit!);
+
+        setCurrentHabit(null);
+        setSelectedHabitId(null);
       }
     } catch (err) {
       console.error(err);
@@ -390,7 +418,7 @@ useEffect(() => {
     }
   };
 
-  // ---------------- Send Daily Log Email ----------------
+  // --- Send daily email ---
   const sendLogEmail = async (userId: string, email: string) => {
     const sixDaysAgo = new Date(Date.now() - 5 * 24 * 60 * 60 * 1000).toISOString().split("T")[0];
     const { data: notes } = await supabase
@@ -409,9 +437,14 @@ useEffect(() => {
     });
   };
 
-  // ---------------- Log Mood (insert single mood entry) ----------------
+  // --- Log Mood ---
   const logMood = async (emoji: string) => {
     if (!currentHabit) return;
+    if (isHabitCompleted(currentHabit)) {
+      alert("This habit stage is complete! Select a new habit to continue.");
+      return;
+    }
+
     const { data: userData } = await supabase.auth.getUser();
     const userId = userData?.user?.id;
     if (!userId) return;
@@ -438,7 +471,7 @@ useEffect(() => {
     recalcTodayTotals([...(data ? [data as DailyEntryRow] : []), ...dailyEntries], currentHabit?.id ?? null);
   };
 
-  // ---------------- Habit locking & selection ----------------
+  // --- Lock Habit (select habit) ---
   const lockHabit = async (habit: Habit) => {
     if (currentHabit) {
       const daysPassed = dateDiffDays(currentHabit.start_date, todayISO());
@@ -485,10 +518,13 @@ useEffect(() => {
     }
   };
 
-  // ---------------- Add credit/debit events (used by the +Credit / +Debit buttons) ----------------
-  // We now insert a delta row for each button press
+  // --- Add credit/debit with guard ---
   const addCreditForCurrentHabit = async (noteText: string | null = null, amount = 1) => {
     if (!currentHabit) return alert("No active habit selected");
+    if (isHabitCompleted(currentHabit)) {
+      alert("This habit stage is complete! Select a new habit to continue.");
+      return;
+    }
     const { data: userData } = await supabase.auth.getUser();
     const userId = userData?.user?.id;
     if (!userId) return alert("Please log in");
@@ -522,6 +558,10 @@ useEffect(() => {
 
   const addDebitForCurrentHabit = async (noteText: string | null = null, amount = 1) => {
     if (!currentHabit) return alert("No active habit selected");
+    if (isHabitCompleted(currentHabit)) {
+      alert("This habit stage is complete! Select a new habit to continue.");
+      return;
+    }
     const { data: userData } = await supabase.auth.getUser();
     const userId = userData?.user?.id;
     if (!userId) return alert("Please log in");
@@ -553,9 +593,13 @@ useEffect(() => {
     }
   };
 
-  // ---------------- Claim reflection credits (from verse modal) ----------------
+  // --- Claim reflection credits guard ---
   const claimReflectionCredits = async () => {
     if (!currentHabit) return alert("No active habit");
+    if (isHabitCompleted(currentHabit)) {
+      alert("This habit stage is complete! Select a new habit to continue.");
+      return;
+    }
     const additionalCredits = 6;
     const { data: userData } = await supabase.auth.getUser();
     const userId = userData?.user?.id;
@@ -595,7 +639,7 @@ useEffect(() => {
     alert(`✅ +${additionalCredits} credits awarded for reflection`);
   };
 
-  // ---------------- Stage unlocking calculation ----------------
+  // --- Unlock stage calculation ---
   const unlockedStage = (() => {
     let maxStage = 1;
     userHabits.forEach((uh) => {
@@ -605,27 +649,27 @@ useEffect(() => {
     return maxStage;
   })();
 
-  // ---------------- Pie Chart data (unchanged) ----------------
+  // --- PieChart data ---
   const pieData =
-  stocks.length === 0
-    ? demoPieData
-    : {
-        labels: stocks.map((s) => {
-          const uh = s.user_habits?.[0]; // first user_habit if exists
-          const habit = uh?.habits?.[0]; // first habit inside user_habit
-          return habit?.name ?? "Habit";
-        }),
-        datasets: [
-          {
-            data: stocks.map((s) => (s.quantity ?? 0) * (s.stock_value ?? 0)),
-            backgroundColor: stocks.map(
-              (_, idx) => demoStocks[idx % demoStocks.length].color
-            ),
-          },
-        ],
-      };
+    stocks.length === 0
+      ? demoPieData
+      : {
+          labels: stocks.map((s) => {
+            const uh = s.user_habits?.[0];
+            const habit = uh?.habits?.[0];
+            return habit?.name ?? "Habit";
+          }),
+          datasets: [
+            {
+              data: stocks.map((s) => (s.quantity ?? 0) * (s.stock_value ?? 0)),
+              backgroundColor: stocks.map(
+                (_, idx) => demoStocks[idx % demoStocks.length].color
+              ),
+            },
+          ],
+        };
 
-  // ---------------- Render ----------------
+  // --- Render ---
   return (
     <main className="p-6 bg-gradient-to-b from-slate-50 to-slate-100 min-h-screen">
       {/* Portfolio */}
@@ -640,7 +684,11 @@ useEffect(() => {
         <h2 className="text-lg font-semibold mb-4">How do you feel?</h2>
         <div className="flex justify-center gap-4">
           {["😃", "🙂", "😐", "😔", "😭"].map((m) => (
-            <button key={m} onClick={() => logMood(m)} className={`text-3xl ${mood === m ? "ring-2 ring-emerald-500" : ""}`}>
+            <button
+              key={m}
+              onClick={() => logMood(m)}
+              className={`text-3xl ${mood === m ? "ring-2 ring-emerald-500" : ""}`}
+            >
               {m}
             </button>
           ))}
@@ -648,8 +696,8 @@ useEffect(() => {
         {mood && <p className="mt-2 text-emerald-600">Mood logged: {mood}</p>}
       </section>
 
-      {/* Daily Notes Section */}
-      {currentHabit && (
+      {/* Habit Notes and Actions */}
+      {currentHabit && !isHabitCompleted(currentHabit) ? (
         <section className="bg-white p-6 rounded-xl shadow mb-8">
           <h2 className="text-lg font-semibold mb-2">
             Current Habit: <span className="text-emerald-600">{currentHabit.habits?.name}</span>
@@ -657,14 +705,7 @@ useEffect(() => {
           <p className="text-sm text-gray-600 mb-4">
             Stage {currentHabit.stage} • Days Completed: {dateDiffDays(currentHabit.start_date, todayISO()) + 1} / 6
           </p>
-          {/*
-          <p className="text-sm text-gray-600 mb-2">
-            Working on: <span className="text-emerald-600">{currentHabit.habits?.name}</span>
-          </p>
-          <p className="text-sm text-gray-500 mb-4">
-            Days Completed: {Math.min(dateDiffDays(currentHabit.start_date, todayISO()), 6)} / 6
-          </p>
-           */}
+
           <textarea
             value={note}
             onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) => setNote(e.target.value)}
@@ -673,16 +714,10 @@ useEffect(() => {
           />
 
           <div className="flex gap-4 mb-4">
-            <button
-              className="px-4 py-2 bg-emerald-500 text-white rounded"
-              onClick={() => handleSaveNote(true)}
-            >
+            <button className="px-4 py-2 bg-emerald-500 text-white rounded" onClick={() => handleSaveNote(true)}>
               + Credit
             </button>
-            <button
-              className="px-4 py-2 bg-red-500 text-white rounded"
-              onClick={() => handleSaveNote(false)}
-            >
+            <button className="px-4 py-2 bg-red-500 text-white rounded" onClick={() => handleSaveNote(false)}>
               + Debit
             </button>
           </div>
@@ -691,7 +726,7 @@ useEffect(() => {
             Todays totals — Credits: <strong>{todayCredits}</strong> | Debits: <strong>{todayDebits}</strong>
           </p>
 
-         <ul className="space-y-2">
+          <ul className="space-y-2">
           {dailyEntries
             .filter((entry) => entry.user_habit_id === currentHabit.id)
             .slice(0,6)   // 👈 only show last 6
@@ -734,53 +769,16 @@ useEffect(() => {
             </ul>
 
         </section>
+      ) : (
+        currentHabit && (
+          <section className="bg-white p-6 rounded-xl shadow mb-8 text-center text-gray-600">
+            <p>This habit is complete. Please select a new habit to continue logging.</p>
+          </section>
+        )
       )}
 
-      {/* Daily Log / aggregated actions 
-      {currentHabit && (
-        <section className="bg-white p-6 rounded-xl shadow mb-8">
-          <h2 className="text-lg font-semibold mb-2">
-            Current Habit: <span className="text-emerald-600">{currentHabit.habits?.name}</span>
-          </h2>
-          <p className="text-sm text-gray-600 mb-4">
-            Stage {currentHabit.stage} • Days Completed: {dateDiffDays(currentHabit.start_date, todayISO()) + 1} / 6
-          </p>
-          <p className="text-sm text-gray-600 mb-2">
-            Working on: <span className="text-emerald-600">{currentHabit.habits?.name}</span>
-          </p>
-          <p className="text-sm text-gray-500 mb-4">
-            Days Completed: {Math.min(dateDiffDays(currentHabit.start_date, todayISO()), 6)} / 6
-          </p>
+      {/* Remaining UI unchanged (verse modal, reflection trigger, stages, etc.) */}
 
-          <div className="flex gap-4 mb-4">
-            <button
-              className="px-4 py-2 bg-emerald-500 text-white rounded"
-              onClick={() => addCreditForCurrentHabit(null, 1)}
-            >
-              + Credit
-            </button>
-            <button
-              className="px-4 py-2 bg-red-500 text-white rounded"
-              onClick={() => addDebitForCurrentHabit(null, 1)}
-            >
-              + Debit
-            </button>
-          </div>
-
-          <p className="mb-4 text-sm text-slate-500">
-            Credits today (all notes): {todayCredits} | Debits today (all notes): {todayDebits}
-          </p>
-
-          <button
-            onClick={saveDailyLog}
-            className="px-6 py-2 bg-blue-600 text-white rounded shadow hover:bg-blue-700"
-          >
-            Save Daily Log (save reflection note & possible +6 credits)
-          </button>
-        </section>
-      )}
-      */}
-      
       {/* Verse Reflection Modal */}
       {showModal && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
@@ -870,6 +868,7 @@ useEffect(() => {
         </button>
       </section>
 
+
       {/* Stages */}
       {[1, 2, 3].map((stage, idx) => {
         const isUnlocked = stage <= unlockedStage;
@@ -885,17 +884,31 @@ useEffect(() => {
               Stage {stage} {isUnlocked ? "" : "🔒"}
             </h3>
             <div className="grid sm:grid-cols-2 gap-4">
-              {habits.filter((h) => h.stage === stage).map((habit) => (
-                <div
-                  key={habit.id}
-                  onClick={() => isUnlocked && lockHabit(habit)}
-                  className={`p-4 rounded-lg border ${isUnlocked ? "hover:bg-emerald-50 cursor-pointer" : "cursor-not-allowed opacity-60"}`}
-                >
-                  <p className="font-medium">{habit.name}</p>
-                  <p className="text-sm text-slate-500">{habit.description}</p>
-                  {selectedHabitId === habit.id && <p className="text-xs text-emerald-600">✔ Selected</p>}
-                </div>
-              ))}
+              {habits
+                .filter((h) => h.stage === stage)
+                .map((habit) => {
+                  const userHabit = userHabits.find((uh) => uh.habit_id === habit.id && uh.is_active !== false);
+                  const daysDone = userHabit ? dateDiffDays(userHabit.start_date, todayISO()) + 1 : 0;
+                  const locked = userHabit && (daysDone > 6 || userHabit.is_active === false);
+                  return (
+                    <div
+                      key={habit.id}
+                      onClick={() => !locked && isUnlocked && lockHabit(habit)}
+                      className={`p-4 rounded-lg border ${
+                        isUnlocked
+                          ? locked
+                            ? "cursor-not-allowed opacity-50"
+                            : "cursor-pointer hover:bg-emerald-50"
+                          : "cursor-not-allowed opacity-60"
+                      }`}
+                    >
+                      <p className="font-medium">{habit.name}</p>
+                      <p className="text-sm text-slate-500">{habit.description}</p>
+                      {selectedHabitId === habit.id && <p className="text-xs text-emerald-600">✔ Selected</p>}
+                      {locked && <p className="text-xs text-red-500">Locked / Completed</p>}
+                    </div>
+                  );
+                })}
             </div>
           </motion.div>
         );
