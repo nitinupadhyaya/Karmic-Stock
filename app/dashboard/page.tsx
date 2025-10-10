@@ -325,7 +325,7 @@ export default function DashboardPage() {
 
   const { data: stocksData, error } = await supabase
     .from("user_stocks")
-    .select("id, user_id, userhabitid, quantity, stock_value, awarded_at, user_habits(habits(name))")
+    .select("id, user_id, user_habit_id, quantity, stock_value, awarded_at, user_habits(habits(name))")
     .eq("user_id", userId);
 
   if (error) {
@@ -338,7 +338,7 @@ export default function DashboardPage() {
   return {
     id: typeof raw["id"] === "string" ? raw["id"] : "",
     user_id: typeof raw["user_id"] === "string" ? raw["user_id"] : "",
-    user_habit_id: typeof raw["userhabitid"] === "string" ? raw["userhabitid"] : null,
+    user_habit_id: typeof raw["user_habit_id"] === "string" ? raw["user_habit_id"] : null,
     quantity: typeof raw["quantity"] === "number" ? raw["quantity"] : 0,
     stock_value: typeof raw["stock_value"] === "number" ? raw["stock_value"] : 0,
     awarded_at: typeof raw["awarded_at"] === "string" ? raw["awarded_at"] : null,
