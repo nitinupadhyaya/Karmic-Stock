@@ -92,25 +92,100 @@ const addCompletedHabitToStocks = async (completedHabit: UserHabitWithHabit) => 
   const userId = userAuth?.user?.id ?? null;
   if (!userId) return;
 
-  const quantity = 108;
-  const stock_value = 6;
+  // Query sum of credits and debits for the habit's duration
+  const { data: sums, error: sumsError } = await supabase
+    .from("daily_entries")
+    .select("sum_credits:sum(credits), sum_debits:sum(debits)")
+    .eq("user_id", userId)
+    .eq("user_habit_id", completedHabit.id)
+    .gte("log_date", completedHabit.start_date!)
+    .lte("log_date", completedHabit.end_date! || todayISO())
+    .single();
 
-  const { error } = await supabase
+  if (sumsError) {
+    console.error("Error fetching credits/debits sums:", sumsError);
+    return;
+  }
+
+  const totalCredits = typeof sums?.sum_credits === "number" ? sums.sum_credits : 0;
+  const totalDebits = typeof sums?.sum_debits === "number" ? sums.sum_debits : 0;
+  const netValue = Math.max(totalCredits - totalDebits, 0);
+  const quantity = 108; // or adjust as you see fit
+
+  const { error: insertError } = await supabase
     .from("user_stocks")
     .insert([
       {
         user_id: userId,
         user_habit_id: completedHabit.id,
         quantity,
-        stock_value,
+        stock_value: netValue,
         awarded_at: new Date().toISOString(),
       },
     ]);
-  if (error) {
-    console.error("Failed to insert completed habit as stock:", error);
-    alert("Stock portfolio update failed.");
+
+  if (insertError) {
+    console.error("Failed to insert completed habit as stock:", insertError);
+  } else {
+    console.log("Inserted completed habit stock with dynamic value:", netValue);
   }
 };
+
+const syncCompletedHabitsToStocks = async () => {
+  // Get current user
+  const { data: userData } = await supabase.auth.getUser();
+  const userId = userData?.user?.id ?? null;
+  if (!userId) return;
+
+  // 1. Fetch completed habits with end_date and is_active = false
+  const { data: completedHabits, error: habitsError } = await supabase
+    .from("user_habits")
+    .select("id, start_date, end_date, is_active")
+    .eq("user_id", userId)
+    .not("end_date", "is", null)  // end_date IS NOT NULL
+    .eq("is_active", false);
+
+  if (habitsError) {
+    console.error("Error fetching completed habits for sync:", habitsError);
+    return;
+  }
+  if (!completedHabits || completedHabits.length === 0) return; // Nothing to sync
+
+  // 2. Fetch stocks to check which habits already have stocks
+  const { data: stocksData, error: stocksError } = await supabase
+    .from("user_stocks")
+    .select("user_habit_id")
+    .eq("user_id", userId);
+
+  if (stocksError) {
+    console.error("Error fetching stocks for sync:", stocksError);
+    return;
+  }
+
+  const stockedHabitIds = new Set(stocksData?.map((s) => s.user_habit_id) ?? []);
+
+  // 3. For each completed habit missing a stock, insert one
+  for (const habit of completedHabits) {
+    if (!stockedHabitIds.has(habit.id)) {
+      // Insert with defaults; adjust quantity/stock_value as per your app logic
+      const { error: insertError } = await supabase.from("user_stocks").insert([
+        {
+          user_id: userId,
+          user_habit_id: habit.id,
+          quantity: 108,
+          stock_value: 6,
+          awarded_at: new Date().toISOString(),
+        },
+      ]);
+      if (insertError) {
+        console.error(`Failed to insert stock for habit ${habit.id}:`, insertError);
+      } else {
+        console.log(`Inserted stock for completed habit ${habit.id}`);
+      }
+    }
+  }
+};
+
 
 // Main Component
 export default function DashboardPage() {
@@ -146,6 +221,15 @@ export default function DashboardPage() {
     setTodayCredits(creditsSum);
     setTodayDebits(debitsSum);
   };
+
+
+  useEffect(() => {
+  const initialize = async () => {
+    await syncCompletedHabitsToStocks();
+    await fetchPortfolio();
+  };
+  initialize();
+}, []);
 
   // Fetch habits
   useEffect(() => {
@@ -194,75 +278,60 @@ export default function DashboardPage() {
   }, []);
 
   // Fetch stocks portfolio
+
+  const fetchPortfolio = async () => {
+  const { data: userData } = await supabase.auth.getUser();
+  const userId = userData?.user?.id ?? null;
+  if (!userId) return;
+
+  const { data: stocksData, error } = await supabase
+    .from("user_stocks")
+    .select("id, user_id, userhabitid, quantity, stock_value, awarded_at, user_habits(habits(name))")
+    .eq("user_id", userId);
+
+  if (error) {
+    console.error("Error fetching stocks:", error);
+    return;
+  }
+
+  if (stocksData) {
+    const mappedData: UserStockWithJoin[] = (stocksData as Record<string, unknown>[]).map((raw) => {
+  return {
+    id: typeof raw["id"] === "string" ? raw["id"] : "",
+    user_id: typeof raw["user_id"] === "string" ? raw["user_id"] : "",
+    user_habit_id: typeof raw["userhabitid"] === "string" ? raw["userhabitid"] : null,
+    quantity: typeof raw["quantity"] === "number" ? raw["quantity"] : 0,
+    stock_value: typeof raw["stock_value"] === "number" ? raw["stock_value"] : 0,
+    awarded_at: typeof raw["awarded_at"] === "string" ? raw["awarded_at"] : null,
+    user_habits: Array.isArray(raw["user_habits"]) && raw["user_habits"].length > 0
+      ? [
+          {
+            id: getString(raw["user_habits"][0]["id"]),
+            user_id: getString(raw["user_habits"][0]["user_id"]),
+            habit_id: getString(raw["user_habits"][0]["habit_id"]),
+            stage: getNumber(raw["user_habits"][0]["stage"]),
+            start_date: getString(raw["user_habits"][0]["start_date"]),
+            end_date: getString(raw["user_habits"][0]["end_date"]) ?? null,
+            is_active: Boolean(raw["user_habits"][0]["is_active"]),
+            shares_allocated: getNumber(raw["user_habits"][0]["shares_allocated"]),
+            created_at: getString(raw["user_habits"][0]["created_at"]),
+            habits: Array.isArray(raw["user_habits"][0]["habits"]) && raw["user_habits"][0]["habits"].length > 0
+              ? [{ name: getString(raw["user_habits"][0]["habits"][0]["name"]) ?? null }]
+              : null,
+          },
+        ]
+      : null,
+  } as UserStockWithJoin;  // <-- explicit cast here
+});
+;
+    setStocks(mappedData);
+    const total = mappedData.reduce((sum, stock) => sum + (stock.quantity ?? 0) * (stock.stock_value ?? 0), 0);
+    setTotalValue(total);
+  }
+};
+
   useEffect(() => {
-    const fetchPortfolio = async () => {
-      const { data: userData } = await supabase.auth.getUser();
-      const userId = userData?.user?.id ?? null;
-      if (!userId) return;
-
-      const { data: stocksData, error } = await supabase
-        .from("user_stocks")
-        .select("id, user_id, userhabitid, quantity, stock_value, awarded_at, user_habits(habits(name))")
-        .eq("user_id", userId);
-
-      if (error) {
-        console.error("Error fetching stocks:", error);
-        return;
-      }
-
-      if (stocksData) {
-        const mappedData: UserStockWithJoin[] = (stocksData as Record<string, unknown>[]).map((raw) => {
-          const id = typeof raw["id"] === "string" ? raw["id"] : "";
-          const user_id = typeof raw["user_id"] === "string" ? raw["user_id"] : "";
-          const user_habit_id = typeof raw["userhabitid"] === "string" ? raw["userhabitid"] : null;
-          const quantity = typeof raw["quantity"] === "number" ? raw["quantity"] : 0;
-          const stock_value = typeof raw["stock_value"] === "number" ? raw["stock_value"] : 0;
-          const awarded_at = typeof raw["awarded_at"] === "string" ? raw["awarded_at"] : null;
-
-          let user_habits: UserStockWithJoin["user_habits"] = null;
-          const uhRaw = raw["user_habits"];
-
-          if (Array.isArray(uhRaw) && uhRaw.length > 0) {
-            const firstUH = uhRaw[0] as Record<string, unknown>;
-            const habitsRaw = firstUH["habits"];
-
-            let habitObj: { name?: string | null } | null = null;
-            if (Array.isArray(habitsRaw) && habitsRaw.length > 0) {
-              const firstHabit = habitsRaw[0] as Record<string, unknown>;
-              habitObj = { name: typeof firstHabit["name"] === "string" ? firstHabit["name"] : null };
-            }
-
-            user_habits = [
-              {
-                id: typeof firstUH["id"] === "string" ? firstUH["id"] : undefined,
-                user_id: typeof firstUH["user_id"] === "string" ? firstUH["user_id"] : undefined,
-                habit_id: typeof firstUH["habit_id"] === "string" ? firstUH["habit_id"] : undefined,
-                stage: typeof firstUH["stage"] === "number" ? firstUH["stage"] : undefined,
-                start_date: typeof firstUH["start_date"] === "string" ? firstUH["start_date"] : undefined,
-                end_date: typeof firstUH["end_date"] === "string" ? firstUH["end_date"] : null,
-                is_active: Boolean(firstUH["is_active"]),
-                shares_allocated: typeof firstUH["shares_allocated"] === "number" ? firstUH["shares_allocated"] : null,
-                created_at: typeof firstUH["created_at"] === "string" ? firstUH["created_at"] : null,
-                habits: habitObj ? [habitObj] : null,
-              },
-            ];
-          }
-
-          return {
-            id,
-            user_id,
-            user_habit_id,
-            quantity,
-            stock_value,
-            awarded_at,
-            user_habits,
-          };
-        });
-        setStocks(mappedData);
-        const total = mappedData.reduce((sum, stock) => sum + (stock.quantity ?? 0) * (stock.stock_value ?? 0), 0);
-        setTotalValue(total);
-      }
-    };
+   
     fetchPortfolio();
   }, []);
 
@@ -403,11 +472,14 @@ export default function DashboardPage() {
         alert(`🎉 Stage ${currentHabit!.stage} completed! Next stage unlocked.`);
 
         await supabase
-          .from("user_habits")
-          .update({ is_active: false, end_date: todayISO() })
-          .eq("id", currentHabit!.id);
+        .from("user_habits")
+        .update({ is_active: false, end_date: todayISO() })
+        .eq("id", currentHabit!.id);
 
         await addCompletedHabitToStocks(currentHabit!);
+        console.log("Completed habit stock added, fetching updated portfolio...");
+
+        await fetchPortfolio();
 
         setCurrentHabit(null);
         setSelectedHabitId(null);
@@ -650,24 +722,26 @@ export default function DashboardPage() {
   })();
 
   // --- PieChart data ---
-  const pieData =
-    stocks.length === 0
-      ? demoPieData
-      : {
-          labels: stocks.map((s) => {
-            const uh = s.user_habits?.[0];
-            const habit = uh?.habits?.[0];
-            return habit?.name ?? "Habit";
-          }),
-          datasets: [
-            {
-              data: stocks.map((s) => (s.quantity ?? 0) * (s.stock_value ?? 0)),
-              backgroundColor: stocks.map(
-                (_, idx) => demoStocks[idx % demoStocks.length].color
-              ),
-            },
-          ],
-        };
+  const hasValidStocks = stocks.length > 0 && stocks.some(s => (s.quantity ?? 0) > 0 && (s.stock_value ?? 0) > 0);
+
+  const pieData = !hasValidStocks
+  ? demoPieData
+  : {
+      labels: stocks.map((s) => {
+        const uh = s.user_habits?.[0];
+        const habit = uh?.habits?.[0];
+        return habit?.name ?? "Habit";
+      }),
+      datasets: [
+        {
+          data: stocks.map((s) => (s.quantity ?? 0) * (s.stock_value ?? 0)),
+          backgroundColor: stocks.map(
+            (_, idx) => demoStocks[idx % demoStocks.length].color
+          ),
+        },
+      ],
+    };
+
 
   // --- Render ---
   return (
