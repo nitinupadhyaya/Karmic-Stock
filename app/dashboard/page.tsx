@@ -152,16 +152,30 @@ const syncCompletedHabitsToStocks = async () => {
   if (!completedHabits || completedHabits.length === 0) return; // Nothing to sync
 
   // 2. Fetch existing stocks to check which habits already have stocks
+
   const { data: stocksData, error: stocksError } = await supabase
-    .from("user_stocks")
-    .select("user_habit_id")
-    .eq("user_id", userId);
+    .from('user_stocks')
+    .select(`
+      id,
+      user_id,
+      user_habit_id,
+      quantity,
+      stock_value,
+      awarded_at,
+      user_habits (
+      habits (
+        name
+      )
+    )
+  `)
+    .eq('user_id', userId);
+
 
   if (stocksError) {
     console.error("Error fetching stocks for sync:", stocksError);
     return;
   }
-
+  console.log("Stocks data fetched:", stocksData); // Add this line
   const stockedHabitIds = new Set(stocksData?.map((s) => s.user_habit_id) ?? []);
 
   // 3. For each completed habit missing a stock, insert one with dynamic stock_value
@@ -783,7 +797,9 @@ export default function DashboardPage() {
       {/* Portfolio */}
       <section className="bg-white p-6 rounded-xl shadow mb-8">
         <h2 className="text-xl font-bold mb-4">📊 Habit Stock Portfolio</h2>
-        <Pie data={pieData} options={pieOptions} />
+        
+        <Pie key={`${stocks.length}-${totalValue}`} data={pieData} options={pieOptions} />
+
         <p className="mt-2 text-right font-semibold text-teal-600">Total Value: ₹{totalValue}</p>
       </section>
 
