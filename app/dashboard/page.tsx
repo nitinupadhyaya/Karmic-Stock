@@ -92,7 +92,6 @@ const addCompletedHabitToStocks = async (completedHabit: UserHabitWithHabit) => 
   const userId = userAuth?.user?.id ?? null;
   if (!userId) return;
 
-  // Query sum of credits and debits for the habit's duration
   const { data: sums, error: sumsError } = await supabase
     .from("daily_entries")
     .select("sum_credits:sum(credits), sum_debits:sum(debits)")
@@ -110,11 +109,10 @@ const addCompletedHabitToStocks = async (completedHabit: UserHabitWithHabit) => 
   const totalCredits = typeof sums?.sum_credits === "number" ? sums.sum_credits : 0;
   const totalDebits = typeof sums?.sum_debits === "number" ? sums.sum_debits : 0;
   const netValue = Math.max(totalCredits - totalDebits, 0);
-  const quantity = 108; // or adjust as you see fit
+  const quantity = 108;
 
-  const { error: insertError } = await supabase
-    .from("user_stocks")
-    .insert([
+  try {
+    const { error: insertError } = await supabase.from("user_stocks").insert([
       {
         user_id: userId,
         user_habit_id: completedHabit.id,
@@ -123,21 +121,23 @@ const addCompletedHabitToStocks = async (completedHabit: UserHabitWithHabit) => 
         awarded_at: new Date().toISOString(),
       },
     ]);
-
-  if (insertError) {
-    console.error("Failed to insert completed habit as stock:", insertError);
-  } else {
-    console.log("Inserted completed habit stock with dynamic value:", netValue);
+    if (insertError && insertError.code !== "23505") {
+      // Ignore unique violation errors but log others
+      console.error("Failed to insert completed habit as stock:", insertError);
+    } else {
+      console.log("Inserted completed habit stock with dynamic value:", netValue);
+    }
+  } catch (err) {
+    console.error("Insert error:", err);
   }
 };
 
 const syncCompletedHabitsToStocks = async () => {
-  // Get current user
   const { data: userData } = await supabase.auth.getUser();
   const userId = userData?.user?.id ?? null;
   if (!userId) return;
 
-  // 1. Fetch completed habits with end_date and is_active = false
+  // 1. Fetch completed habits with non-null end_date and inactive status
   const { data: completedHabits, error: habitsError } = await supabase
     .from("user_habits")
     .select("id, start_date, end_date, is_active")
@@ -151,7 +151,7 @@ const syncCompletedHabitsToStocks = async () => {
   }
   if (!completedHabits || completedHabits.length === 0) return; // Nothing to sync
 
-  // 2. Fetch stocks to check which habits already have stocks
+  // 2. Fetch existing stocks to check which habits already have stocks
   const { data: stocksData, error: stocksError } = await supabase
     .from("user_stocks")
     .select("user_habit_id")
@@ -164,23 +164,48 @@ const syncCompletedHabitsToStocks = async () => {
 
   const stockedHabitIds = new Set(stocksData?.map((s) => s.user_habit_id) ?? []);
 
-  // 3. For each completed habit missing a stock, insert one
+  // 3. For each completed habit missing a stock, insert one with dynamic stock_value
   for (const habit of completedHabits) {
     if (!stockedHabitIds.has(habit.id)) {
-      // Insert with defaults; adjust quantity/stock_value as per your app logic
-      const { error: insertError } = await supabase.from("user_stocks").insert([
-        {
-          user_id: userId,
-          user_habit_id: habit.id,
-          quantity: 108,
-          stock_value: 6,
-          awarded_at: new Date().toISOString(),
-        },
-      ]);
-      if (insertError) {
-        console.error(`Failed to insert stock for habit ${habit.id}:`, insertError);
-      } else {
-        console.log(`Inserted stock for completed habit ${habit.id}`);
+      // Calculate dynamic stock_value from credits and debits for that habit
+      const { data: sums, error: sumsError } = await supabase
+        .from("daily_entries")
+        .select("sum_credits:sum(credits), sum_debits:sum(debits)")
+        .eq("user_id", userId)
+        .eq("user_habit_id", habit.id)
+        .gte("log_date", habit.start_date!)
+        .lte("log_date", habit.end_date! || todayISO())
+        .single();
+
+      if (sumsError) {
+        console.error(`Error fetching credit/debit sums for habit ${habit.id}:`, sumsError);
+        continue; // skip this habit on error
+      }
+
+      const totalCredits = typeof sums?.sum_credits === "number" ? sums.sum_credits : 0;
+      const totalDebits = typeof sums?.sum_debits === "number" ? sums.sum_debits : 0;
+      const netValue = Math.max(totalCredits - totalDebits, 0);
+      const quantity = 108; // or your preferred fixed quantity
+
+      try {
+        const { error: insertError } = await supabase.from("user_stocks").insert([
+          {
+            user_id: userId,
+            user_habit_id: habit.id,
+            quantity,
+            stock_value: netValue,
+            awarded_at: new Date().toISOString(),
+          },
+        ]);
+
+        if (insertError && insertError.code !== "23505") {
+          // Log anything but unique constraint violation error
+          console.error(`Failed to insert stock for habit ${habit.id}:`, insertError);
+        } else {
+          console.log(`Inserted stock for completed habit ${habit.id} with value ${netValue}`);
+        }
+      } catch (e) {
+        console.error(`Unexpected error inserting stock for habit ${habit.id}:`, e);
       }
     }
   }
@@ -712,35 +737,44 @@ export default function DashboardPage() {
   };
 
   // --- Unlock stage calculation ---
-  const unlockedStage = (() => {
-    let maxStage = 1;
-    userHabits.forEach((uh) => {
-      const days = dateDiffDays(uh.start_date, todayISO());
-      if (days >= 6) maxStage = Math.max(maxStage, uh.stage + 1);
-    });
-    return maxStage;
-  })();
 
-  // --- PieChart data ---
+  const unlockedStage = (() => {
+    if (userHabits.length === 0) return 1;
+
+    // Count how many habits completed in each stage
+    const stageCounts: Record<number, number> = {};
+
+    userHabits.forEach(h => {
+      if (isHabitCompleted(h)) {
+      stageCounts[h.stage] = (stageCounts[h.stage] ?? 0) + 1;
+      }
+    });
+
+    // Find highest unlocked stage: stages where >=6 habits completed + 1
+    const sortedStages = Object.keys(stageCounts).map(Number).sort((a, b) => a - b);
+
+    let maxStage = 1;
+    for (const stage of sortedStages) {
+      if (stageCounts[stage] >= 6) {
+        maxStage = Math.max(maxStage, stage + 1);
+      }
+      }
+    return maxStage;
+    })();
+
+// --- PieChart data ---
   const hasValidStocks = stocks.length > 0 && stocks.some(s => (s.quantity ?? 0) > 0 && (s.stock_value ?? 0) > 0);
 
-  const pieData = !hasValidStocks
+  const pieData = stocks.length === 0
   ? demoPieData
   : {
-      labels: stocks.map((s) => {
-        const uh = s.user_habits?.[0];
-        const habit = uh?.habits?.[0];
-        return habit?.name ?? "Habit";
-      }),
-      datasets: [
-        {
-          data: stocks.map((s) => (s.quantity ?? 0) * (s.stock_value ?? 0)),
-          backgroundColor: stocks.map(
-            (_, idx) => demoStocks[idx % demoStocks.length].color
-          ),
-        },
-      ],
+      labels: stocks.map(s => s.user_habits?.[0]?.habits?.[0]?.name ?? "Habit"),
+      datasets: [{
+        data: stocks.map(s => (s.quantity ?? 0) * (s.stock_value ?? 0)),
+        backgroundColor: stocks.map((_, idx) => demoStocks[idx % demoStocks.length].color),
+      }],
     };
+
 
 
   // --- Render ---
