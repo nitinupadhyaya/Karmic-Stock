@@ -33,9 +33,28 @@ type UserStockWithJoin = UserStockRow & {
     created_at?: string | null;
     habits?: {
       name?: string | null;
+    } | null; // <-- single object, not array
+  } | null; // <-- single object, not array
+};
+
+{/*
+type UserStockWithJoin = UserStockRow & {
+  user_habits?: {
+    id?: string;
+    user_id?: string;
+    habit_id?: string;
+    stage?: number;
+    start_date?: string;
+    end_date?: string | null;
+    is_active?: boolean | null;
+    shares_allocated?: number | null;
+    created_at?: string | null;
+    habits?: {
+      name?: string | null;
     }[] | null;
   }[] | null;
 };
+*/}
 
 type UserHabitWithHabit = UserHabitRow & {
   habits?: Habit | null;
@@ -325,7 +344,7 @@ export default function DashboardPage() {
 
   const { data: stocksData, error } = await supabase
     .from("user_stocks")
-    .select("id, user_id, user_habit_id, quantity, stock_value, awarded_at, user_habits(habits(name))")
+    .select("id, user_id, user_habit_id, quantity, stock_value, awarded_at, user_habits(id,habit_id,stage,start_date,end_date,is_active,shares_allocated,created_at,habits (id,name))")
     .eq("user_id", userId);
 
   if (error) {
@@ -334,7 +353,33 @@ export default function DashboardPage() {
   }
 
   if (stocksData) {
-    const mappedData: UserStockWithJoin[] = (stocksData as Record<string, unknown>[]).map((raw) => {
+  const mappedData: UserStockWithJoin[] = (stocksData as UserStockWithJoin[]).map((raw) => {
+  //const mappedData: UserStockWithJoin[] = (stocksData as any[]).map((raw) => {
+  // Supabase returns user_habits and habits as objects for single/unique relations
+  let userHabits = null;
+  if (raw["user_habits"]) {
+    const uh = raw["user_habits"];
+    let habits = null;
+    if (uh["habits"]) {
+  const h = uh["habits"];
+  habits = { name: typeof h["name"] === "string" ? h["name"] : null };
+  }
+
+  userHabits = {
+  id: typeof uh["id"] === "string" ? uh["id"] : null,
+  user_id: typeof uh["user_id"] === "string" ? uh["user_id"] : null,
+  habit_id: typeof uh["habit_id"] === "string" ? uh["habit_id"] : null,
+  stage: typeof uh["stage"] === "number" ? uh["stage"] : null,
+  start_date: typeof uh["start_date"] === "string" ? uh["start_date"] : null,
+  end_date: typeof uh["end_date"] === "string" ? uh["end_date"] : null,
+  is_active: typeof uh["is_active"] === "boolean" ? uh["is_active"] : null,
+  shares_allocated: typeof uh["shares_allocated"] === "number" ? uh["shares_allocated"] : null,
+  created_at: typeof uh["created_at"] === "string" ? uh["created_at"] : null,
+  habits,
+  };
+
+  }
+
   return {
     id: typeof raw["id"] === "string" ? raw["id"] : "",
     user_id: typeof raw["user_id"] === "string" ? raw["user_id"] : "",
@@ -342,27 +387,10 @@ export default function DashboardPage() {
     quantity: typeof raw["quantity"] === "number" ? raw["quantity"] : 0,
     stock_value: typeof raw["stock_value"] === "number" ? raw["stock_value"] : 0,
     awarded_at: typeof raw["awarded_at"] === "string" ? raw["awarded_at"] : null,
-    user_habits: Array.isArray(raw["user_habits"]) && raw["user_habits"].length > 0
-      ? [
-          {
-            id: getString(raw["user_habits"][0]["id"]),
-            user_id: getString(raw["user_habits"][0]["user_id"]),
-            habit_id: getString(raw["user_habits"][0]["habit_id"]),
-            stage: getNumber(raw["user_habits"][0]["stage"]),
-            start_date: getString(raw["user_habits"][0]["start_date"]),
-            end_date: getString(raw["user_habits"][0]["end_date"]) ?? null,
-            is_active: Boolean(raw["user_habits"][0]["is_active"]),
-            shares_allocated: getNumber(raw["user_habits"][0]["shares_allocated"]),
-            created_at: getString(raw["user_habits"][0]["created_at"]),
-            habits: Array.isArray(raw["user_habits"][0]["habits"]) && raw["user_habits"][0]["habits"].length > 0
-              ? [{ name: getString(raw["user_habits"][0]["habits"][0]["name"]) ?? null }]
-              : null,
-          },
-        ]
-      : null,
-  } as UserStockWithJoin;  // <-- explicit cast here
-});
-;
+    user_habits: userHabits,
+  } as UserStockWithJoin;
+  });
+
     setStocks(mappedData);
     const total = mappedData.reduce((sum, stock) => sum + (stock.quantity ?? 0) * (stock.stock_value ?? 0), 0);
     setTotalValue(total);
@@ -782,12 +810,18 @@ export default function DashboardPage() {
   const pieData = stocks.length === 0
   ? demoPieData
   : {
-      labels: stocks.map(s => s.user_habits?.[0]?.habits?.[0]?.name ?? "Habit"),
-      datasets: [{
-        data: stocks.map(s => (s.quantity ?? 0) * (s.stock_value ?? 0)),
-        backgroundColor: stocks.map((_, idx) => demoStocks[idx % demoStocks.length].color),
-      }],
+      labels: stocks.map(stock => {
+        return stock.user_habits?.habits?.name ?? "Unknown Habit";
+
+      }),
+      datasets: [
+        {
+          data: stocks.map(stock => (stock.quantity ?? 0) * (stock.stock_value ?? 0)),
+          backgroundColor: stocks.map((_, idx) => demoStocks[idx % demoStocks.length].color),
+        },
+      ],
     };
+
 
 
 
