@@ -38,8 +38,14 @@ export default function AuthPage() {
     }
 
     const { error: supabaseError } = await supabase.auth.signInWithOtp({
-      email,
-      options: { shouldCreateUser: true },
+    email,
+    options: {
+    shouldCreateUser: true,
+    emailRedirectTo:
+      process.env.NEXT_PUBLIC_SITE_URL
+        ? `${process.env.NEXT_PUBLIC_SITE_URL}/auth/callback`
+        : "http://localhost:3000/auth/callback",
+    },
     });
 
     if (supabaseError) {
