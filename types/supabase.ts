@@ -12,31 +12,6 @@ export type Database = {
   __InternalSupabase: {
     PostgrestVersion: "13.0.5"
   }
-  graphql_public: {
-    Tables: {
-      [_ in never]: never
-    }
-    Views: {
-      [_ in never]: never
-    }
-    Functions: {
-      graphql: {
-        Args: {
-          extensions?: Json
-          operationName?: string
-          query?: string
-          variables?: Json
-        }
-        Returns: Json
-      }
-    }
-    Enums: {
-      [_ in never]: never
-    }
-    CompositeTypes: {
-      [_ in never]: never
-    }
-  }
   public: {
     Tables: {
       blog_categories: {
@@ -106,37 +81,43 @@ export type Database = {
       }
       blogs: {
         Row: {
-          content: string
+          author_id: string | null
           cover_url: string | null
           created_at: string | null
           excerpt: string | null
           id: string
           reading_time: number | null
           slug: string
+          source_url: string
           spiritual_reflection: string | null
           title: string
+          updated_at: string | null
         }
         Insert: {
-          content: string
+          author_id?: string | null
           cover_url?: string | null
           created_at?: string | null
           excerpt?: string | null
           id?: string
           reading_time?: number | null
           slug: string
+          source_url: string
           spiritual_reflection?: string | null
           title: string
+          updated_at?: string | null
         }
         Update: {
-          content?: string
+          author_id?: string | null
           cover_url?: string | null
           created_at?: string | null
           excerpt?: string | null
           id?: string
           reading_time?: number | null
           slug?: string
+          source_url?: string
           spiritual_reflection?: string | null
           title?: string
+          updated_at?: string | null
         }
         Relationships: []
       }
@@ -160,6 +141,7 @@ export type Database = {
           created_at: string | null
           credits: number | null
           debits: number | null
+          entry_time: string
           habit_id: string | null
           id: string
           log_date: string
@@ -174,6 +156,7 @@ export type Database = {
           created_at?: string | null
           credits?: number | null
           debits?: number | null
+          entry_time?: string
           habit_id?: string | null
           id?: string
           log_date?: string
@@ -188,6 +171,7 @@ export type Database = {
           created_at?: string | null
           credits?: number | null
           debits?: number | null
+          entry_time?: string
           habit_id?: string | null
           id?: string
           log_date?: string
@@ -322,7 +306,7 @@ export type Database = {
           {
             foreignKeyName: "user_stocks_user_habit_id_fkey"
             columns: ["user_habit_id"]
-            isOneToOne: false
+            isOneToOne: true
             referencedRelation: "user_habits"
             referencedColumns: ["id"]
           },
@@ -489,9 +473,6 @@ export type CompositeTypes<
     : never
 
 export const Constants = {
-  graphql_public: {
-    Enums: {},
-  },
   public: {
     Enums: {},
   },
