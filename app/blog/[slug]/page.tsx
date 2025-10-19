@@ -2,6 +2,7 @@
 import { supabase } from '@/lib/supabaseClient';
 import ReactMarkdown from 'react-markdown';
 import { notFound } from 'next/navigation';
+import matter from 'gray-matter'; // 👈 Add this
 import type { Database } from '@/types/supabase';
 
 type BlogRow = Database['public']['Tables']['blogs']['Row'];
@@ -21,31 +22,13 @@ async function fetchBlogBySlug(slug: string): Promise<BlogRow | null> {
   return data;
 }
 
-{/*
-async function fetchMarkdownFromGitHub(url: string): Promise<string | null> {
-  try {
-    const res = await fetch(url, { cache: 'no-store' });
-    if (!res.ok) {
-      console.error(`Failed to fetch markdown from ${url}, status ${res.status}`);
-      return null;
-    }
-    return await res.text();
-  } catch (error) {
-    console.error('Error fetching markdown from GitHub:', error);
-    return null;
-  }
-}
-  */}
-
 async function fetchMarkdownFromGitHub(url: string): Promise<string | null> {
   try {
     console.log("🌐 Fetching from GitHub:", url);
-
     const res = await fetch(url, { cache: 'no-store' });
 
     if (!res.ok) {
       console.error(`❌ Failed to fetch markdown from ${url}`);
-      console.error(`Status: ${res.status} ${res.statusText}`);
       return null;
     }
 
@@ -58,15 +41,13 @@ async function fetchMarkdownFromGitHub(url: string): Promise<string | null> {
   }
 }
 
-
-// ✅ Updated function signature for Next.js 15
+// ✅ Next.js 15 server component
 export default async function BlogPostPage({
   params,
 }: {
   params: Promise<{ slug: string }>;
 }) {
-  const { slug } = await params; // NOTE: await here fixes the Promise type error
-
+  const { slug } = await params;
   const blog = await fetchBlogBySlug(slug);
   if (!blog) notFound();
 
@@ -75,15 +56,32 @@ export default async function BlogPostPage({
     return <p>Failed to load blog content.</p>;
   }
 
+  // 🪄 Parse frontmatter and markdown content
+  const { content, data: meta } = matter(markdown);
+
   return (
     <article className="prose max-w-3xl mx-auto p-6">
-      {blog.cover_url && (
-        <img src={blog.cover_url} alt={blog.title} className="mb-6 rounded" />
+      <img
+        src={meta.cover_url || blog.cover_url || ''}
+        alt={meta.title || blog.title}
+        className="mb-6 rounded"
+      />
+      <h1>{meta.title || blog.title}</h1>
+      <p className="text-gray-600">
+        {meta.excerpt || blog.excerpt}
+      </p>
+
+      {/* Optional metadata display */}
+      {meta.created_at && (
+        <p className="text-sm text-gray-400 mb-4">
+          {meta.created_at} • {meta.reading_time ?? blog.reading_time} min read
+        </p>
       )}
-      <h1>{blog.title}</h1>
-      {blog.excerpt && <p className="text-gray-600">{blog.excerpt}</p>}
-      <ReactMarkdown>{markdown}</ReactMarkdown>
+
+      {/* Render pure markdown body */}
+      <ReactMarkdown>{content}</ReactMarkdown>
     </article>
   );
 }
+
 
