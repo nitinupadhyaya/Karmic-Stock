@@ -20,6 +20,9 @@ type DailyEntryInsert = Database["public"]["Tables"]["daily_entries"]["Insert"];
 type Verse = Database["public"]["Tables"]["verses"]["Row"];
 type UserStockRow = Database["public"]["Tables"]["user_stocks"]["Row"];
 
+//const [dailyEntries, setDailyEntries] = useState<DailyEntryRow[]>([]);
+
+
 type UserStockWithJoin = UserStockRow & {
   user_habits?: {
     id?: string;
@@ -148,6 +151,77 @@ const addCompletedHabitToStocks = async (completedHabit: UserHabitWithHabit) => 
     }
   } catch (err) {
     console.error("Insert error:", err);
+  }
+};
+
+// Updated auto-complete function for elapsed habits
+const autoCompleteElapsedHabits = async (userId: string) => {
+  const sixDaysAgo = new Date(Date.now() - 6 * 24 * 60 * 60 * 1000)
+    .toISOString()
+    .split("T")[0];
+
+  // Fetch active habits started before or on sixDaysAgo
+  const { data: habits, error } = await supabase
+    .from("user_habits")
+    .select("id, start_date, is_active")
+    .eq("user_id", userId)
+    .eq("is_active", true)
+    .lte("start_date", sixDaysAgo);
+
+  if (error) {
+    console.error("Error auto-completing habits:", error);
+    return;
+  }
+  if (!habits || habits.length === 0) return;
+
+  for (const habit of habits) {
+    // Mark habit complete
+    const { error: updateError } = await supabase
+      .from("user_habits")
+      .update({ is_active: false, end_date: new Date().toISOString() })
+      .eq("id", habit.id);
+
+    if (updateError) {
+      console.error(`Error completing habit ${habit.id}:`, updateError);
+      continue;
+    }
+
+    // Calculate credits/debits sums for the habit
+    const { data: sums, error: sumsError } = await supabase
+      .from("daily_entries")
+      .select("sum_credits:sum(credits), sum_debits:sum(debits)")
+      .eq("user_id", userId)
+      .eq("user_habit_id", habit.id)
+      .gte("log_date", habit.start_date!)
+      .lte("log_date", new Date().toISOString())
+      .single();
+
+    if (sumsError) {
+      console.error(`Error fetching credit/debit sums for habit ${habit.id}:`, sumsError);
+      continue;
+    }
+
+    const totalCredits = typeof sums?.sum_credits === "number" ? sums.sum_credits : 0;
+    const totalDebits = typeof sums?.sum_debits === "number" ? sums.sum_debits : 0;
+    const netValue = Math.max(totalCredits - totalDebits, 0);
+    const quantity = 108; // Or your business logic for quantity
+
+    // Insert corresponding stock immediately
+    const { error: insertError } = await supabase.from("user_stocks").insert([
+      {
+        user_id: userId,
+        user_habit_id: habit.id,
+        quantity,
+        stock_value: netValue,
+        awarded_at: new Date().toISOString(),
+      },
+    ]);
+
+    if (insertError && insertError.code !== "23505") {
+      console.error(`Failed to insert stock for habit ${habit.id}:`, insertError);
+    } else {
+      console.log(`Inserted stock for completed habit ${habit.id} with value ${netValue}`);
+    }
   }
 };
 
@@ -282,12 +356,18 @@ export default function DashboardPage() {
 
 
   useEffect(() => {
-  const initialize = async () => {
-    await syncCompletedHabitsToStocks();
-    await fetchPortfolio();
-  };
-  initialize();
-}, []);
+    const initialize = async () => {
+      const { data: userData } = await supabase.auth.getUser();
+      const userId = userData?.user?.id;
+      if (!userId) return;
+      await autoCompleteElapsedHabits(userId);
+      await syncCompletedHabitsToStocks();
+      await fetchPortfolio();
+      await fetchUserHabits();
+    };
+    initialize();
+  }, []);
+
 
   // Fetch habits
   useEffect(() => {
@@ -302,38 +382,35 @@ export default function DashboardPage() {
   }, []);
 
   // Fetch user habits
-  useEffect(() => {
-    const fetchUserHabits = async () => {
-      const { data: userData } = await supabase.auth.getUser();
-      const userId = userData?.user?.id;
-      if (!userId) return;
+  const fetchUserHabits = async () => {
+    const { data: userData } = await supabase.auth.getUser();
+    const userId = userData?.user?.id;
+    if (!userId) return;
 
-      const { data, error } = await supabase
-        .from("user_habits")
-        .select("*, habits(*)")
-        .eq("user_id", userId)
-        .order("start_date", { ascending: false });
+    const { data, error } = await supabase
+      .from("user_habits")
+      .select("*, habits(*)")
+      .eq("user_id", userId)
+      .order("start_date", { ascending: false });
 
-      if (error) {
-        console.error("Error fetching user_habits:", error);
-        return;
+    if (error) {
+      console.error("Error fetching user_habits:", error);
+      return;
+    }
+    if (data) {
+      const typedData = data as UserHabitWithHabit[];
+      setUserHabits(typedData);
+
+      const active = typedData.find((uh) => uh.is_active !== false);
+      if (active) {
+        setCurrentHabit(active);
+        setSelectedHabitId(active.habit_id);
+      } else {
+        setCurrentHabit(null);
+        setSelectedHabitId(null);
       }
-      if (data) {
-        const typedData = data as UserHabitWithHabit[];
-        setUserHabits(typedData);
-
-        const active = typedData.find((uh) => uh.is_active !== false);
-        if (active) {
-          setCurrentHabit(active);
-          setSelectedHabitId(active.habit_id);
-        } else {
-          setCurrentHabit(null);
-          setSelectedHabitId(null);
-        }
-      }
-    };
-    fetchUserHabits();
-  }, []);
+    }
+  };
 
   // Fetch stocks portfolio
 
@@ -885,46 +962,53 @@ export default function DashboardPage() {
           </p>
 
           <ul className="space-y-2">
-          {dailyEntries
-            .filter((entry) => entry.user_habit_id === currentHabit.id)
-            .slice(0,6)   // 👈 only show last 6
-            .map((entry) => {
-            // determine display time: prefer entry_time if present, otherwise created_at
-            const timeStr = hasEntryTime(entry)
-              ? entry.entry_time
-              : (entry.created_at ?? "");
-              return (
-              <li
-                key={entry.id}
-                className="p-3 border rounded bg-gray-50 flex justify-between"
-                >
-              <div>
+  {Array.isArray(dailyEntries) &&
+    dailyEntries
+      .filter(
+        (entry): entry is DailyEntryRow =>
+          entry !== null && entry.user_habit_id === currentHabit?.id
+      )
+      .slice(0, 6)
+      .map((entry) => {
+        const timeStr =
+          hasEntryTime(entry) && entry.entry_time
+            ? entry.entry_time
+            : String(entry["created_at"] ?? ""); // 👈 use bracket access instead of dot
+
+        return (
+          <li
+            key={entry.id}
+            className="p-3 border rounded bg-gray-50 flex justify-between"
+          >
+            <div>
               <p className="text-sm text-gray-800">
-              {entry.note ?? "(Mood / empty note)"}
-                </p>
-                <p className="text-xs text-gray-500">
-                  {timeStr ? new Date(timeStr).toLocaleString() : ""}
-                </p>
-              </div>
-              <span
+                {entry.note ?? "(Mood / empty note)"}
+              </p>
+              <p className="text-xs text-gray-500">
+                {timeStr ? new Date(timeStr).toLocaleString() : ""}
+              </p>
+            </div>
+            <span
               className={`font-semibold ${
-              (entry.credits ?? 0) > 0
-                ? "text-green-600"
-                : (entry.debits ?? 0) > 0
-                ? "text-red-600"
-                : ""
-                }`}
-              >
+                (entry.credits ?? 0) > 0
+                  ? "text-green-600"
+                  : (entry.debits ?? 0) > 0
+                  ? "text-red-600"
+                  : ""
+              }`}
+            >
               {(entry.credits ?? 0) > 0
-              ? `+${entry.credits}`
-              : (entry.debits ?? 0) > 0
-              ? `-${entry.debits}`
-              : ""}
-              </span>
-              </li>
-              );
-              })}
-            </ul>
+                ? `+${entry.credits}`
+                : (entry.debits ?? 0) > 0
+                ? `-${entry.debits}`
+                : ""}
+            </span>
+          </li>
+        );
+      })}
+    </ul>
+
+
 
         </section>
       ) : (
