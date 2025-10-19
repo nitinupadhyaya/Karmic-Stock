@@ -1,13 +1,10 @@
+// app/blog/[slug]/page.tsx
 import { supabase } from '@/lib/supabaseClient';
 import ReactMarkdown from 'react-markdown';
 import { notFound } from 'next/navigation';
 import type { Database } from '@/types/supabase';
 
 type BlogRow = Database['public']['Tables']['blogs']['Row'];
-
-interface PageProps {
-  params: Promise<{ slug: string }>;
-}
 
 async function fetchBlogBySlug(slug: string): Promise<BlogRow | null> {
   const { data, error } = await supabase
@@ -20,12 +17,13 @@ async function fetchBlogBySlug(slug: string): Promise<BlogRow | null> {
     console.error('Error fetching blog:', error);
     return null;
   }
+
   return data;
 }
 
 async function fetchMarkdownFromGitHub(url: string): Promise<string | null> {
   try {
-    const res = await fetch(url);
+    const res = await fetch(url, { cache: 'no-store' });
     if (!res.ok) {
       console.error(`Failed to fetch markdown from ${url}, status ${res.status}`);
       return null;
@@ -37,17 +35,18 @@ async function fetchMarkdownFromGitHub(url: string): Promise<string | null> {
   }
 }
 
-export default async function BlogPostPage({ params }: PageProps) {
-  const { slug } = await params;  // <-- await here because params is a promise.
+// ✅ Updated function signature for Next.js 15
+export default async function BlogPostPage({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}) {
+  const { slug } = await params; // NOTE: await here fixes the Promise type error
 
   const blog = await fetchBlogBySlug(slug);
-
-  if (!blog) {
-    notFound();
-  }
+  if (!blog) notFound();
 
   const markdown = await fetchMarkdownFromGitHub(blog.source_url);
-
   if (!markdown) {
     return <p>Failed to load blog content.</p>;
   }
@@ -63,3 +62,4 @@ export default async function BlogPostPage({ params }: PageProps) {
     </article>
   );
 }
+
