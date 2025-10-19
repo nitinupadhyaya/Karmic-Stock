@@ -21,6 +21,7 @@ async function fetchBlogBySlug(slug: string): Promise<BlogRow | null> {
   return data;
 }
 
+{/*
 async function fetchMarkdownFromGitHub(url: string): Promise<string | null> {
   try {
     const res = await fetch(url, { cache: 'no-store' });
@@ -34,6 +35,29 @@ async function fetchMarkdownFromGitHub(url: string): Promise<string | null> {
     return null;
   }
 }
+  */}
+
+async function fetchMarkdownFromGitHub(url: string): Promise<string | null> {
+  try {
+    console.log("🌐 Fetching from GitHub:", url);
+
+    const res = await fetch(url, { cache: 'no-store' });
+
+    if (!res.ok) {
+      console.error(`❌ Failed to fetch markdown from ${url}`);
+      console.error(`Status: ${res.status} ${res.statusText}`);
+      return null;
+    }
+
+    const text = await res.text();
+    console.log("✅ Successfully fetched markdown, length:", text.length);
+    return text;
+  } catch (error) {
+    console.error("🚨 Error fetching markdown:", error);
+    return null;
+  }
+}
+
 
 // ✅ Updated function signature for Next.js 15
 export default async function BlogPostPage({
