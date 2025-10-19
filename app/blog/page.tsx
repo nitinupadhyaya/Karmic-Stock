@@ -1,89 +1,53 @@
-// app/blog/[slug]/page.tsx
 import { supabase } from '@/lib/supabaseClient';
-import ReactMarkdown from 'react-markdown';
-import { notFound } from 'next/navigation';
+import Link from 'next/link';
 import type { Database } from '@/types/supabase';
 
-type BlogRow = Database['public']['Tables']['blogs']['Row'];
+type BlogMeta = Database['public']['Tables']['blogs']['Row'];
 
-async function fetchBlogBySlug(slug: string): Promise<BlogRow | null> {
+async function fetchBlogs(): Promise<BlogMeta[]> {
   const { data, error } = await supabase
-    .from('blogs')
-    .select('*')
-    .eq('slug', slug)
-    .single();
+  .from('blogs')
+  .select('*') // fetch all columns to match type
+  .order('created_at', { ascending: false });
 
-  if (error || !data) {
-    console.error('Error fetching blog:', error);
-    return null;
+  if (error) {
+    console.error('Error fetching blogs:', error);
+    return [];
   }
 
-  return data;
+  console.log('DEBUG → Today:', data);
+
+  return data ?? [];
 }
 
-{/*
-async function fetchMarkdownFromGitHub(url: string): Promise<string | null> {
-  try {
-    const res = await fetch(url, { cache: 'no-store' });
-    if (!res.ok) {
-      console.error(`Failed to fetch markdown from ${url}, status ${res.status}`);
-      return null;
-    }
-    return await res.text();
-  } catch (error) {
-    console.error('Error fetching markdown from GitHub:', error);
-    return null;
-  }
-}
-  */}
-
-async function fetchMarkdownFromGitHub(url: string): Promise<string | null> {
-  try {
-    console.log("🌐 Fetching from GitHub:", url);
-
-    const res = await fetch(url, { cache: 'no-store' });
-
-    if (!res.ok) {
-      console.error(`❌ Failed to fetch markdown from ${url}`);
-      console.error(`Status: ${res.status} ${res.statusText}`);
-      return null;
-    }
-
-    const text = await res.text();
-    console.log("✅ Successfully fetched markdown, length:", text.length);
-    return text;
-  } catch (error) {
-    console.error("🚨 Error fetching markdown:", error);
-    return null;
-  }
-}
-
-
-// ✅ Updated function signature for Next.js 15
-export default async function BlogPostPage({
-  params,
-}: {
-  params: Promise<{ slug: string }>;
-}) {
-  const { slug } = await params; // NOTE: await here fixes the Promise type error
-
-  const blog = await fetchBlogBySlug(slug);
-  if (!blog) notFound();
-
-  const markdown = await fetchMarkdownFromGitHub(blog.source_url);
-  if (!markdown) {
-    return <p>Failed to load blog content.</p>;
-  }
+export default async function BlogPage() {
+  const blogs = await fetchBlogs();
 
   return (
-    <article className="prose max-w-3xl mx-auto p-6">
-      {blog.cover_url && (
-        <img src={blog.cover_url} alt={blog.title} className="mb-6 rounded" />
-      )}
-      <h1>{blog.title}</h1>
-      {blog.excerpt && <p className="text-gray-600">{blog.excerpt}</p>}
-      <ReactMarkdown>{markdown}</ReactMarkdown>
-    </article>
+    <main className="p-6">
+      <h1 className="text-3xl font-bold mb-6">Blog</h1>
+      <ul className="space-y-6">
+        {blogs.map((blog) => (
+          <li key={blog.id} className="border rounded p-4 shadow hover:shadow-lg transition-shadow">
+            <Link href={`/blog/${blog.slug}`}>
+              <a>
+                {blog.cover_url && (
+                  <img
+                    src={blog.cover_url}
+                    alt={blog.title}
+                    className="w-full max-h-48 object-cover rounded mb-4"
+                  />
+                )}
+                <h2 className="text-xl font-semibold">{blog.title}</h2>
+                {blog.excerpt && <p className="text-gray-600">{blog.excerpt}</p>}
+                {blog.reading_time && (
+                  <p className="text-sm text-gray-500 mt-1">{blog.reading_time} min read</p>
+                )}
+              </a>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </main>
   );
 }
-
