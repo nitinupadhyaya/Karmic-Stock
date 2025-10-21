@@ -31,6 +31,7 @@ export default async function BlogPage() {
           <li key={blog.id} className="border rounded p-4 shadow hover:shadow-lg transition-shadow">
             <Link href={`/blog/${blog.slug}`}>
               <a>
+                {/*
                 {blog.cover_url && (
                   <img
                     src={blog.cover_url}
@@ -38,6 +39,7 @@ export default async function BlogPage() {
                     className="w-full max-h-48 object-cover rounded mb-4"
                   />
                 )}
+                */}
                 <h2 className="text-xl font-semibold">{blog.title}</h2>
                 {blog.excerpt && <p className="text-gray-600">{blog.excerpt}</p>}
                 {blog.reading_time && (
