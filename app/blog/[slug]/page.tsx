@@ -1,5 +1,8 @@
 // app/blog/[slug]/page.tsx
 import { supabase } from '@/lib/supabaseClient';
+import { createServerClient } from '@/lib/supabase/serverClient';
+
+
 import ReactMarkdown from 'react-markdown';
 import { notFound } from 'next/navigation';
 import matter from 'gray-matter'; // 👈 Add this
@@ -8,6 +11,7 @@ import type { Database } from '@/types/supabase';
 type BlogRow = Database['public']['Tables']['blogs']['Row'];
 
 async function fetchBlogBySlug(slug: string): Promise<BlogRow | null> {
+  const supabase = createServerClient();
   const { data, error } = await supabase
     .from('blogs')
     .select('*')
