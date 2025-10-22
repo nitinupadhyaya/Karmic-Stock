@@ -1,10 +1,13 @@
 import { supabase } from '@/lib/supabaseClient';
+import { createServerClient } from '@/lib/supabase/serverClient';
+
 import Link from 'next/link';
 import type { Database } from '@/types/supabase';
 
 type BlogMeta = Database['public']['Tables']['blogs']['Row'];
 
 async function fetchBlogs(): Promise<BlogMeta[]> {
+  const supabase = createServerClient();
   const { data, error } = await supabase
   .from('blogs')
   .select('*') // fetch all columns to match type
