@@ -4,6 +4,9 @@ import { createServerClient } from '@/lib/supabase/serverClient';
 
 
 import ReactMarkdown from 'react-markdown';
+import remarkGfm from "remark-gfm";
+import rehypeRaw from "rehype-raw";
+import rehypeHighlight from "rehype-highlight";
 import { notFound } from 'next/navigation';
 import matter from 'gray-matter'; // 👈 Add this
 import type { Database } from '@/types/supabase';
@@ -83,7 +86,14 @@ export default async function BlogPostPage({
       )}
 
       {/* Render pure markdown body */}
-      <ReactMarkdown>{content}</ReactMarkdown>
+      <ReactMarkdown
+        remarkPlugins={[remarkGfm]}
+        rehypePlugins={[rehypeRaw, rehypeHighlight]}
+        //className="prose prose-lg max-w-none"
+        >
+      {content}
+      </ReactMarkdown>
+      
     </article>
   );
 }
