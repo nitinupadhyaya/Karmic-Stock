@@ -19,6 +19,7 @@ type DailyEntryRow = Database["public"]["Tables"]["daily_entries"]["Row"];
 type DailyEntryInsert = Database["public"]["Tables"]["daily_entries"]["Insert"];
 type Verse = Database["public"]["Tables"]["verses"]["Row"];
 type UserStockRow = Database["public"]["Tables"]["user_stocks"]["Row"];
+type Blog = Database["public"]["Tables"]["blogs"]["Row"];
 
 //const [dailyEntries, setDailyEntries] = useState<DailyEntryRow[]>([]);
 
@@ -492,6 +493,25 @@ export default function DashboardPage() {
     fetchVerse();
   }, []);
 
+  {/*
+  useEffect(() => {
+    const fetchVerse = async () => {
+    const { data, error } = await supabase
+      .from("blogs")
+      .select("*")
+      .eq("category", "Devotional Psychology")
+      .order("created_at", { ascending: false })
+      .limit(1);
+  if (error) {
+        console.error("Error fetching verse:", error);
+        return;
+      }
+      setVerse(data as Blog);
+    };
+    fetchVerse();
+  }, []);
+  */}
+
   // Fetch daily entries, filtered later by habit/day
   useEffect(() => {
     const fetchEntries = async () => {
@@ -962,20 +982,20 @@ export default function DashboardPage() {
           </p>
 
           <ul className="space-y-2">
-  {Array.isArray(dailyEntries) &&
-    dailyEntries
-      .filter(
-        (entry): entry is DailyEntryRow =>
+          {Array.isArray(dailyEntries) &&
+          dailyEntries
+          .filter(
+          (entry): entry is DailyEntryRow =>
           entry !== null && entry.user_habit_id === currentHabit?.id
-      )
-      .slice(0, 6)
-      .map((entry) => {
-        const timeStr =
+          )
+          .slice(0, 6)
+          .map((entry: DailyEntryRow) => {
+          const timeStr =
           hasEntryTime(entry) && entry.entry_time
             ? entry.entry_time
             : String(entry["created_at"] ?? ""); // 👈 use bracket access instead of dot
 
-        return (
+          return (
           <li
             key={entry.id}
             className="p-3 border rounded bg-gray-50 flex justify-between"
@@ -1035,7 +1055,13 @@ export default function DashboardPage() {
             <div className="mb-6">
               <p className="italic text-sm text-gray-500 mb-2">Today&apos;s Verse</p>
               <motion.div className="text-gray-700 leading-relaxed">
-                {verse?.text || "Loading..."}
+                {verse?.original_verse || "Loading..."}
+              </motion.div>
+              <motion.div className="text-gray-700 leading-relaxed">
+                {verse?.text}
+              </motion.div>
+              <motion.div className="text-gray-700 leading-relaxed italics">
+                <p>Source-</p>{verse?.source}
               </motion.div>
               {verse?.meaning && (
                 <motion.div className="text-sm text-purple-700 mt-3 border-l-4 border-purple-300 pl-3 italic">
