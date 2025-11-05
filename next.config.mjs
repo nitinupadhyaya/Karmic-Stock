@@ -6,7 +6,7 @@ const nextConfig = {
     return [
       {
         source: '/api/focus/:path*',
-        destination: 'http://localhost:4000/api/:path*', // only works locally
+        destination: 'http://therelationshipslab.com/api/:path*', // only works locally
       },
     ];
   },
