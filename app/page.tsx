@@ -66,6 +66,9 @@ export default function Home() {
               Read Our Blogs
             </Button>
           </Link>
+          <Link href="/focus-dashboard" className="mt-4 inline-block bg-blue-600 text-white px-6 py-3 rounded-lg shadow-md hover:bg-blue-700 transition">
+  🔍        Try Focus Dashboard (Beta)
+          </Link>
         </motion.div>
         {/* Hero SVG illustration unchanged */}
       </section>
