@@ -2,15 +2,22 @@
 
 import { useState, useEffect } from "react";
 
+type Activity = {
+  title: string;
+  url: string;
+  analysis: string;
+  time: string;
+};
+
 export default function FocusDashboard() {
-  const [activities, setActivities] = useState<any[]>([]);
+  const [activities, setActivities] = useState<Activity[]>([]);
   const [loading, setLoading] = useState(true);
 
   async function fetchActivities() {
     try {
       const res = await fetch("/api/activities");
-      const data = await res.json();
-      setActivities(data.activities || []);
+      const data: { activities?: Activity[] } = await res.json();
+      setActivities(data.activities ?? []);
     } catch (err) {
       console.error("Error fetching activities:", err);
     } finally {
@@ -49,3 +56,4 @@ export default function FocusDashboard() {
     </main>
   );
 }
+
