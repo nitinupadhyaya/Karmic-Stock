@@ -5,6 +5,7 @@ module.exports = {
     "./app/**/*.{js,ts,jsx,tsx,mdx}",       // App Router pages
     "./pages/**/*.{js,ts,jsx,tsx,mdx}",     // Optional Pages Router
     "./components/**/*.{js,ts,jsx,tsx,mdx}",// Reusable components
+    "./focus-dashboard/**/*.{js,ts,jsx,tsx,mdx}",
   ],
   darkMode: "class", // Use .dark class for dark mode
   theme: {
