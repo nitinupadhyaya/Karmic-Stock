@@ -4,6 +4,8 @@ import { createServerClient } from '@/lib/supabase/serverClient';
 import Link from 'next/link';
 import type { Database } from '@/types/supabase';
 
+export const dynamic = "force-dynamic";
+
 type BlogMeta = Database['public']['Tables']['blogs']['Row'];
 
 async function fetchBlogs(): Promise<BlogMeta[]> {
