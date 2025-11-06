@@ -7,7 +7,8 @@ type Activity = {
   time: string;
 };
 
-const activityLog: Activity[] = []; // use const, typed array
+// use 'let' since we’ll reassign this when clearing logs
+let activityLog: Activity[] = [];
 
 export async function GET() {
   return NextResponse.json({ ok: true, activities: activityLog });
@@ -33,10 +34,9 @@ export async function POST(request: Request) {
   }
 }
 
-
 // ✅ NEW: Clear all activity
 export async function DELETE() {
-  activityLog = [];
+  activityLog = []; // now valid, since we changed const → let
   console.log("[API /activities] Cleared all activity logs");
   return NextResponse.json({ ok: true, message: "Activity log cleared." });
 }
