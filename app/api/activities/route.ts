@@ -7,29 +7,27 @@ type Activity = {
   time: string;
 };
 
-const activityLog: Activity[] = []; // use const, typed array
+let activityLog: Activity[] = []; // simple in-memory store
 
 export async function GET() {
-  return NextResponse.json({ ok: true, activities: activityLog });
+  return NextResponse.json({ activities: activityLog });
 }
 
 export async function POST(request: Request) {
   try {
     const { title, url, analysis } = await request.json();
-    const entry: Activity = {
-      title,
-      url,
-      analysis,
-      time: new Date().toISOString(),
-    };
-    activityLog.unshift(entry);
-    console.log("[API /activities] Added:", entry);
+    const activity = { title, url, analysis, time: new Date().toISOString() };
+    activityLog.push(activity);
     return NextResponse.json({ ok: true });
   } catch (err: unknown) {
-    const message =
-      err instanceof Error ? err.message : "Failed to store activity";
-    console.error("[API /activities] Error:", message);
-    return NextResponse.json({ ok: false, error: message }, { status: 500 });
+    console.error("[API /activities] Error:", err);
+    return NextResponse.json({ ok: false, error: "Failed to add activity." }, { status: 500 });
   }
 }
 
+// ✅ NEW: Clear all activity
+export async function DELETE() {
+  activityLog = [];
+  console.log("[API /activities] Cleared all activity logs");
+  return NextResponse.json({ ok: true, message: "Activity log cleared." });
+}
