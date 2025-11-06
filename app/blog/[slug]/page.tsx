@@ -67,7 +67,7 @@ export default async function BlogPostPage({
   const { content, data: meta } = matter(markdown);
 
   return (
-    <article className="prose max-w-3xl mx-auto p-6">
+    <article className="blog-content">
       <img
         src={meta.cover_url || blog.cover_url || ''}
         alt={meta.title || blog.title}
@@ -86,7 +86,7 @@ export default async function BlogPostPage({
       )}
 
       {/* Render pure markdown body */}
-      <div className="prose prose-lg max-w-none dark:prose-invert">
+      <div className="blog-content">
       <ReactMarkdown
           remarkPlugins={[remarkGfm]}
         rehypePlugins={[rehypeRaw, rehypeHighlight]}
