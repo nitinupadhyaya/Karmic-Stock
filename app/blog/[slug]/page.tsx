@@ -11,6 +11,9 @@ import { notFound } from 'next/navigation';
 import matter from 'gray-matter'; // 👈 Add this
 import type { Database } from '@/types/supabase';
 
+export const dynamic = "force-dynamic";
+
+
 type BlogRow = Database['public']['Tables']['blogs']['Row'];
 
 async function fetchBlogBySlug(slug: string): Promise<BlogRow | null> {
