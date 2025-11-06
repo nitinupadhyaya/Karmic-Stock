@@ -11,9 +11,6 @@ import { notFound } from 'next/navigation';
 import matter from 'gray-matter'; // 👈 Add this
 import type { Database } from '@/types/supabase';
 
-export const dynamic = "force-dynamic";
-
-
 type BlogRow = Database['public']['Tables']['blogs']['Row'];
 
 async function fetchBlogBySlug(slug: string): Promise<BlogRow | null> {
@@ -89,14 +86,15 @@ export default async function BlogPostPage({
       )}
 
       {/* Render pure markdown body */}
+      <div className="prose prose-lg max-w-none dark:prose-invert">
       <ReactMarkdown
-        remarkPlugins={[remarkGfm]}
+          remarkPlugins={[remarkGfm]}
         rehypePlugins={[rehypeRaw, rehypeHighlight]}
         //className="prose prose-lg max-w-none"
         >
       {content}
       </ReactMarkdown>
-      
+      </div>
     </article>
   );
 }
