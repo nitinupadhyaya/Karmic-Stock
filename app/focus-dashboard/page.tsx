@@ -35,6 +35,29 @@ export default function FocusDashboard() {
     <main className="p-6 min-h-screen bg-gray-50">
       <h1 className="text-2xl font-bold mb-4">🧘 Focus Dashboard (Live)</h1>
 
+      <div className="flex justify-between items-center mb-4">
+  <button
+    onClick={async () => {
+      const confirmClear = confirm("Are you sure you want to clear all activity?");
+      if (!confirmClear) return;
+
+      await fetch("/api/activities", { method: "DELETE" });
+      setActivities([]);
+    }}
+    className="px-4 py-2 bg-red-500 text-white rounded-lg shadow hover:bg-red-600"
+  >
+    🧹 Clear Activity Log
+    </button>
+
+    <button
+    onClick={fetchActivities}
+    className="px-4 py-2 bg-blue-500 text-white rounded-lg shadow hover:bg-blue-600"
+    >
+    🔄 Refresh
+    </button>
+        </div>
+
+
       {loading ? (
         <p>Loading activity...</p>
       ) : (
