@@ -1,9 +1,12 @@
 import { NextResponse } from "next/server";
 import Groq from "groq-sdk";
 
-const groq = new Groq({ apiKey: process.env.GROQ_API_KEY });
+const groq = new Groq({ apiKey: process.env.GROQ_API_KEY! });
 
 export async function POST(request: Request) {
+  console.log("[API /analyze] Incoming request");
+  console.log("Groq key present?", !!process.env.GROQ_API_KEY);
+
   try {
     const { title, url } = await request.json();
 
@@ -25,15 +28,18 @@ URL: ${url}
     });
 
     const analysis =
-      response.choices[0]?.message?.content?.trim() ||
+      response.choices?.[0]?.message?.content?.trim() ||
       "⚠️ No response from Groq.";
 
     return NextResponse.json({ ok: true, analysis });
-  } catch (err: any) {
-    console.error("[API /analyze] Error:", err.message);
+  } catch (err: unknown) {
+    const message =
+      err instanceof Error ? err.message : "Unknown error occurred";
+    console.error("[API /analyze] Error:", message);
     return NextResponse.json(
-      { ok: false, error: err.message },
+      { ok: false, error: message },
       { status: 500 }
     );
   }
 }
+
