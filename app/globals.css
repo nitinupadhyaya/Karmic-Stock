@@ -1,5 +1,15 @@
 @import "tailwindcss";
 
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;600&display=swap');
+
+.devanagari {
+  font-family: 'Noto Sans Devanagari', serif;
+  font-weight: 500;
+  font-size: 1.1rem;
+  letter-spacing: 0.5px;
+  line-height: 1.7;
+}
+
 
 @custom-variant dark (&:is(.dark *));
 
