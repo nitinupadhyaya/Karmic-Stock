@@ -66,7 +66,7 @@ export default function Home() {
               Read Our Blogs
             </Button>
           </Link>
-          <Link href="/focus-dashboard" className="mt-4 inline-block bg-blue-600 text-white px-6 py-3 rounded-lg shadow-md hover:bg-blue-700 transition">
+          <Link href="/focus-dashboard">
   🔍        <Button variant="outline" className="rounded-xl px-6 py-3 border-teal-600 text-teal-600 hover:bg-teal-100"> 
               Try Focus Dashboard (Beta)
             </Button>
