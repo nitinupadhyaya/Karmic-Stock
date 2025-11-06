@@ -116,6 +116,73 @@
 @layer base {
   * {
     @apply border-gray-200 outline-gray-400/50;
+     .blog-content {
+    font-family: var(--font-prose, ui-serif, Georgia, Cambria, "Times New Roman", serif);
+    line-height: 1.75;
+    color: var(--foreground);
+    max-width: 70ch;
+    margin: 0 auto;
+  }
+
+  .blog-content h1 {
+    font-size: 2rem;
+    font-weight: 700;
+    margin: 1.5em 0 0.5em;
+  }
+
+  .blog-content h2 {
+    font-size: 1.5rem;
+    font-weight: 600;
+    margin: 1.25em 0 0.5em;
+  }
+
+  .blog-content h3 {
+    font-size: 1.25rem;
+    font-weight: 600;
+    margin: 1em 0 0.5em;
+  }
+
+  .blog-content p {
+    margin-bottom: 1em;
+  }
+
+  .blog-content strong {
+    font-weight: 600;
+  }
+
+  .blog-content em {
+    font-style: italic;
+  }
+
+  .blog-content a {
+    color: var(--primary);
+    text-decoration: underline;
+  }
+
+  .blog-content blockquote {
+    border-left: 4px solid var(--primary);
+    padding-left: 1em;
+    font-style: italic;
+    opacity: 0.85;
+    margin: 1em 0;
+  }
+
+  .blog-content ul, .blog-content ol {
+    padding-left: 1.5em;
+    margin-bottom: 1em;
+  }
+
+  .blog-content li {
+    margin-bottom: 0.3em;
+  }
+
+  .blog-content code {
+    background: var(--muted);
+    padding: 0.2em 0.4em;
+    border-radius: 0.25rem;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.9em;
+  }
   }
 
   body {
