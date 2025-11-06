@@ -32,7 +32,7 @@ URL: ${url}
       "⚠️ No response from Groq.";
 
     // Optional: forward to /api/activities for logging
-    await fetch(`${process.env.NEXT_PUBLIC_BASE_URL}/api/activities`, {
+    await fetch(`${process.env.NEXT_PUBLIC_SITE_URL}/api/activities`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ title, url, analysis }),
