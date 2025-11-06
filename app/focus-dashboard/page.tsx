@@ -15,7 +15,11 @@ export default function FocusDashboard() {
         const res = await fetch("/api/analyze", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ text: "Testing beta dashboard connection" }),
+          //body: JSON.stringify({ text: "Testing beta dashboard connection" }),
+          body: JSON.stringify({
+          title: "Live - YouTube",
+          url: "https://www.youtube.com/feed/you",
+          }),
         });
 
         const data = await res.json();
