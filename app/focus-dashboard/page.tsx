@@ -12,7 +12,7 @@ export default function FocusDashboard() {
       setLogs((prev) => [...prev, "Fetching analysis..."]);
 
       try {
-        const res = await fetch("http://localhost:5000/analyze", {
+        const res = await fetch("/api/analyze", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ text: "Testing beta dashboard connection" }),
