@@ -1,146 +1,208 @@
 "use client";
 
 import { useState } from "react";
-import { motion } from "framer-motion";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { Brain, Repeat, Sparkles, AlertCircle, BookOpen } from "lucide-react";
+
+interface Verse {
+  id: number;
+  text: string;
+  meaning: string;
+  source: string;
+  audioUrl?: string;
+}
 
 interface Trait {
   id: number;
   name: string;
-  source: string;
-  verse: string;
   description?: string;
-  guidance?: string;
+  verses: Verse[];
 }
 
 const bhaktiTraits: Trait[] = [
   {
     id: 1,
     name: "Overcoming Fear",
-    source: "Hanuman Chalisa",
-    verse: "संकट से हनुमान छुड़ावै",
-    description: "Strengthen courage and resilience.",
-    guidance: "Reflect on a small fear you can compassionately meet today.",
+    description: "Develop courage and faith through Hanuman’s example.",
+    verses: [
+      {
+        id: 1,
+        text: "संकट से हनुमान छुड़ावै",
+        meaning: "Hanuman rescues devotees from all troubles.",
+        source: "Hanuman Chalisa, Verse 25",
+        audioUrl: "https://www.youtube.com/embed/BkYhKqf6kz0",
+      },
+      {
+        id: 2,
+        text: "न हन्यते हन्यमाने शरीरे",
+        meaning: "The soul is indestructible; it cannot be slain when the body is slain.",
+        source: "Bhagavad Gita 2.20",
+        audioUrl: "https://www.youtube.com/embed/_Uq8B5szZgY",
+      },
+    ],
   },
   {
     id: 2,
-    name: "Improving Focus",
-    source: "Bhagavad Gita",
-    verse: "योगस्थः कुरु कर्माणि — Perform actions with equanimity.",
-    description: "Train attention and steady mind.",
-    guidance: "When the mind wanders, gently bring it back to the breath.",
-  },
-  {
-    id: 3,
-    name: "Developing Devotion",
-    source: "Hanuman Chalisa",
-    verse: "जय हनुमान ज्ञान गुन सागर",
-    description: "Cultivate surrender and heartfelt devotion.",
-    guidance: "Softly repeat the name and feel devotion as warmth in the chest.",
-  },
-  {
-    id: 4,
-    name: "Overcoming Grief",
-    source: "Bhagavad Gita",
-    verse: "न त्वहम् जातु नासम् — The soul is eternal; it neither dies nor is born.",
-    description: "Use bhakti to steady sorrow and find perspective.",
-    guidance: "Allow grief to be seen without identifying with it.",
+    name: "Humility in Service",
+    description: "Serve selflessly like Hanuman, anchored in divine purpose.",
+    verses: [
+      {
+        id: 1,
+        text: "लाय सजीवन लखन जियाये",
+        meaning: "You brought the Sanjeevani herb and revived Lakshmana.",
+        source: "Hanuman Chalisa, Verse 29",
+      },
+      {
+        id: 2,
+        text: "कर्मण्येवाधिकारस्ते मा फलेषु कदाचन",
+        meaning: "You have the right to work, but not to the fruits thereof.",
+        source: "Bhagavad Gita 2.47",
+      },
+    ],
   },
 ];
 
 export default function BhaktiPage() {
   const [selectedTrait, setSelectedTrait] = useState<Trait | null>(null);
-  const [chantCount, setChantCount] = useState<number>(0);
-  const [isChanting, setIsChanting] = useState<boolean>(false);
+  const [currentVerseIndex, setCurrentVerseIndex] = useState(0);
+  const [chantCount, setChantCount] = useState(0);
+  const [distractionCount, setDistractionCount] = useState(0);
 
-  const handleStart = () => {
-    setIsChanting(true);
-    setChantCount(0);
-  };
-
-  const handleChant = () => setChantCount((c) => c + 1);
-
-  const handleEnd = () => {
-    setIsChanting(false);
-    // TODO: persist session to Supabase (bhakti_sessions) here
+  const handleDistraction = () => {
+    setDistractionCount((d) => d + 1);
+    alert("🙏 Awareness noted. Take a deep breath and resume chanting.");
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-white via-orange-50 to-yellow-100 flex flex-col items-center p-6">
-      <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="w-full max-w-4xl">
-        <h1 className="text-3xl font-bold mb-4 text-center">🕉️ Bhakti Loop</h1>
-        <p className="text-center text-gray-700 max-w-xl mx-auto mb-6">
-          Choose a virtue or focus area inspired by the <strong>Hanuman Chalisa</strong> or{" "}
-          <strong>Bhagavad Gita</strong>. Practice by chanting or silently repeating the verse, and
-          gently note distractions.
-        </p>
+    <div className="max-w-3xl mx-auto px-6 py-12">
+      <h1 className="text-3xl font-bold text-center mb-4 text-gray-800">
+        🕉 Computational Bhakti Loop
+      </h1>
+      <p className="text-center text-gray-600 mb-10">
+        Where spiritual devotion meets data-driven self-awareness. Choose a
+        Bhakti trait to meditate on, chant the associated verses, and track your
+        focus. Over time, your Bhakti journey evolves intelligently.
+      </p>
 
-        {!selectedTrait ? (
-          <div className="grid sm:grid-cols-2 gap-4 w-full max-w-3xl mx-auto">
-            {bhaktiTraits.map((trait) => (
-              <div key={trait.id} onClick={() => setSelectedTrait(trait)}>
-                <Card className="cursor-pointer hover:shadow-md">
-                  <CardHeader>
-                    <CardTitle>{trait.name}</CardTitle>
-                  </CardHeader>
-                  <CardContent>
-                    <p className="text-sm text-gray-600 italic">{trait.source}</p>
-                    <p className="mt-2 text-gray-700">{trait.description}</p>
-                  </CardContent>
-                </Card>
-              </div>
-            ))}
-          </div>
-        ) : (
-          <div className="mx-auto mt-8">
-            <Card className="max-w-lg w-full text-center">
-              <CardHeader>
-                <CardTitle>{selectedTrait.name}</CardTitle>
-                <p className="text-sm text-gray-500">{selectedTrait.source}</p>
-              </CardHeader>
-              <CardContent>
-                <p className="text-lg italic text-orange-800 mb-4">“{selectedTrait.verse}”</p>
-                <p className="text-gray-600 mb-4">{selectedTrait.guidance}</p>
+      {/* Flowchart Section */}
+      <div className="grid md:grid-cols-6 gap-3 mb-10 text-sm text-gray-700">
+        <div className="flex flex-col items-center text-center">
+          <Brain className="h-6 w-6 text-blue-500 mb-1" />
+          <p>Intention</p>
+        </div>
+        <div className="flex flex-col items-center text-center">
+          <BookOpen className="h-6 w-6 text-green-500 mb-1" />
+          <p>Select Trait</p>
+        </div>
+        <div className="flex flex-col items-center text-center">
+          <Repeat className="h-6 w-6 text-yellow-500 mb-1" />
+          <p>Chant / Focus</p>
+        </div>
+        <div className="flex flex-col items-center text-center">
+          <AlertCircle className="h-6 w-6 text-red-500 mb-1" />
+          <p>Distraction Log</p>
+        </div>
+        <div className="flex flex-col items-center text-center">
+          <Sparkles className="h-6 w-6 text-purple-500 mb-1" />
+          <p>Reflection</p>
+        </div>
+        <div className="flex flex-col items-center text-center">
+          <Brain className="h-6 w-6 text-indigo-500 mb-1" />
+          <p>AI Insight</p>
+        </div>
+      </div>
 
-                {!isChanting ? (
-                  <div className="flex items-center justify-center gap-4">
-                    <Button onClick={handleStart} className="bg-orange-600 text-white">
-                      Begin Chant
-                    </Button>
-                    <Button variant="outline" onClick={() => setSelectedTrait(null)}>
-                      Choose Another
-                    </Button>
-                  </div>
-                ) : (
-                  <div className="space-y-4">
-                    <p className="text-gray-600 mb-2">Tap each time you chant:</p>
-                    <div className="flex items-center justify-center gap-3">
-                      <Button onClick={handleChant} className="bg-orange-500 text-white px-6 py-2">
-                        Chant Count: {chantCount}
-                      </Button>
-                      <Button onClick={handleEnd} variant="outline" className="border-orange-500 text-orange-600">
-                        End Session
-                      </Button>
-                    </div>
-
-                    <div className="mt-4 text-sm text-gray-600">
-                      <p>Quick reflection: How did chanting feel today?</p>
-                    </div>
-                  </div>
-                )}
+      {!selectedTrait ? (
+        <div className="grid gap-4">
+          {bhaktiTraits.map((trait) => (
+            <Card
+              key={trait.id}
+              className="hover:bg-gray-50 transition cursor-pointer"
+              onClick={() => setSelectedTrait(trait)}
+            >
+              <CardContent className="p-4">
+                <h2 className="text-lg font-semibold">{trait.name}</h2>
+                <p className="text-gray-600">{trait.description}</p>
               </CardContent>
             </Card>
+          ))}
+        </div>
+      ) : (
+        <div className="mt-6">
+          <h2 className="text-2xl font-semibold mb-3">{selectedTrait.name}</h2>
+          <p className="text-gray-600 mb-4">{selectedTrait.description}</p>
 
-            <div className="mt-6 text-center">
-              <Button variant="outline" onClick={() => setSelectedTrait(null)}>
-                ← Back to Habits
-              </Button>
-            </div>
+          <Card className="p-4 mb-4">
+            <p className="font-serif text-lg mb-2">
+              {selectedTrait.verses[currentVerseIndex].text}
+            </p>
+            <p className="text-gray-700 italic mb-2">
+              {selectedTrait.verses[currentVerseIndex].meaning}
+            </p>
+            <p className="text-sm text-gray-500">
+              {selectedTrait.verses[currentVerseIndex].source}
+            </p>
+
+            {selectedTrait.verses[currentVerseIndex].audioUrl && (
+              <iframe
+                width="100%"
+                height="180"
+                src={`${selectedTrait.verses[currentVerseIndex].audioUrl}?autoplay=0`}
+                title="Chant Audio"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                allowFullScreen
+                className="rounded-lg mt-3"
+              ></iframe>
+            )}
+          </Card>
+
+          <div className="flex justify-between mb-4">
+            <Button
+              variant="outline"
+              onClick={() =>
+                setCurrentVerseIndex((i) =>
+                  i > 0 ? i - 1 : selectedTrait.verses.length - 1
+                )
+              }
+            >
+              ← Previous
+            </Button>
+            <Button
+              onClick={() =>
+                setCurrentVerseIndex((i) =>
+                  i < selectedTrait.verses.length - 1 ? i + 1 : 0
+                )
+              }
+            >
+              Next →
+            </Button>
           </div>
-        )}
-      </motion.div>
+
+          <div className="flex items-center gap-3 mb-4">
+            <Button
+              onClick={() => setChantCount((c) => c + 1)}
+              className="bg-green-600 hover:bg-green-700"
+            >
+              Chant +1 ({chantCount})
+            </Button>
+            <Button
+              variant="destructive"
+              onClick={handleDistraction}
+              className="flex items-center"
+            >
+              <AlertCircle className="w-4 h-4 mr-2" /> Distraction ({distractionCount})
+            </Button>
+          </div>
+
+          <Button variant="secondary" onClick={() => setSelectedTrait(null)}>
+            Back to Traits
+          </Button>
+        </div>
+      )}
     </div>
   );
 }
+
+
 
