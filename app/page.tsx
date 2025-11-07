@@ -61,13 +61,18 @@ export default function Home() {
               className="bg-teal-600 text-white rounded-xl px-6 py-3 hover:bg-teal-700">
               Start Tracking
             </Button>
+          <Link href="/bhakti">
+           <Button variant="outline" className="rounded-xl px-6 py-3 border-teal-600 text-teal-600 hover:bg-teal-100"> 
+              Enter Bhakti Loop 🕉️
+            </Button>
+          </Link>
           <Link href="/blog">
             <Button variant="outline" className="rounded-xl px-6 py-3 border-teal-600 text-teal-600 hover:bg-teal-100">
               Read Our Blogs
             </Button>
           </Link>
           <Link href="/focus-dashboard">
-  🔍        <Button variant="outline" className="rounded-xl px-6 py-3 border-teal-600 text-teal-600 hover:bg-teal-100"> 
+           <Button variant="outline" className="rounded-xl px-6 py-3 border-teal-600 text-teal-600 hover:bg-teal-100"> 
               Try Focus Dashboard (Beta)
             </Button>
           </Link>
