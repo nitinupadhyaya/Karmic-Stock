@@ -1,77 +1,76 @@
 import { NextResponse } from "next/server";
 import Groq from "groq-sdk";
-import { supabase } from "@/lib/supabaseClient";
+import { createClient } from "@supabase/supabase-js";
+import type { Database } from "@/types/supabase";
 
 const groq = new Groq({ apiKey: process.env.GROQ_API_KEY! });
 
-export async function POST(request: Request) {
+const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!;
+const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!;
+const supabase = createClient<Database>(supabaseUrl, supabaseAnonKey);
+
+export async function POST(req: Request) {
   try {
-    // Optional query from client (if user typed something)
-    const { query } = await request.json().catch(() => ({ query: "" }));
+    const { trait } = await req.json();
 
-    // 🪷 Get current user
-    const {
-      data: { user },
-    } = await supabase.auth.getUser();
+    // 1️⃣ Try fetching from Supabase
+    const { data: verses, error } = await supabase
+      .from("bhaktiverses")
+      .select("*")
+      .ilike("trait", `%${trait || ""}%`)
+      .limit(5);
 
-    // 🪶 Fetch user's last few actions to personalize
-    let recentActions: string[] = [];
-    if (user) {
-      const { data: actions, error } = await supabase
-        .from("user_verse_activity")
-        .select("action, verse_id")
-        .eq("user_id", user.id)
-        .order("created_at", { ascending: false })
-        .limit(5);
+    if (error) console.error("Supabase error:", error);
 
-      if (!error && actions?.length) {
-        recentActions = actions.map((a) => `${a.action} (verse_id: ${a.verse_id})`);
+    // 2️⃣ If no results found, call Groq to get a trait suggestion
+    if (!verses || verses.length === 0) {
+      console.log("No verses found, asking Groq for suggestions...");
+      const response = await groq.chat.completions.create({
+        model: "llama-3.1-8b-instant",
+        messages: [
+          {
+            role: "user",
+            content: `
+Suggest 3 devotional qualities or themes (e.g., patience, faith, focus) 
+for Bhakti reflection based on the keyword: ${trait || "general devotion"}. 
+Return as a short JSON array of words.
+`,
+          },
+        ],
+        temperature: 0.7,
+      });
+
+      let suggestions: string[] = [];
+      try {
+        suggestions = JSON.parse(
+          response.choices?.[0]?.message?.content || "[]"
+        );
+      } catch {
+        suggestions = ["faith", "focus", "love"];
       }
+
+      // fallback dummy verses for UX
+      const dummyVerses = suggestions.map((s, i) => ({
+        id: `dummy-${i}`,
+        verse_text: `Meditate on ${s}, for it leads the mind toward divine steadiness.`,
+        translation: `Focus on cultivating ${s} as your offering.`,
+        interpretation: `This verse invites reflection on ${s} as a spiritual quality.`,
+        source: "Bhakti Prototype",
+        trait: s,
+        audio_url: null,
+        chapter: null,
+        verse_number: null,
+        tags: [s],
+        created_at: new Date().toISOString(),
+      }));
+
+      return NextResponse.json({ ok: true, verses: dummyVerses });
     }
 
-    // 🧘🏽‍♂️ Build contextual prompt for Groq
-    const prompt = `
-You are an AI assistant guiding users in a Bhakti (devotional reflection) practice.
-
-The user is exploring spiritual growth through repetition, focus, and reflection.
-
-Recent actions: ${recentActions.length ? recentActions.join(", ") : "none recorded."}
-Current query or mood: "${query || "none"}"
-
-Suggest 3 to 5 Bhakti traits or themes that would help the user progress in emotional balance, self-awareness, and surrender. 
-Prefer simple, relatable Sanskrit-English traits (like 'Shraddha – Faith', 'Dhairya – Patience', 'Prema – Love').
-
-Respond *only* as a clean JSON array of trait strings, for example:
-["Shraddha – Faith", "Dhairya – Patience", "Prema – Love"]
-`;
-
-    // 🧩 Call Groq
-    const response = await groq.chat.completions.create({
-      model: "llama-3.1-8b-instant",
-      messages: [{ role: "user", content: prompt }],
-      temperature: 0.7,
-    });
-
-    const content =
-      response.choices?.[0]?.message?.content?.trim() || "[]";
-
-    // Attempt to safely parse the JSON list
-    let recommendations: string[] = [];
-    try {
-      recommendations = JSON.parse(content);
-    } catch {
-      // fallback: simple split by commas
-      recommendations = content
-        .replace(/[\[\]]/g, "")
-        .split(",")
-        .map((s) => s.trim())
-        .filter(Boolean);
-    }
-
-    return NextResponse.json({ ok: true, recommendations });
+    // 3️⃣ Return Supabase results
+    return NextResponse.json({ ok: true, verses });
   } catch (err: unknown) {
-    const message =
-      err instanceof Error ? err.message : "Unknown error occurred";
+    const message = err instanceof Error ? err.message : "Unknown error";
     console.error("[API /bhakti/recommend] Error:", message);
     return NextResponse.json({ ok: false, error: message }, { status: 500 });
   }
