@@ -74,6 +74,12 @@ export default function BhaktiComponent() {
     fetchVerses();
   }, []);
 
+  useEffect(() => {
+  console.log("✅ BhaktiComponent mounted — calling fetchVerses()");
+  fetchVerses();
+}, []);
+
+
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
     setReflection(null);
