@@ -1,150 +1,235 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
-import { Input } from "@/components/ui/input";
-import { Button } from "@/components/ui/button";
+import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabaseClient";
-import type { Database } from "@/types/supabase";
+import { Button } from "@/components/ui/button";
+import { AlertCircle, Repeat, Sparkles } from "lucide-react";
 
-type BhaktiVerse = Database["public"]["Tables"]["bhaktiverses"]["Row"];
+interface Verse {
+  id: string;
+  verse_text: string;
+  translation: string | null;
+  interpretation: string | null;
+  audio_url: string | null;
+  source: string | null;
+  trait: string | null;
+}
 
-const BhaktiComponent: React.FC = () => {
-  const [verses, setVerses] = useState<BhaktiVerse[]>([]);
-  const [searchQuery, setSearchQuery] = useState("");
+export default function BhaktiComponent() {
+  const [verses, setVerses] = useState<Verse[]>([]);
+  const [query, setQuery] = useState("");
+  const [loading, setLoading] = useState(false);
   const [recommendations, setRecommendations] = useState<string[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [user, setUser] = useState<{ id: string } | null>(null);
+  const [selectedVerse, setSelectedVerse] = useState<Verse | null>(null);
+  const [chantCount, setChantCount] = useState(0);
+  const [distractionCount, setDistractionCount] = useState(0);
+  const [reflection, setReflection] = useState<string>("");
 
-  // load current user (client-side)
-  useEffect(() => {
-    let mounted = true;
-    (async () => {
-      const { data, error } = await supabase.auth.getUser();
-      if (error) {
-        console.warn("Could not get user:", error.message);
-        return;
-      }
-      if (!mounted) return;
-      setUser(data.user ?? null);
-    })();
-    return () => { mounted = false; };
-  }, []);
+  // 🧘🏽 Fetch verses
+  const fetchVerses = async (trait?: string) => {
+    setLoading(true);
+    const q = supabase
+      .from("bhaktiverses")
+      .select("*")
+      .ilike("trait", `%${trait || query}%`)
+      .limit(5);
+    const { data, error } = await q;
+    setLoading(false);
+    if (error) console.error(error);
+    else setVerses(data || []);
+  };
 
-  // 🔹 Fetch verses from Supabase
-  useEffect(() => {
-    const fetchVerses = async () => {
-      setLoading(true);
-      const { data, error } = await supabase.from("bhaktiverses").select("*");
-      if (error) console.error("Error fetching verses:", error);
-      else setVerses(data || []);
-      setLoading(false);
-    };
-    fetchVerses();
-  }, []);
-
-  // 🔹 Fetch personalized recommendations from API
-  useEffect(() => {
-    const fetchRecommendations = async () => {
-      try {
-        const res = await fetch("/api/bhakti/recommend", { method: "POST" });
-        const data = await res.json();
-        if (data?.recommendations) {
-          setRecommendations(data.recommendations);
-        }
-      } catch (err) {
-        console.error("Error fetching recommendations:", err);
-      }
-    };
-    fetchRecommendations();
-  }, []);
-
-  // 🔹 Log user actions (chant, distraction)
-  const logAction = async (verseId: string, action: "chant" | "distraction") => {
-    if (!user) {
-      console.warn("User not logged in; cannot log activity.");
-      return;
-    }
+  // 🪷 Fetch Groq-based recommendations
+  const fetchRecommendations = async () => {
     try {
-      const { error } = await supabase.from("user_verse_activity").insert({
-        user_id: user.id,
-        verse_id: verseId,
-        action,
+      const res = await fetch("/api/bhakti/recommend", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ query }),
       });
-      if (error) console.error("Error logging activity:", error);
+      const { recommendations } = await res.json();
+      if (recommendations?.length) setRecommendations(recommendations);
     } catch (err) {
-      console.error("Error logging verse action:", err);
+      console.error("Error fetching recommendations:", err);
     }
   };
 
-  const filteredVerses = searchQuery
-    ? verses.filter((verse) =>
-        (verse.trait ?? "").toLowerCase().includes(searchQuery.toLowerCase())
-      )
-    : verses;
+  // 💫 Log chanting/distraction to Supabase
+  const logActivity = async (action: "chant" | "distraction") => {
+    const user = (await supabase.auth.getUser()).data.user;
+    if (!user || !selectedVerse) return;
+    await supabase.from("user_verse_activity").insert({
+      user_id: user.id,
+      verse_id: selectedVerse.id,
+      action,
+    });
+  };
 
-  return (
-    <div className="flex flex-col items-center justify-center w-full max-w-3xl mx-auto p-6 space-y-6">
-      <h1 className="text-3xl font-semibold text-center">🕉️ Bhakti Reflection</h1>
+  // 🌼 Generate reflection insight via Groq
+  const fetchReflection = async () => {
+    try {
+      const res = await fetch("/api/bhakti/reflect", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          verse: selectedVerse?.verse_text,
+          chantCount,
+          distractionCount,
+        }),
+      });
+      const data = await res.json();
+      if (data?.reflection) setReflection(data.reflection);
+    } catch (err) {
+      console.error("Error generating reflection:", err);
+    }
+  };
 
-      {/* 🔍 Search Bar */}
-      <div className="w-full flex space-x-2">
-        <Input
-          type="text"
-          placeholder="Enter a quality (e.g., patience, love, surrender)"
-          value={searchQuery}
-          onChange={(e: React.ChangeEvent<HTMLInputElement>) => setSearchQuery(e.target.value)}
-        />
-      </div>
+  const handleSearch = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    await fetchVerses(query);
+    await fetchRecommendations();
+  };
 
-      {/* 🪷 Verse Display */}
-      {loading ? (
-        <p>Loading verses...</p>
-      ) : filteredVerses.length > 0 ? (
-        filteredVerses.map((verse) => (
-          <div
-            key={verse.id}
-            className="w-full bg-white/10 rounded-2xl p-4 shadow-md space-y-3"
+  const handleChant = async () => {
+    setChantCount((c) => c + 1);
+    await logActivity("chant");
+    await fetchReflection();
+  };
+
+  const handleDistraction = async () => {
+    setDistractionCount((d) => d + 1);
+    alert("🧘 Awareness noted. Take a breath and refocus.");
+    await logActivity("distraction");
+    await fetchReflection();
+  };
+
+  useEffect(() => {
+    fetchRecommendations(); // show default ideas
+  }, []);
+
+  // 🕉️ Chant mode UI
+  if (selectedVerse) {
+    return (
+      <div className="max-w-2xl mx-auto p-6 bg-white rounded-xl shadow-lg">
+        <Button
+          variant="outline"
+          onClick={() => setSelectedVerse(null)}
+          className="mb-4"
+        >
+          ← Back
+        </Button>
+        <h2 className="text-2xl font-semibold mb-3">Chant Mode</h2>
+        <p className="text-lg font-serif mb-3">{selectedVerse.verse_text}</p>
+        <p className="text-sm text-gray-600 italic mb-2">
+          {selectedVerse.translation}
+        </p>
+        <p className="text-sm text-gray-500 mb-4">{selectedVerse.source}</p>
+
+        {selectedVerse.audio_url && (
+          <iframe
+            width="100%"
+            height="150"
+            src={`${selectedVerse.audio_url}?autoplay=0`}
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+            allowFullScreen
+            className="rounded-lg mb-4"
+          ></iframe>
+        )}
+
+        <div className="flex gap-3 mb-4">
+          <Button
+            onClick={handleChant}
+            className="bg-green-600 hover:bg-green-700 text-white flex items-center"
           >
-            <p className="text-lg font-medium">{verse.verse_text}</p>
-            <p className="text-sm italic">{verse.translation}</p>
-            <p className="text-sm text-gray-400">{verse.interpretation}</p>
-            {verse.audio_url && (
-              <audio controls className="w-full mt-2">
-                <source src={verse.audio_url} type="audio/mpeg" />
-              </audio>
-            )}
+            <Repeat className="w-4 h-4 mr-2" /> Chant +1 ({chantCount})
+          </Button>
+          <Button
+            variant="destructive"
+            onClick={handleDistraction}
+            className="flex items-center"
+          >
+            <AlertCircle className="w-4 h-4 mr-2" /> Distraction ({distractionCount})
+          </Button>
+        </div>
 
-            <div className="flex justify-between mt-3">
-              <Button variant="outline" onClick={() => logAction(verse.id, "chant")}>
-                Chant +1
-              </Button>
-              <Button variant="ghost" onClick={() => logAction(verse.id, "distraction")}>
-                I got distracted
-              </Button>
+        {/* ✨ Reflection Insight */}
+        {reflection && (
+          <div className="mt-6 p-4 bg-gradient-to-r from-pink-50 to-yellow-50 rounded-xl border border-pink-200 shadow-sm">
+            <div className="flex items-center mb-2 text-pink-700 font-medium">
+              <Sparkles className="w-5 h-5 mr-2" />
+              Daily Bhakti Insight
             </div>
+            <p className="text-gray-800 leading-relaxed">{reflection}</p>
           </div>
-        ))
-      ) : (
-        <p className="text-gray-400">No verses found for this quality.</p>
-      )}
+        )}
+      </div>
+    );
+  }
 
-      {/* 🌼 Recommendations */}
-      {recommendations.length > 0 && (
-        <div className="w-full bg-white/5 rounded-2xl p-4 shadow-inner mt-6">
-          <h2 className="text-xl font-semibold mb-2 text-center">🌿 Recommended for You</h2>
+  // 🪶 Default (Search + Recommendations)
+  return (
+    <div className="max-w-2xl mx-auto p-6 bg-white rounded-xl shadow-lg">
+      <h1 className="text-2xl font-semibold mb-4 text-center">
+        Computational Bhakti Practice
+      </h1>
+
+      {/* Search Bar */}
+      <form onSubmit={handleSearch} className="flex gap-2 mb-6">
+        <input
+          type="text"
+          value={query}
+          onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
+            setQuery(e.target.value)
+          }
+          placeholder="What do you want to work on today? (e.g., grief, focus)"
+          className="flex-grow px-4 py-2 border rounded-lg focus:ring-2 focus:ring-teal-400"
+        />
+        <Button type="submit" className="bg-teal-600 text-white">
+          Search
+        </Button>
+      </form>
+
+      {/* Recommendations */}
+      {!verses.length && (
+        <div className="text-center mb-6">
+          <p className="text-gray-600 mb-2">
+            Not sure where to begin? Try reflecting on:
+          </p>
           <div className="flex flex-wrap justify-center gap-2">
-            {recommendations.map((rec, i) => (
-              <Button key={i} variant="secondary" onClick={() => setSearchQuery(rec)}>
-                {rec}
+            {recommendations.map((r) => (
+              <Button
+                key={r}
+                variant="outline"
+                onClick={() => {
+                  setQuery(r);
+                  fetchVerses(r);
+                }}
+              >
+                {r}
               </Button>
             ))}
           </div>
         </div>
       )}
+
+      {/* Verse List */}
+      {loading && <p className="text-gray-500 text-center">Loading verses...</p>}
+      <div className="space-y-4">
+        {verses.map((v) => (
+          <div
+            key={v.id}
+            onClick={() => setSelectedVerse(v)}
+            className="p-4 border rounded-xl cursor-pointer hover:bg-gray-50"
+          >
+            <p className="text-lg font-medium mb-2">{v.verse_text}</p>
+            <p className="text-sm text-gray-600 mb-1">{v.translation}</p>
+            <p className="text-sm text-gray-500 italic">{v.source}</p>
+          </div>
+        ))}
+      </div>
     </div>
   );
-};
+}
 
-export default BhaktiComponent;
 
 
