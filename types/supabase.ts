@@ -394,27 +394,44 @@ export type Database = {
       }
       user_traits: {
         Row: {
+          chant_count: number | null
+          distraction_count: number | null
           id: string
           last_active: string | null
+          last_verse_id: string | null
           progress_score: number | null
           trait: string
           user_id: string | null
         }
         Insert: {
+          chant_count?: number | null
+          distraction_count?: number | null
           id?: string
           last_active?: string | null
+          last_verse_id?: string | null
           progress_score?: number | null
           trait: string
           user_id?: string | null
         }
         Update: {
+          chant_count?: number | null
+          distraction_count?: number | null
           id?: string
           last_active?: string | null
+          last_verse_id?: string | null
           progress_score?: number | null
           trait?: string
           user_id?: string | null
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "user_traits_last_verse_id_fkey"
+            columns: ["last_verse_id"]
+            isOneToOne: false
+            referencedRelation: "bhaktiverses"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       verses: {
         Row: {
