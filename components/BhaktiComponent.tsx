@@ -3,56 +3,83 @@
 import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabaseClient";
 import { Button } from "@/components/ui/button";
+import { Loader2 } from "lucide-react";
 import type { Database } from "@/types/supabase";
 
 type BhaktiVerse = Database["public"]["Tables"]["bhaktiverses"]["Row"];
 
-interface BhaktiComponentProps {
-  user?: {
-    id: string;
-    email?: string;
-  };
-}
-
-export default function BhaktiComponent({ user }: BhaktiComponentProps) {
+export default function BhaktiComponent({ user }: { user?: { id: string } }) {
   const [verses, setVerses] = useState<BhaktiVerse[]>([]);
-  const [query, setQuery] = useState<string>("");
-  const [loading, setLoading] = useState<boolean>(false);
+  const [query, setQuery] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [reflectingVerseId, setReflectingVerseId] = useState<string | null>(
+    null
+  );
+  const [reflections, setReflections] = useState<Record<string, string>>({});
 
+  // 🕉 Fetch verses based on user trait or query
   const fetchVerses = async (trait?: string) => {
     setLoading(true);
+    const { data, error } = await supabase
+      .from("bhaktiverses")
+      .select("*")
+      .ilike("trait", `%${trait || ""}%`)
+      .limit(5);
 
-    let q = supabase.from("bhaktiverses").select("*");
-
-    if (trait) {
-      q = q.ilike("trait", `%${trait}%`);
-    }
-
-    const { data, error } = await q.limit(5);
+    if (error) console.error("[fetchVerses] Error:", error);
+    setVerses(data || []);
     setLoading(false);
-
-    if (error) {
-      console.error("Error fetching verses:", error);
-    } else if (data) {
-      setVerses(data);
-    }
   };
 
+  // 🪷 Handle search form
   const handleSearch = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     fetchVerses(query);
   };
 
+  // ✨ Get reflection from Groq API
+  const handleReflect = async (verse: BhaktiVerse) => {
+    setReflectingVerseId(verse.id);
+    try {
+      const res = await fetch("/api/interpret", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          verseText: verse.verse_text,
+          userIntent: query || "spiritual growth",
+        }),
+      });
+      const data = await res.json();
+      if (data.ok) {
+        setReflections((prev) => ({ ...prev, [verse.id]: data.reflection }));
+      } else {
+        setReflections((prev) => ({
+          ...prev,
+          [verse.id]: "⚠️ Could not fetch reflection.",
+        }));
+      }
+    } catch (err) {
+      console.error("[handleReflect] Error:", err);
+      setReflections((prev) => ({
+        ...prev,
+        [verse.id]: "⚠️ Network error while reflecting.",
+      }));
+    } finally {
+      setReflectingVerseId(null);
+    }
+  };
+
   useEffect(() => {
-    fetchVerses();
+    fetchVerses(); // Initial load
   }, []);
 
   return (
     <div className="max-w-2xl mx-auto p-6 bg-white rounded-xl shadow-lg">
       <h1 className="text-2xl font-semibold mb-4 text-center">
-        Computational Bhakti Practice
+        🕉 Computational Bhakti Practice
       </h1>
 
+      {/* 🔍 Search */}
       <form onSubmit={handleSearch} className="flex gap-2 mb-6">
         <input
           type="text"
@@ -70,6 +97,7 @@ export default function BhaktiComponent({ user }: BhaktiComponentProps) {
 
       {loading && <p className="text-gray-500">Loading verses...</p>}
 
+      {/* 📜 Verse List */}
       <div className="space-y-4">
         {verses.map((v) => (
           <div key={v.id} className="p-4 border rounded-xl">
@@ -82,10 +110,35 @@ export default function BhaktiComponent({ user }: BhaktiComponentProps) {
                 {v.interpretation}
               </p>
             )}
+
             {v.audio_url && (
-              <audio controls className="w-full">
+              <audio controls className="w-full my-2">
                 <source src={v.audio_url} type="audio/mpeg" />
               </audio>
+            )}
+
+            {/* ✨ Reflect Button */}
+            <div className="mt-3">
+              <Button
+                onClick={() => handleReflect(v)}
+                className="bg-indigo-600 hover:bg-indigo-700 text-white"
+                disabled={reflectingVerseId === v.id}
+              >
+                {reflectingVerseId === v.id ? (
+                  <span className="flex items-center">
+                    <Loader2 className="w-4 h-4 mr-2 animate-spin" /> Reflecting...
+                  </span>
+                ) : (
+                  "Reflect on this verse"
+                )}
+              </Button>
+            </div>
+
+            {/* 🧘 Reflection Display */}
+            {reflections[v.id] && (
+              <div className="mt-3 p-3 bg-purple-50 rounded-md text-sm whitespace-pre-line">
+                {reflections[v.id]}
+              </div>
             )}
           </div>
         ))}
@@ -93,4 +146,3 @@ export default function BhaktiComponent({ user }: BhaktiComponentProps) {
     </div>
   );
 }
-
