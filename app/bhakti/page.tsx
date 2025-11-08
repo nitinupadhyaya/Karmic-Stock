@@ -1,205 +1,154 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { createServerClient } from "@/lib/supabase/serverClient";
+import React, { useEffect, useState } from "react";
+import { supabase } from "@/lib/supabaseClient";
 import type { Database } from "@/types/supabase";
-import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import {
-  Brain,
-  Repeat,
-  Sparkles,
-  AlertCircle,
-  BookOpen,
-  Search,
-} from "lucide-react";
+import { Input } from "@/components/ui/input";
 
+// Type from Supabase
 type BhaktiVerse = Database["public"]["Tables"]["bhaktiverses"]["Row"];
 
 export default function BhaktiPage() {
-  const supabase = createServerClient();
-
   const [searchQuery, setSearchQuery] = useState("");
   const [verses, setVerses] = useState<BhaktiVerse[]>([]);
-  const [currentVerseIndex, setCurrentVerseIndex] = useState(0);
-  const [chantCount, setChantCount] = useState(0);
-  const [distractionCount, setDistractionCount] = useState(0);
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [selectedTrait, setSelectedTrait] = useState<string | null>(null);
 
-  // Fetch verses by trait keyword
-  async function fetchVersesForTrait(trait: string) {
+  // Fetch verses from Supabase by trait or search keyword
+  const fetchVerses = async (query?: string) => {
     setLoading(true);
-    const { data, error } = await supabase
-      .from("bhaktiverses")
-      .select(
-        "id, verse_text, translation, interpretation, source, trait, audio_url, chapter, verse_number, tags"
-      )
-      .ilike("trait", `%${trait}%`)
-      .limit(10);
+    setError(null);
+
+    let verseQuery = supabase.from("bhaktiverses").select("*");
+
+    if (query) {
+      // Case-insensitive text search in trait or tags or verse text
+      verseQuery = verseQuery.or(
+        `trait.ilike.%${query}%,verse_text.ilike.%${query}%,tags.cs.{${query}}`
+      );
+    }
+
+    const { data, error } = await verseQuery;
 
     if (error) {
-      console.error("Error fetching verses:", error.message);
-    } else {
-      setVerses(data || []);
-      setCurrentVerseIndex(0);
+      console.error("Error fetching verses:", error);
+      setError(error.message);
+    } else if (data) {
+      setVerses(data); // ✅ now perfectly typed
     }
-    setLoading(false);
-  }
 
-  const handleDistraction = () => {
-    setDistractionCount((d) => d + 1);
-    alert("🙏 Awareness noted. Take a deep breath and resume chanting.");
+    setLoading(false);
   };
 
-  const currentVerse = verses[currentVerseIndex];
+  // Initial load
+  useEffect(() => {
+    fetchVerses();
+  }, []);
+
+  // Handle chatbot-style user prompt
+  const handleSearch = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (searchQuery.trim()) {
+      setSelectedTrait(searchQuery);
+      fetchVerses(searchQuery);
+    }
+  };
 
   return (
-    <div className="max-w-3xl mx-auto px-6 py-12">
-      <h1 className="text-3xl font-bold text-center mb-4 text-gray-800">
-        🕉 Computational Bhakti Loop
-      </h1>
-      <p className="text-center text-gray-600 mb-10">
-        Where devotion meets data-driven awareness. Choose your focus trait,
-        chant associated verses, and track your inner evolution intelligently.
-      </p>
-
-      {/* --- Flowchart --- */}
-      <div className="grid md:grid-cols-6 gap-3 mb-10 text-sm text-gray-700">
-        <div className="flex flex-col items-center text-center">
-          <Brain className="h-6 w-6 text-blue-500 mb-1" />
-          <p>Intention</p>
-        </div>
-        <div className="flex flex-col items-center text-center">
-          <BookOpen className="h-6 w-6 text-green-500 mb-1" />
-          <p>Select Trait</p>
-        </div>
-        <div className="flex flex-col items-center text-center">
-          <Repeat className="h-6 w-6 text-yellow-500 mb-1" />
-          <p>Chant / Focus</p>
-        </div>
-        <div className="flex flex-col items-center text-center">
-          <AlertCircle className="h-6 w-6 text-red-500 mb-1" />
-          <p>Distraction Log</p>
-        </div>
-        <div className="flex flex-col items-center text-center">
-          <Sparkles className="h-6 w-6 text-purple-500 mb-1" />
-          <p>Reflection</p>
-        </div>
-        <div className="flex flex-col items-center text-center">
-          <Brain className="h-6 w-6 text-indigo-500 mb-1" />
-          <p>AI Insight</p>
-        </div>
-      </div>
-
-      {/* --- Chatbot-style Search Input --- */}
-      <div className="flex items-center gap-3 mb-8">
-        <input
-          type="text"
-          placeholder="🕊 What do you want to work on today? (e.g. overcoming grief)"
-          value={searchQuery}
-          onChange={(e) => setSearchQuery(e.target.value)}
-          className="flex-1 border border-gray-300 rounded-lg px-4 py-2 focus:outline-none focus:ring focus:ring-green-300"
-        />
-        <Button
-          onClick={() => fetchVersesForTrait(searchQuery)}
-          disabled={!searchQuery || loading}
-        >
-          <Search className="w-4 h-4 mr-2" />
-          Search
-        </Button>
-      </div>
-
-      {loading && (
-        <p className="text-center text-gray-500 italic mb-4">
-          Fetching verses...
+    <div className="max-w-3xl mx-auto p-6 space-y-8">
+      {/* 🌸 Intro Section */}
+      <section className="text-center space-y-4">
+        <h1 className="text-3xl font-bold text-green-700">🕉️ Computational Bhakti Loop</h1>
+        <p className="text-gray-600">
+          A fusion of devotion, reflection, and data-driven mindfulness.
+          Repetition reinforces neural and spiritual pathways — each click, a step
+          toward stillness.
         </p>
-      )}
 
-      {/* --- Verses Display --- */}
-      {verses.length > 0 && !loading && (
-        <div className="mt-6">
-          <Card className="p-4 mb-4">
-            <p className="font-serif text-lg mb-2">
-              {currentVerse?.verse_text}
-            </p>
-            <p className="text-gray-700 italic mb-2">
-              {currentVerse?.translation}
-            </p>
-            {currentVerse?.interpretation && (
-              <p className="text-sm text-gray-600 mb-2">
-                {currentVerse.interpretation}
+        {/* Conceptual Flowchart (simplified) */}
+        <div className="p-4 bg-green-50 rounded-lg text-sm text-gray-700">
+          <p>✨ <b>Loop:</b> Focus → Chant → Reflect → Record → Reinforce</p>
+          <p>
+            Each interaction deepens awareness. AI observes progress to guide your next verse.
+          </p>
+        </div>
+      </section>
+
+      {/* 💬 Chatbot-style search */}
+      <form onSubmit={handleSearch} className="flex items-center gap-2">
+        <Input
+          value={searchQuery}
+          onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
+                setSearchQuery(e.target.value)
+            }
+
+          placeholder='Ask, e.g. "overcoming grief" or "focus in meditation"'
+          className="flex-1 border-gray-300"
+        />
+        <Button type="submit">Search</Button>
+      </form>
+
+      {/* ⏳ Loading or error state */}
+      {loading && <p className="text-gray-500">Fetching verses...</p>}
+      {error && <p className="text-red-500">{error}</p>}
+
+      {/* 📜 Verse list */}
+      {!loading && verses.length > 0 && (
+        <div className="space-y-6">
+          {verses.map((v) => (
+            <div
+              key={v.id}
+              className="p-4 bg-white rounded-xl shadow-md hover:shadow-lg transition"
+            >
+              <p className="text-lg font-semibold text-green-700">{v.verse_text}</p>
+              {v.translation && (
+                <p className="text-gray-700 mt-2 italic">{v.translation}</p>
+              )}
+              {v.interpretation && (
+                <p className="text-gray-600 mt-2">{v.interpretation}</p>
+              )}
+              <p className="text-sm text-gray-500 mt-2">
+                Source: {v.source} {v.chapter && `– Chapter ${v.chapter}`}
               </p>
-            )}
-            <p className="text-sm text-gray-500">
-              {currentVerse?.source}{" "}
-              {currentVerse?.chapter && `• ${currentVerse.chapter}`}{" "}
-              {currentVerse?.verse_number && `• ${currentVerse.verse_number}`}
-            </p>
 
-            {currentVerse?.audio_url && (
-              <iframe
-                width="100%"
-                height="180"
-                src={`${currentVerse.audio_url}?autoplay=0`}
-                title="Chant Audio"
-                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                allowFullScreen
-                className="rounded-lg mt-3"
-              ></iframe>
-            )}
-          </Card>
+              {/* 🔊 Audio playback */}
+              {v.audio_url && (
+                <audio
+                  controls
+                  src={v.audio_url}
+                  className="mt-3 w-full"
+                  onEnded={() => console.log("Verse complete!")}
+                />
+              )}
 
-          {/* --- Verse Navigation --- */}
-          <div className="flex justify-between mb-4">
-            <Button
-              variant="outline"
-              onClick={() =>
-                setCurrentVerseIndex((i) =>
-                  i > 0 ? i - 1 : verses.length - 1
-                )
-              }
-            >
-              ← Previous
-            </Button>
-            <Button
-              onClick={() =>
-                setCurrentVerseIndex((i) =>
-                  i < verses.length - 1 ? i + 1 : 0
-                )
-              }
-            >
-              Next →
-            </Button>
-          </div>
-
-          {/* --- Chant & Distraction --- */}
-          <div className="flex items-center gap-3 mb-4">
-            <Button
-              onClick={() => setChantCount((c) => c + 1)}
-              className="bg-green-600 hover:bg-green-700"
-            >
-              Chant +1 ({chantCount})
-            </Button>
-            <Button
-              variant="outline"
-              onClick={handleDistraction}
-              className="flex items-center border-red-500 text-red-600 hover:bg-red-50"
-            >
-              <AlertCircle className="w-4 h-4 mr-2" /> Distraction (
-              {distractionCount})
-            </Button>
-          </div>
+              {/* 🎧 YouTube fallback (optional) */}
+              {v.audio_url?.includes("youtube.com") && (
+                <div className="mt-3">
+                  <iframe
+                    width="100%"
+                    height="200"
+                    src={v.audio_url.replace("watch?v=", "embed/")}
+                    allow="autoplay"
+                  ></iframe>
+                </div>
+              )}
+            </div>
+          ))}
         </div>
       )}
 
+      {/* 🧘 Empty state */}
       {!loading && verses.length === 0 && (
-        <p className="text-center text-gray-500 mt-10">
-          Type a focus area above to begin your Bhakti journey 🌿
+        <p className="text-gray-500 text-center">
+          No verses found. Try another keyword or devotional trait.
         </p>
       )}
     </div>
   );
 }
+
 
 
 
