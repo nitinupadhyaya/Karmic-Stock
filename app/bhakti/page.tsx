@@ -1,78 +1,57 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { createServerClient } from "@/lib/supabase/serverClient";
+import type { Database } from "@/types/supabase";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Brain, Repeat, Sparkles, AlertCircle, BookOpen } from "lucide-react";
+import {
+  Brain,
+  Repeat,
+  Sparkles,
+  AlertCircle,
+  BookOpen,
+  Search,
+} from "lucide-react";
 
-interface Verse {
-  id: number;
-  text: string;
-  meaning: string;
-  source: string;
-  audioUrl?: string;
-}
-
-interface Trait {
-  id: number;
-  name: string;
-  description?: string;
-  verses: Verse[];
-}
-
-const bhaktiTraits: Trait[] = [
-  {
-    id: 1,
-    name: "Overcoming Fear",
-    description: "Develop courage and faith through Hanuman’s example.",
-    verses: [
-      {
-        id: 1,
-        text: "संकट से हनुमान छुड़ावै",
-        meaning: "Hanuman rescues devotees from all troubles.",
-        source: "Hanuman Chalisa, Verse 25",
-        audioUrl: "https://www.youtube.com/embed/BkYhKqf6kz0",
-      },
-      {
-        id: 2,
-        text: "न हन्यते हन्यमाने शरीरे",
-        meaning: "The soul is indestructible; it cannot be slain when the body is slain.",
-        source: "Bhagavad Gita 2.20",
-        audioUrl: "https://www.youtube.com/embed/_Uq8B5szZgY",
-      },
-    ],
-  },
-  {
-    id: 2,
-    name: "Humility in Service",
-    description: "Serve selflessly like Hanuman, anchored in divine purpose.",
-    verses: [
-      {
-        id: 1,
-        text: "लाय सजीवन लखन जियाये",
-        meaning: "You brought the Sanjeevani herb and revived Lakshmana.",
-        source: "Hanuman Chalisa, Verse 29",
-      },
-      {
-        id: 2,
-        text: "कर्मण्येवाधिकारस्ते मा फलेषु कदाचन",
-        meaning: "You have the right to work, but not to the fruits thereof.",
-        source: "Bhagavad Gita 2.47",
-      },
-    ],
-  },
-];
+type BhaktiVerse = Database["public"]["Tables"]["bhaktiverses"]["Row"];
 
 export default function BhaktiPage() {
-  const [selectedTrait, setSelectedTrait] = useState<Trait | null>(null);
+  const supabase = createServerClient();
+
+  const [searchQuery, setSearchQuery] = useState("");
+  const [verses, setVerses] = useState<BhaktiVerse[]>([]);
   const [currentVerseIndex, setCurrentVerseIndex] = useState(0);
   const [chantCount, setChantCount] = useState(0);
   const [distractionCount, setDistractionCount] = useState(0);
+  const [loading, setLoading] = useState(false);
+
+  // Fetch verses by trait keyword
+  async function fetchVersesForTrait(trait: string) {
+    setLoading(true);
+    const { data, error } = await supabase
+      .from("bhaktiverses")
+      .select(
+        "id, verse_text, translation, interpretation, source, trait, audio_url, chapter, verse_number, tags"
+      )
+      .ilike("trait", `%${trait}%`)
+      .limit(10);
+
+    if (error) {
+      console.error("Error fetching verses:", error.message);
+    } else {
+      setVerses(data || []);
+      setCurrentVerseIndex(0);
+    }
+    setLoading(false);
+  }
 
   const handleDistraction = () => {
     setDistractionCount((d) => d + 1);
     alert("🙏 Awareness noted. Take a deep breath and resume chanting.");
   };
+
+  const currentVerse = verses[currentVerseIndex];
 
   return (
     <div className="max-w-3xl mx-auto px-6 py-12">
@@ -80,12 +59,11 @@ export default function BhaktiPage() {
         🕉 Computational Bhakti Loop
       </h1>
       <p className="text-center text-gray-600 mb-10">
-        Where spiritual devotion meets data-driven self-awareness. Choose a
-        Bhakti trait to meditate on, chant the associated verses, and track your
-        focus. Over time, your Bhakti journey evolves intelligently.
+        Where devotion meets data-driven awareness. Choose your focus trait,
+        chant associated verses, and track your inner evolution intelligently.
       </p>
 
-      {/* Flowchart Section */}
+      {/* --- Flowchart --- */}
       <div className="grid md:grid-cols-6 gap-3 mb-10 text-sm text-gray-700">
         <div className="flex flex-col items-center text-center">
           <Brain className="h-6 w-6 text-blue-500 mb-1" />
@@ -113,42 +91,56 @@ export default function BhaktiPage() {
         </div>
       </div>
 
-      {!selectedTrait ? (
-        <div className="grid gap-4">
-          {bhaktiTraits.map((trait) => (
-            <Card
-              key={trait.id}
-              className="hover:bg-gray-50 transition cursor-pointer"
-              onClick={() => setSelectedTrait(trait)}
-            >
-              <CardContent className="p-4">
-                <h2 className="text-lg font-semibold">{trait.name}</h2>
-                <p className="text-gray-600">{trait.description}</p>
-              </CardContent>
-            </Card>
-          ))}
-        </div>
-      ) : (
-        <div className="mt-6">
-          <h2 className="text-2xl font-semibold mb-3">{selectedTrait.name}</h2>
-          <p className="text-gray-600 mb-4">{selectedTrait.description}</p>
+      {/* --- Chatbot-style Search Input --- */}
+      <div className="flex items-center gap-3 mb-8">
+        <input
+          type="text"
+          placeholder="🕊 What do you want to work on today? (e.g. overcoming grief)"
+          value={searchQuery}
+          onChange={(e) => setSearchQuery(e.target.value)}
+          className="flex-1 border border-gray-300 rounded-lg px-4 py-2 focus:outline-none focus:ring focus:ring-green-300"
+        />
+        <Button
+          onClick={() => fetchVersesForTrait(searchQuery)}
+          disabled={!searchQuery || loading}
+        >
+          <Search className="w-4 h-4 mr-2" />
+          Search
+        </Button>
+      </div>
 
+      {loading && (
+        <p className="text-center text-gray-500 italic mb-4">
+          Fetching verses...
+        </p>
+      )}
+
+      {/* --- Verses Display --- */}
+      {verses.length > 0 && !loading && (
+        <div className="mt-6">
           <Card className="p-4 mb-4">
             <p className="font-serif text-lg mb-2">
-              {selectedTrait.verses[currentVerseIndex].text}
+              {currentVerse?.verse_text}
             </p>
             <p className="text-gray-700 italic mb-2">
-              {selectedTrait.verses[currentVerseIndex].meaning}
+              {currentVerse?.translation}
             </p>
+            {currentVerse?.interpretation && (
+              <p className="text-sm text-gray-600 mb-2">
+                {currentVerse.interpretation}
+              </p>
+            )}
             <p className="text-sm text-gray-500">
-              {selectedTrait.verses[currentVerseIndex].source}
+              {currentVerse?.source}{" "}
+              {currentVerse?.chapter && `• ${currentVerse.chapter}`}{" "}
+              {currentVerse?.verse_number && `• ${currentVerse.verse_number}`}
             </p>
 
-            {selectedTrait.verses[currentVerseIndex].audioUrl && (
+            {currentVerse?.audio_url && (
               <iframe
                 width="100%"
                 height="180"
-                src={`${selectedTrait.verses[currentVerseIndex].audioUrl}?autoplay=0`}
+                src={`${currentVerse.audio_url}?autoplay=0`}
                 title="Chant Audio"
                 allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                 allowFullScreen
@@ -157,12 +149,13 @@ export default function BhaktiPage() {
             )}
           </Card>
 
+          {/* --- Verse Navigation --- */}
           <div className="flex justify-between mb-4">
             <Button
               variant="outline"
               onClick={() =>
                 setCurrentVerseIndex((i) =>
-                  i > 0 ? i - 1 : selectedTrait.verses.length - 1
+                  i > 0 ? i - 1 : verses.length - 1
                 )
               }
             >
@@ -171,7 +164,7 @@ export default function BhaktiPage() {
             <Button
               onClick={() =>
                 setCurrentVerseIndex((i) =>
-                  i < selectedTrait.verses.length - 1 ? i + 1 : 0
+                  i < verses.length - 1 ? i + 1 : 0
                 )
               }
             >
@@ -179,6 +172,7 @@ export default function BhaktiPage() {
             </Button>
           </div>
 
+          {/* --- Chant & Distraction --- */}
           <div className="flex items-center gap-3 mb-4">
             <Button
               onClick={() => setChantCount((c) => c + 1)}
@@ -187,18 +181,21 @@ export default function BhaktiPage() {
               Chant +1 ({chantCount})
             </Button>
             <Button
-              variant="destructive"
+              variant="outline"
               onClick={handleDistraction}
-              className="flex items-center"
+              className="flex items-center border-red-500 text-red-600 hover:bg-red-50"
             >
-              <AlertCircle className="w-4 h-4 mr-2" /> Distraction ({distractionCount})
+              <AlertCircle className="w-4 h-4 mr-2" /> Distraction (
+              {distractionCount})
             </Button>
           </div>
-
-          <Button variant="secondary" onClick={() => setSelectedTrait(null)}>
-            Back to Traits
-          </Button>
         </div>
+      )}
+
+      {!loading && verses.length === 0 && (
+        <p className="text-center text-gray-500 mt-10">
+          Type a focus area above to begin your Bhakti journey 🌿
+        </p>
       )}
     </div>
   );
