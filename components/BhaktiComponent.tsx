@@ -95,6 +95,31 @@ export default function BhaktiComponent({ user }: { user?: { id: string } }) {
         </Button>
       </form>
 
+       {/* 🌸 Recommended Verses Section */}
+    {!query && !loading && verses.length === 0 && (
+  <div className="mt-6">
+    <h3 className="text-md font-medium text-gray-700 mb-2">
+      ✨ Not sure where to begin?
+    </h3>
+    <p className="text-sm text-gray-500 mb-3">
+      Explore these timeless Bhakti themes:
+    </p>
+    <div className="flex flex-wrap gap-2">
+      {["Courage", "Peace", "Devotion", "Faith", "Humility"].map((trait) => (
+        <Button
+          key={trait}
+          variant="outline"
+          onClick={() => fetchVerses(trait)}
+          className="text-sm"
+        >
+          {trait}
+        </Button>
+      ))}
+    </div>
+  </div>
+    )}
+
+
       {loading && <p className="text-gray-500">Loading verses...</p>}
 
       {/* 📜 Verse List */}
