@@ -30,6 +30,15 @@ export default function Home() {
     }
   };
 
+  const handleBhakti = async () => {
+    const { data } = await supabase.auth.getSession();
+    if (data?.session) {
+      router.push("/bhakti");
+    } else {
+      router.push("/auth");
+    }
+  };
+
   return (
     <main className={`${inter.className} bg-white text-gray-900`}>
       {/* Hero Section */}
@@ -61,11 +70,10 @@ export default function Home() {
               className="bg-teal-600 text-white rounded-xl px-6 py-3 hover:bg-teal-700">
               Start Tracking
             </Button>
-          <Link href="/bhakti">
-           <Button variant="outline" className="rounded-xl px-6 py-3 border-teal-600 text-teal-600 hover:bg-teal-100"> 
+            <Button onClick={handleBhakti}
+              className="bg-teal-600 text-white rounded-xl px-6 py-3 hover:bg-teal-700">
               Enter Bhakti Loop 🕉️
             </Button>
-          </Link>
           <Link href="/blog">
             <Button variant="outline" className="rounded-xl px-6 py-3 border-teal-600 text-teal-600 hover:bg-teal-100">
               Read Our Blogs
