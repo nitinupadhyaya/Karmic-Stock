@@ -1,173 +1,150 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { supabase } from "@/lib/supabaseClient";
+import React, { useEffect, useState } from "react";
+import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { Loader2 } from "lucide-react";
+import { supabase } from "@/lib/supabaseClient";
 import type { Database } from "@/types/supabase";
 
 type BhaktiVerse = Database["public"]["Tables"]["bhaktiverses"]["Row"];
 
-export default function BhaktiComponent({ user }: { user?: { id: string } }) {
+const BhaktiComponent: React.FC = () => {
   const [verses, setVerses] = useState<BhaktiVerse[]>([]);
-  const [query, setQuery] = useState("");
-  const [loading, setLoading] = useState(false);
-  const [reflectingVerseId, setReflectingVerseId] = useState<string | null>(
-    null
-  );
-  const [reflections, setReflections] = useState<Record<string, string>>({});
+  const [searchQuery, setSearchQuery] = useState("");
+  const [recommendations, setRecommendations] = useState<string[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [user, setUser] = useState<{ id: string } | null>(null);
 
-  // 🕉 Fetch verses based on user trait or query
-  const fetchVerses = async (trait?: string) => {
-    setLoading(true);
-    const { data, error } = await supabase
-      .from("bhaktiverses")
-      .select("*")
-      .ilike("trait", `%${trait || ""}%`)
-      .limit(5);
-
-    if (error) console.error("[fetchVerses] Error:", error);
-    setVerses(data || []);
-    setLoading(false);
-  };
-
-  // 🪷 Handle search form
-  const handleSearch = (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    fetchVerses(query);
-  };
-
-  // ✨ Get reflection from Groq API
-  const handleReflect = async (verse: BhaktiVerse) => {
-    setReflectingVerseId(verse.id);
-    try {
-      const res = await fetch("/api/interpret", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          verseText: verse.verse_text,
-          userIntent: query || "spiritual growth",
-        }),
-      });
-      const data = await res.json();
-      if (data.ok) {
-        setReflections((prev) => ({ ...prev, [verse.id]: data.reflection }));
-      } else {
-        setReflections((prev) => ({
-          ...prev,
-          [verse.id]: "⚠️ Could not fetch reflection.",
-        }));
+  // load current user (client-side)
+  useEffect(() => {
+    let mounted = true;
+    (async () => {
+      const { data, error } = await supabase.auth.getUser();
+      if (error) {
+        console.warn("Could not get user:", error.message);
+        return;
       }
+      if (!mounted) return;
+      setUser(data.user ?? null);
+    })();
+    return () => { mounted = false; };
+  }, []);
+
+  // 🔹 Fetch verses from Supabase
+  useEffect(() => {
+    const fetchVerses = async () => {
+      setLoading(true);
+      const { data, error } = await supabase.from("bhaktiverses").select("*");
+      if (error) console.error("Error fetching verses:", error);
+      else setVerses(data || []);
+      setLoading(false);
+    };
+    fetchVerses();
+  }, []);
+
+  // 🔹 Fetch personalized recommendations from API
+  useEffect(() => {
+    const fetchRecommendations = async () => {
+      try {
+        const res = await fetch("/api/bhakti/recommend", { method: "POST" });
+        const data = await res.json();
+        if (data?.recommendations) {
+          setRecommendations(data.recommendations);
+        }
+      } catch (err) {
+        console.error("Error fetching recommendations:", err);
+      }
+    };
+    fetchRecommendations();
+  }, []);
+
+  // 🔹 Log user actions (chant, distraction)
+  const logAction = async (verseId: string, action: "chant" | "distraction") => {
+    if (!user) {
+      console.warn("User not logged in; cannot log activity.");
+      return;
+    }
+    try {
+      const { error } = await supabase.from("user_verse_activity").insert({
+        user_id: user.id,
+        verse_id: verseId,
+        action,
+      });
+      if (error) console.error("Error logging activity:", error);
     } catch (err) {
-      console.error("[handleReflect] Error:", err);
-      setReflections((prev) => ({
-        ...prev,
-        [verse.id]: "⚠️ Network error while reflecting.",
-      }));
-    } finally {
-      setReflectingVerseId(null);
+      console.error("Error logging verse action:", err);
     }
   };
 
-  useEffect(() => {
-    fetchVerses(); // Initial load
-  }, []);
+  const filteredVerses = searchQuery
+    ? verses.filter((verse) =>
+        (verse.trait ?? "").toLowerCase().includes(searchQuery.toLowerCase())
+      )
+    : verses;
 
   return (
-    <div className="max-w-2xl mx-auto p-6 bg-white rounded-xl shadow-lg">
-      <h1 className="text-2xl font-semibold mb-4 text-center">
-        🕉 Computational Bhakti Practice
-      </h1>
+    <div className="flex flex-col items-center justify-center w-full max-w-3xl mx-auto p-6 space-y-6">
+      <h1 className="text-3xl font-semibold text-center">🕉️ Bhakti Reflection</h1>
 
-      {/* 🔍 Search */}
-      <form onSubmit={handleSearch} className="flex gap-2 mb-6">
-        <input
+      {/* 🔍 Search Bar */}
+      <div className="w-full flex space-x-2">
+        <Input
           type="text"
-          value={query}
-          onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
-            setQuery(e.target.value)
-          }
-          placeholder="What do you want to work on today? (e.g., grief, focus)"
-          className="flex-grow px-4 py-2 border rounded-lg focus:ring-2 focus:ring-teal-400"
+          placeholder="Enter a quality (e.g., patience, love, surrender)"
+          value={searchQuery}
+          onChange={(e: React.ChangeEvent<HTMLInputElement>) => setSearchQuery(e.target.value)}
         />
-        <Button type="submit" className="bg-teal-600 text-white">
-          Search
-        </Button>
-      </form>
+      </div>
 
-       {/* 🌸 Recommended Verses Section */}
-    {!query && !loading && verses.length === 0 && (
-  <div className="mt-6">
-    <h3 className="text-md font-medium text-gray-700 mb-2">
-      ✨ Not sure where to begin?
-    </h3>
-    <p className="text-sm text-gray-500 mb-3">
-      Explore these timeless Bhakti themes:
-    </p>
-    <div className="flex flex-wrap gap-2">
-      {["Courage", "Peace", "Devotion", "Faith", "Humility"].map((trait) => (
-        <Button
-          key={trait}
-          variant="outline"
-          onClick={() => fetchVerses(trait)}
-          className="text-sm"
-        >
-          {trait}
-        </Button>
-      ))}
-    </div>
-  </div>
-    )}
-
-
-      {loading && <p className="text-gray-500">Loading verses...</p>}
-
-      {/* 📜 Verse List */}
-      <div className="space-y-4">
-        {verses.map((v) => (
-          <div key={v.id} className="p-4 border rounded-xl">
-            <p className="text-lg font-medium mb-2">{v.verse_text}</p>
-            {v.translation && (
-              <p className="text-sm text-gray-600 mb-1">{v.translation}</p>
-            )}
-            {v.interpretation && (
-              <p className="text-sm text-gray-500 italic mb-2">
-                {v.interpretation}
-              </p>
-            )}
-
-            {v.audio_url && (
-              <audio controls className="w-full my-2">
-                <source src={v.audio_url} type="audio/mpeg" />
+      {/* 🪷 Verse Display */}
+      {loading ? (
+        <p>Loading verses...</p>
+      ) : filteredVerses.length > 0 ? (
+        filteredVerses.map((verse) => (
+          <div
+            key={verse.id}
+            className="w-full bg-white/10 rounded-2xl p-4 shadow-md space-y-3"
+          >
+            <p className="text-lg font-medium">{verse.verse_text}</p>
+            <p className="text-sm italic">{verse.translation}</p>
+            <p className="text-sm text-gray-400">{verse.interpretation}</p>
+            {verse.audio_url && (
+              <audio controls className="w-full mt-2">
+                <source src={verse.audio_url} type="audio/mpeg" />
               </audio>
             )}
 
-            {/* ✨ Reflect Button */}
-            <div className="mt-3">
-              <Button
-                onClick={() => handleReflect(v)}
-                className="bg-indigo-600 hover:bg-indigo-700 text-white"
-                disabled={reflectingVerseId === v.id}
-              >
-                {reflectingVerseId === v.id ? (
-                  <span className="flex items-center">
-                    <Loader2 className="w-4 h-4 mr-2 animate-spin" /> Reflecting...
-                  </span>
-                ) : (
-                  "Reflect on this verse"
-                )}
+            <div className="flex justify-between mt-3">
+              <Button variant="outline" onClick={() => logAction(verse.id, "chant")}>
+                Chant +1
+              </Button>
+              <Button variant="ghost" onClick={() => logAction(verse.id, "distraction")}>
+                I got distracted
               </Button>
             </div>
-
-            {/* 🧘 Reflection Display */}
-            {reflections[v.id] && (
-              <div className="mt-3 p-3 bg-purple-50 rounded-md text-sm whitespace-pre-line">
-                {reflections[v.id]}
-              </div>
-            )}
           </div>
-        ))}
-      </div>
+        ))
+      ) : (
+        <p className="text-gray-400">No verses found for this quality.</p>
+      )}
+
+      {/* 🌼 Recommendations */}
+      {recommendations.length > 0 && (
+        <div className="w-full bg-white/5 rounded-2xl p-4 shadow-inner mt-6">
+          <h2 className="text-xl font-semibold mb-2 text-center">🌿 Recommended for You</h2>
+          <div className="flex flex-wrap justify-center gap-2">
+            {recommendations.map((rec, i) => (
+              <Button key={i} variant="secondary" onClick={() => setSearchQuery(rec)}>
+                {rec}
+              </Button>
+            ))}
+          </div>
+        </div>
+      )}
     </div>
   );
-}
+};
+
+export default BhaktiComponent;
+
+
