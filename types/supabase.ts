@@ -14,6 +14,48 @@ export type Database = {
   }
   public: {
     Tables: {
+      bhaktiverses: {
+        Row: {
+          audio_url: string | null
+          chapter: string | null
+          created_at: string | null
+          id: string
+          interpretation: string | null
+          source: string | null
+          tags: string[] | null
+          trait: string | null
+          translation: string | null
+          verse_number: string | null
+          verse_text: string
+        }
+        Insert: {
+          audio_url?: string | null
+          chapter?: string | null
+          created_at?: string | null
+          id?: string
+          interpretation?: string | null
+          source?: string | null
+          tags?: string[] | null
+          trait?: string | null
+          translation?: string | null
+          verse_number?: string | null
+          verse_text: string
+        }
+        Update: {
+          audio_url?: string | null
+          chapter?: string | null
+          created_at?: string | null
+          id?: string
+          interpretation?: string | null
+          source?: string | null
+          tags?: string[] | null
+          trait?: string | null
+          translation?: string | null
+          verse_number?: string | null
+          verse_text?: string
+        }
+        Relationships: []
+      }
       blog_categories: {
         Row: {
           blog_id: string
@@ -277,6 +319,44 @@ export type Database = {
           },
         ]
       }
+      user_sessions: {
+        Row: {
+          chant_count: number | null
+          created_at: string | null
+          distraction_count: number | null
+          duration: number | null
+          id: string
+          user_id: string | null
+          verse_id: string | null
+        }
+        Insert: {
+          chant_count?: number | null
+          created_at?: string | null
+          distraction_count?: number | null
+          duration?: number | null
+          id?: string
+          user_id?: string | null
+          verse_id?: string | null
+        }
+        Update: {
+          chant_count?: number | null
+          created_at?: string | null
+          distraction_count?: number | null
+          duration?: number | null
+          id?: string
+          user_id?: string | null
+          verse_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "user_sessions_verse_id_fkey"
+            columns: ["verse_id"]
+            isOneToOne: false
+            referencedRelation: "verses"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       user_stocks: {
         Row: {
           awarded_at: string | null
@@ -311,6 +391,30 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      user_traits: {
+        Row: {
+          id: string
+          last_active: string | null
+          progress_score: number | null
+          trait: string
+          user_id: string | null
+        }
+        Insert: {
+          id?: string
+          last_active?: string | null
+          progress_score?: number | null
+          trait: string
+          user_id?: string | null
+        }
+        Update: {
+          id?: string
+          last_active?: string | null
+          progress_score?: number | null
+          trait?: string
+          user_id?: string | null
+        }
+        Relationships: []
       }
       verses: {
         Row: {
