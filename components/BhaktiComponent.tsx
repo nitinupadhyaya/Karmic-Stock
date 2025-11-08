@@ -41,11 +41,13 @@ export default function BhaktiComponent() {
     setLoading(false);
 
     if (error) {
-      console.error(error);
-    } else if (data) {
-      setVerses(data);
+        console.error("Supabase error:", error);
+    } else {
+    console.log("Fetched verses:", data); // ✅ this runs when data is received
+    setVerses(data || []);
     }
-  };
+}
+
 
   // 🧠 Get reflection from Groq (AI Insight)
   const generateReflection = async () => {
