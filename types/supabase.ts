@@ -433,6 +433,38 @@ export type Database = {
           },
         ]
       }
+      user_verse_activity: {
+        Row: {
+          action: string
+          created_at: string | null
+          id: string
+          user_id: string | null
+          verse_id: string | null
+        }
+        Insert: {
+          action: string
+          created_at?: string | null
+          id?: string
+          user_id?: string | null
+          verse_id?: string | null
+        }
+        Update: {
+          action?: string
+          created_at?: string | null
+          id?: string
+          user_id?: string | null
+          verse_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "user_verse_activity_verse_id_fkey"
+            columns: ["verse_id"]
+            isOneToOne: false
+            referencedRelation: "bhaktiverses"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       verses: {
         Row: {
           created_at: string | null
