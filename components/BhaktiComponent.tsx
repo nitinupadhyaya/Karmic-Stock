@@ -26,14 +26,8 @@ type ReflectionResponse = {
   reason: string | null;
 };
 
-// 🧘 Main component
-export default function BhaktiComponent({
-  verses,
-  userId,
-}: {
-  verses: BhaktiVerse[];
-  userId?: string | null;
-}) {
+export default function BhaktiComponent() {
+  const [verses, setVerses] = useState<BhaktiVerse[]>([]);
   const [selectedVerse, setSelectedVerse] = useState<BhaktiVerse | null>(null);
   const [chantCount, setChantCount] = useState(0);
   const [distractionCount, setDistractionCount] = useState(0);
@@ -42,26 +36,44 @@ export default function BhaktiComponent({
   const [recommendedTrait, setRecommendedTrait] = useState<string | null>(null);
   const [reason, setReason] = useState<string | null>(null);
   const [progressData, setProgressData] = useState<Record<string, number>>({});
+  const [userId, setUserId] = useState<string | null>(null);
 
-  // 🪷 Fetch user progress
+  // 🧘 Fetch current user
+  useEffect(() => {
+    const fetchUser = async () => {
+      const { data } = await supabase.auth.getUser();
+      setUserId(data?.user?.id ?? null);
+    };
+    fetchUser();
+  }, []);
+
+  // 🌿 Fetch verses from Supabase
+  const fetchVerses = useCallback(async () => {
+    const { data, error } = await supabase.from("bhaktiverses").select("*");
+    if (error) console.error("Error fetching verses:", error);
+    else setVerses(data || []);
+  }, []);
+
+  useEffect(() => {
+    fetchVerses();
+  }, [fetchVerses]);
+
+  // 📈 Fetch user progress
   const fetchProgress = useCallback(async () => {
     if (!userId) return;
-
     const { data, error } = await supabase
       .from("user_verse_activity")
       .select("action, verse_id")
       .eq("user_id", userId);
-
     if (error) {
       console.error("Error fetching progress:", error);
       return;
     }
 
     const counts: Record<string, number> = {};
-    (data || []).forEach((row) => {
+    (data || []).forEach((row: { verse_id: string }) => {
       counts[row.verse_id] = (counts[row.verse_id] || 0) + 1;
     });
-
     setProgressData(counts);
   }, [userId]);
 
@@ -69,38 +81,33 @@ export default function BhaktiComponent({
     fetchProgress();
   }, [fetchProgress]);
 
-  // 🧘 Log activity to Supabase
+  // 🪶 Log verse action
   const logAction = async (verseId: string, action: VerseAction) => {
     if (!userId) return;
-
-    const { error } = await supabase.from("user_verse_activity").insert({
-      user_id: userId,
-      verse_id: verseId,
-      action,
-    });
-
+    const { error } = await supabase
+      .from("user_verse_activity")
+      .insert({ user_id: userId, verse_id: verseId, action });
     if (error) console.error("Error logging action:", error);
     else fetchProgress();
   };
 
-  // 🌿 Handle chanting
+  // 🙏 Chant button
   const handleChant = (verse: BhaktiVerse) => {
     setSelectedVerse(verse);
     setChantCount((prev) => prev + 1);
     logAction(verse.id, "chant");
   };
 
-  // ⚡ Handle distraction
+  // 💭 Distraction button
   const handleDistraction = (verse: BhaktiVerse) => {
     setSelectedVerse(verse);
     setDistractionCount((prev) => prev + 1);
     logAction(verse.id, "distraction");
   };
 
-  // 🌸 Handle AI reflection
+  // 🌸 AI reflection
   const handleReflect = async () => {
     if (!selectedVerse) return;
-
     const res = await fetch("/api/bhakti/recommend", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -123,15 +130,14 @@ export default function BhaktiComponent({
     setReason(data.reason);
   };
 
-  // 🌿 Handle mood input
-  const handleMood = async (emoji: string) => {
+  // 😌 Mood selection
+  const handleMood = (emoji: string) => {
     setMood(emoji);
-    console.log("User mood set to:", emoji);
   };
 
   return (
-    <div className="space-y-6">
-      {/* 💬 Verse List */}
+    <div className="space-y-8">
+      {/* 📜 Verse list */}
       <div className="space-y-4">
         {verses.map((v) => (
           <div
@@ -142,6 +148,7 @@ export default function BhaktiComponent({
                 ? "border-green-600 bg-green-50"
                 : "hover:bg-green-100"
             }`}
+            title="Click to start chanting"
           >
             <p className="font-semibold text-green-700">{v.verse_text}</p>
             {v.translation && (
@@ -157,7 +164,7 @@ export default function BhaktiComponent({
         ))}
       </div>
 
-      {/* 🕉️ Active Verse Controls */}
+      {/* 🕉️ Chant section */}
       {selectedVerse && (
         <div className="p-4 border-t space-y-4 bg-white rounded-xl shadow-md">
           <h2 className="text-lg font-semibold text-green-800">
@@ -186,8 +193,8 @@ export default function BhaktiComponent({
             </Button>
           </div>
 
-          {/* 🌈 Mood feedback */}
-          <div className="mt-3 flex gap-2 text-2xl">
+          {/* 🌈 Mood buttons */}
+          <div className="mt-3 flex gap-3 text-2xl">
             {["😊", "😐", "😔", "🙏"].map((emoji) => (
               <button
                 key={emoji}
@@ -201,7 +208,7 @@ export default function BhaktiComponent({
             ))}
           </div>
 
-          {/* 🧠 AI Reflection */}
+          {/* 🧠 Reflection output */}
           {reflection && (
             <div className="mt-4 p-4 bg-green-50 rounded-lg border border-green-200">
               <p className="text-green-800 whitespace-pre-line">{reflection}</p>
@@ -220,6 +227,7 @@ export default function BhaktiComponent({
     </div>
   );
 }
+
 
 
 
