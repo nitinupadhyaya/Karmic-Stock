@@ -87,7 +87,7 @@ export default function AuthPage() {
       }
 
       setMessage("Login successful! Redirecting to dashboard...");
-      router.push("/dashboard");
+      router.push("/bhakti");
     }
   };
 
