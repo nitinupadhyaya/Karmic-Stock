@@ -66,10 +66,12 @@ export default function Home() {
           transition={{ duration: 1, delay: 0.6 }}
           className="flex gap-4"
         >
+            {/*
             <Button onClick={handleStartTracking}
               className="bg-teal-600 text-white rounded-xl px-6 py-3 hover:bg-teal-700">
               Start Tracking
             </Button>
+            */}
             <Button onClick={handleBhakti}
               className="bg-teal-600 text-white rounded-xl px-6 py-3 hover:bg-teal-700">
               Enter Bhakti Loop 🕉️
@@ -79,10 +81,8 @@ export default function Home() {
               Read Our Blogs
             </Button>
           </Link>
-          <Link href="/focus-dashboard">
-           <Button variant="outline" className="rounded-xl px-6 py-3 border-teal-600 text-teal-600 hover:bg-teal-100"> 
-              Try Focus Dashboard (Beta)
-            </Button>
+          <Link href="/focus-dashboard" className="mt-4 inline-block bg-blue-600 text-white px-6 py-3 rounded-lg shadow-md hover:bg-blue-700 transition">
+  🔍        Try Focus Dashboard (Beta)
           </Link>
         </motion.div>
         {/* Hero SVG illustration unchanged */}
