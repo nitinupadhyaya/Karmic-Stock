@@ -1,5 +1,4 @@
-@tailwind base;
-@tailwind components;
+@import "tailwindcss/preflight";
 @tailwind utilities;
 
 /* Font Import */
@@ -160,4 +159,5 @@ footer {
   background: #1a1a1fcc;
   border-top-color: #2d2d30;
 }
+
 
