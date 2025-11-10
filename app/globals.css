@@ -2,34 +2,44 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Google Fonts */
+/* Google Font */
 @import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap");
 
-/* ------------------------------------
-   Base Theme Layers
------------------------------------- */
+/* ------------------------------------------------
+   Base Layer — global resets + Groww-style theme
+--------------------------------------------------*/
 @layer base {
+  :root {
+    --brand: #00b386;
+    --brand-dark: #009b73;
+    --text-light: #1e1e1e;
+    --text-dark: #f1f1f1;
+    --surface-light: #ffffff;
+    --surface-dark: #121212;
+    --muted-light: #6b7280;
+    --muted-dark: #9ca3af;
+  }
+
   html {
     scroll-behavior: smooth;
   }
 
   body {
-    @apply font-sans antialiased transition-colors duration-500 ease-in-out;
-    background-color: theme("colors.background.light");
-    color: theme("colors.text.light");
+    @apply font-sans antialiased text-[16px] transition-colors duration-500 ease-in-out bg-[#f9fafb] text-gray-800;
   }
 
   .dark body {
-    background: linear-gradient(180deg, #0b0b0f 0%, #111118 100%);
-    color: theme("colors.text.dark");
+    background: linear-gradient(180deg, #0b0b0f 0%, #1a1a1f 100%);
+    color: var(--text-dark);
   }
 
   a {
-    @apply text-brand transition-colors duration-200;
+    color: var(--brand);
+    transition: color 0.2s ease-in-out;
   }
 
   a:hover {
-    @apply text-brand-dark;
+    color: var(--brand-dark);
   }
 
   h1,
@@ -56,33 +66,32 @@
   select {
     @apply border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900
       text-gray-900 dark:text-gray-100 rounded-md px-4 py-2
-      focus:outline-none focus:ring-2 focus:ring-brand focus:border-transparent
+      focus:outline-none focus:ring-2 focus:ring-[var(--brand)] focus:border-transparent
       transition-all duration-300;
   }
 
   footer {
-    @apply bg-surface-light dark:bg-surface-dark border-t border-gray-200 dark:border-gray-800
-      text-text-mutedLight dark:text-text-mutedDark transition-colors duration-500;
+    @apply border-t border-gray-200 dark:border-gray-800 transition-colors duration-500;
   }
 }
 
-/* ------------------------------------
-   Components Layer
------------------------------------- */
+/* ------------------------------------------------
+   Components Layer — shared Groww-style elements
+--------------------------------------------------*/
 @layer components {
   .btn-primary {
     @apply inline-flex items-center justify-center px-5 py-2.5 rounded-md font-medium text-white
-      bg-brand hover:bg-brand-dark shadow-subtle transition-all duration-300;
+      bg-[var(--brand)] hover:bg-[var(--brand-dark)] shadow-sm transition-all duration-300;
   }
 
   .btn-outline {
-    @apply inline-flex items-center justify-center px-5 py-2.5 rounded-md font-medium border border-brand
-      text-brand hover:bg-brand hover:text-white transition-all duration-300;
+    @apply inline-flex items-center justify-center px-5 py-2.5 rounded-md font-medium border border-[var(--brand)]
+      text-[var(--brand)] hover:bg-[var(--brand)] hover:text-white transition-all duration-300;
   }
 
   .card {
-    @apply bg-surface-light dark:bg-surface-dark shadow-card rounded-2xl border border-gray-100
-      dark:border-gray-800 transition-all duration-500;
+    @apply bg-white dark:bg-[#1a1a1f] shadow-md rounded-2xl border border-gray-100 dark:border-gray-800
+      transition-all duration-500;
   }
 
   .container {
