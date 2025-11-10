@@ -1,49 +1,60 @@
 /** @type {import('tailwindcss').Config} */
-import typography from "@tailwindcss/typography";
-
 module.exports = {
   content: [
-    "./app/**/*.{js,ts,jsx,tsx,mdx}",
-    "./pages/**/*.{js,ts,jsx,tsx,mdx}",
-    "./components/**/*.{js,ts,jsx,tsx,mdx}",
+    "./app/**/*.{js,ts,jsx,tsx,mdx}",       // App Router pages
+    "./pages/**/*.{js,ts,jsx,tsx,mdx}",     // Optional Pages Router
+    "./components/**/*.{js,ts,jsx,tsx,mdx}",// Reusable components
   ],
-  darkMode: "class",
+  darkMode: "class", // Use .dark class for dark mode
   theme: {
     extend: {
       fontFamily: {
         sans: ["Inter", "ui-sans-serif", "system-ui"],
-        serif: ["Merriweather", "Georgia", "serif"],
+        serif: ["Merriweather", "ui-serif", "Georgia"],
       },
       colors: {
-        brand: {
-          DEFAULT: "#00b386", // Groww teal
-          dark: "#008e6d",
-          light: "#ccf5e9",
-        },
-        background: {
-          light: "#f9fafb",
-          dark: "#0b0b0f",
-        },
-        surface: {
-          light: "#ffffff",
-          dark: "#16161d",
-        },
-        text: {
-          light: "#1a202c",
-          dark: "#e2e8f0",
-          mutedLight: "#4a5568",
-          mutedDark: "#a0aec0",
-        },
+        primary: "#4C51BF",    // your brand color
+        accent: "#F6AD55",     // secondary color
       },
-      boxShadow: {
-        subtle: "0 2px 8px rgba(0,0,0,0.06)",
-        card: "0 4px 16px rgba(0,0,0,0.08)",
-        header: "0 1px 4px rgba(0,0,0,0.05)",
-      },
-      transitionDuration: {
-        DEFAULT: "300ms",
-      },
+      typography: (theme) => ({
+        DEFAULT: {
+          css: {
+            maxWidth: "none", // allow full-width markdown
+            color: theme("colors.gray.800"),
+            a: {
+              color: theme("colors.primary"),
+              textDecoration: "underline",
+            },
+            code: {
+              backgroundColor: theme("colors.gray.100"),
+              padding: "2px 4px",
+              borderRadius: "4px",
+              fontSize: "0.875em",
+            },
+            pre: {
+              backgroundColor: theme("colors.gray.900"),
+              color: theme("colors.gray.100"),
+              padding: "1rem",
+              borderRadius: "0.5rem",
+              overflowX: "auto",
+            },
+            blockquote: {
+              borderLeftColor: theme("colors.primary"),
+              color: theme("colors.gray.700"),
+            },
+          },
+        },
+        dark: {
+          css: {
+            color: theme("colors.gray.200"),
+            a: { color: theme("colors.accent") },
+            code: { backgroundColor: theme("colors.gray.800") },
+            pre: { backgroundColor: theme("colors.gray.800") },
+            blockquote: { borderLeftColor: theme("colors.accent") },
+          },
+        },
+      }),
     },
   },
-  plugins: [typography],
+  plugins: [require("@tailwindcss/typography")],
 };
