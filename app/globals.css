@@ -4,6 +4,7 @@
 
 @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;600&display=swap');
 
+/* Typography */
 /*
 .prose {
   @apply prose prose-lg max-w-none dark:prose-invert;
@@ -21,92 +22,85 @@
 .prose h3 {
   @apply text-xl font-semibold mt-4 mb-2;
 }
-*/
+  */
 
-/* Keep Tailwind's dark variant system working */
-@custom-variant dark (&:is(.dark *));
-
-/* Keep your theme inline variables */
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-/* 🌞 Light Mode (pastel, warm, airy) */
+/* Theme variables */
 :root {
   --radius: 0.625rem;
-  --background: oklch(0.98 0.02 100);
-  --foreground: oklch(0.20 0.02 250);
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.145 0 0);
   --card: oklch(1 0 0);
-  --card-foreground: oklch(0.18 0.02 250);
+  --card-foreground: oklch(0.145 0 0);
   --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.18 0.02 250);
-  --primary: oklch(0.55 0.15 280); /* Indigo pastel */
-  --primary-foreground: oklch(0.98 0.02 250);
-  --secondary: oklch(0.94 0.04 85); /* Soft amber */
-  --secondary-foreground: oklch(0.20 0.02 250);
-  --accent: oklch(0.90 0.08 350); /* Subtle pink */
-  --accent-foreground: oklch(0.22 0.03 250);
-  --border: oklch(0.93 0 0);
-  --ring: oklch(0.70 0.05 250);
+  --popover-foreground: oklch(0.145 0 0);
+  --primary: oklch(0.205 0 0);
+  --primary-foreground: oklch(0.985 0 0);
+  --secondary: oklch(0.97 0 0);
+  --secondary-foreground: oklch(0.205 0 0);
+  --muted: oklch(0.97 0 0);
+  --muted-foreground: oklch(0.556 0 0);
+  --accent: oklch(0.97 0 0);
+  --accent-foreground: oklch(0.205 0 0);
+  --border: oklch(0.922 0 0);
+  --ring: oklch(0.708 0 0);
+
+  /* Gradients */
+  --light-gradient: linear-gradient(160deg, #ffffff 0%, #f7f9fb 50%, #f1f3f6 100%);
+  --dark-gradient: radial-gradient(circle at top left, #0b0b0b, #111111 40%, #1a1a1a 100%);
 }
 
-/* 🌙 Dark Mode (black gradients, subtle depth, soft color glow) */
+/* Dark theme */
 .dark {
-  /* Main layout background: elegant gradient instead of flat gray */
-  --background: linear-gradient(160deg, #0D0D0F 0%, #1A1A1E 40%, #111113 100%);
-  --foreground: oklch(0.96 0.02 250);
-  --card: #18181B;
-  --card-foreground: oklch(0.96 0.02 250);
-  --popover: #1C1C21;
-  --popover-foreground: oklch(0.96 0.02 250);
-  --primary: oklch(0.75 0.12 280); /* Glowing lavender indigo */
-  --primary-foreground: oklch(0.12 0.02 250);
-  --secondary: oklch(0.35 0.06 85); /* Warm brownish amber */
-  --secondary-foreground: oklch(0.96 0.02 250);
-  --accent: oklch(0.30 0.05 350);
-  --accent-foreground: oklch(0.96 0.02 250);
-  --border: oklch(0.25 0.02 250);
-  --ring: oklch(0.55 0.05 280);
+  --background: oklch(0.145 0 0);
+  --foreground: oklch(0.985 0 0);
+  --card: oklch(0.205 0 0);
+  --card-foreground: oklch(0.985 0 0);
+  --popover: oklch(0.205 0 0);
+  --popover-foreground: oklch(0.985 0 0);
+  --primary: oklch(0.922 0 0);
+  --primary-foreground: oklch(0.205 0 0);
+  --secondary: oklch(0.269 0 0);
+  --secondary-foreground: oklch(0.985 0 0);
+  --muted: oklch(0.269 0 0);
+  --muted-foreground: oklch(0.708 0 0);
+  --accent: oklch(0.269 0 0);
+  --accent-foreground: oklch(0.985 0 0);
+  --border: oklch(1 0 0 / 10%);
+  --ring: oklch(0.556 0 0);
 
-  /* Optional: faint background glow to add mystic aesthetic */
-  background-image: radial-gradient(
-    circle at 30% 30%,
-    rgba(120, 100, 255, 0.08),
-    transparent 70%
-  ), radial-gradient(
-    circle at 80% 80%,
-    rgba(255, 150, 150, 0.05),
-    transparent 60%
-  );
-  background-attachment: fixed;
+  /* Dark gradient override */
+  --dark-gradient: linear-gradient(145deg, #0d0d0d 0%, #121212 50%, #1a1a1a 100%);
 }
 
+/* Base styles */
 @layer base {
   * {
-    @apply border-gray-200 outline-gray-400/50 transition-colors duration-300;
+    @apply border-gray-200 outline-gray-400/50;
   }
 
+  html,
   body {
-    @apply bg-[var(--background)] text-[var(--foreground)] antialiased;
-    background-color: var(--background);
-    color: var(--foreground);
+    @apply min-h-screen text-gray-900 bg-white transition-colors duration-700;
+    background: var(--light-gradient);
+  }
+
+  .dark body {
+    @apply text-gray-100;
+    background: var(--dark-gradient);
   }
 }
 
-/* 🌬️ Breathing Glow Animation */
+/* Subtle breathing glow for buttons or cards */
 @keyframes breatheGlow {
   0%, 100% {
-    box-shadow: 0 0 10px rgba(120, 100, 255, 0.25);
+    box-shadow: 0 0 10px rgba(20, 184, 166, 0.4);
   }
   50% {
-    box-shadow: 0 0 25px rgba(120, 100, 255, 0.5);
+    box-shadow: 0 0 25px rgba(20, 184, 166, 0.8);
   }
 }
 
 .breathing-glow {
-  animation: breatheGlow 6s ease-in-out infinite;
+  animation: breatheGlow 4s ease-in-out infinite;
 }
 
