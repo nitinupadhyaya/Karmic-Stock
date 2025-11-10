@@ -5,28 +5,50 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Inter } from "next/font/google";
-import { Youtube, Linkedin, Facebook, Moon, Sun, Volume2, VolumeX } from "lucide-react";
+import {
+  Youtube,
+  Linkedin,
+  Facebook,
+  Moon,
+  Sun,
+  Volume2,
+  VolumeX,
+} from "lucide-react";
 import { useState, useEffect, useRef } from "react";
 import { supabase } from "@/lib/supabaseClient";
-import 'next-pwa/register';
+import "next-pwa/register";
 import { ThemeProvider, useTheme } from "next-themes";
 
 const inter = Inter({ subsets: ["latin"] });
 
-function Header({ user, onLogout }: { user: any; onLogout: () => void }) {
-  const { theme, setTheme } = useTheme();
-
-  function getInitials() {
-  if (!user) return "";
-  const name: string = user.user_metadata?.full_name || user.email || "";
-  const words = name.trim().split(/\s+/);
-  const initials = words.slice(0, 2).map((w: string) => w.charAt(0).toUpperCase()).join("");
-  return initials || "?";
+interface UserProfile {
+  email?: string;
+  user_metadata?: { full_name?: string };
 }
 
+function Header({
+  user,
+  onLogout,
+}: {
+  user: UserProfile | null;
+  onLogout: () => void;
+}) {
+  const { theme, setTheme } = useTheme();
+
+  function getInitials(): string {
+    if (!user) return "";
+    const name: string = user.user_metadata?.full_name || user.email || "";
+    const words = name.trim().split(/\s+/);
+    return (
+      words
+        .slice(0, 2)
+        .map((w: string) => w.charAt(0).toUpperCase())
+        .join("") || "?"
+    );
+  }
 
   return (
-    <header className="w-full px-6 py-4 bg-white dark:bg-gray-900 shadow-sm">
+    <header className="w-full px-6 py-4 bg-white dark:bg-dark-bg-2 shadow-sm transition-colors duration-500">
       <div className="max-w-6xl mx-auto flex items-center justify-between">
         <Link href="/">
           <Image
@@ -39,7 +61,7 @@ function Header({ user, onLogout }: { user: any; onLogout: () => void }) {
         </Link>
 
         <div className="flex items-center space-x-4">
-          {/* Dark Mode Toggle */}
+          {/* 🌗 Dark Mode Toggle */}
           <button
             onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
             className="p-2 rounded-md bg-gray-200 dark:bg-gray-800 hover:bg-gray-300 dark:hover:bg-gray-700 transition"
@@ -62,7 +84,7 @@ function Header({ user, onLogout }: { user: any; onLogout: () => void }) {
               </div>
               <button
                 onClick={onLogout}
-                className="ml-4 px-3 py-1 rounded bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700 text-gray-700 dark:text-gray-200"
+                className="ml-4 px-3 py-1 rounded bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700 text-gray-700 dark:text-gray-200 transition"
               >
                 Logout
               </button>
@@ -70,7 +92,7 @@ function Header({ user, onLogout }: { user: any; onLogout: () => void }) {
           ) : (
             <Link
               href="/auth"
-              className="px-4 py-2 bg-teal-600 text-white rounded-md hover:bg-teal-700"
+              className="px-4 py-2 bg-teal-600 text-white rounded-md hover:bg-teal-700 transition"
             >
               Login
             </Link>
@@ -87,10 +109,11 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   const router = useRouter();
-  const [user, setUser] = useState<any>(null);
+  const [user, setUser] = useState<UserProfile | null>(null);
   const [isPlaying, setIsPlaying] = useState(true);
   const audioRef = useRef<HTMLAudioElement | null>(null);
 
+  // 🔐 Handle user session
   useEffect(() => {
     async function getUser() {
       const { data } = await supabase.auth.getUser();
@@ -109,14 +132,13 @@ export default function RootLayout({
     };
   }, []);
 
-  // 🎧 Handle music playback
+  // 🎵 Handle background music
   useEffect(() => {
     const audio = new Audio("/audio/IkOnkar.mp3");
     audio.loop = true;
-    audio.volume = 0; // start silent for fade-in
+    audio.volume = 0;
     audioRef.current = audio;
 
-    // Fade in music smoothly
     const fadeIn = setInterval(() => {
       if (audio.volume < 0.25) {
         audio.volume += 0.01;
@@ -143,7 +165,6 @@ export default function RootLayout({
   const toggleMusic = () => {
     if (!audioRef.current) return;
     if (isPlaying) {
-      // Fade out before pause
       const fadeOut = setInterval(() => {
         if (audioRef.current!.volume > 0.01) {
           audioRef.current!.volume -= 0.01;
@@ -169,12 +190,14 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <body
-        className={`${inter.className} min-h-screen flex flex-col bg-gradient-to-b from-background to-[var(--bg-2)] transition-colors duration-300`}
+        className={`${inter.className} min-h-screen flex flex-col 
+        bg-background dark:bg-dark-background 
+        animate-breathing-glow transition-colors duration-700`}
       >
         <ThemeProvider attribute="class" defaultTheme="light" enableSystem>
           <Header user={user} onLogout={handleLogout} />
 
-          {/* Floating Music Control */}
+          {/* 🎧 Floating Music Control */}
           <button
             onClick={toggleMusic}
             className="fixed bottom-6 right-6 bg-gray-200 dark:bg-gray-800 p-3 rounded-full shadow-lg hover:bg-gray-300 dark:hover:bg-gray-700 transition z-50"
@@ -187,11 +210,11 @@ export default function RootLayout({
             )}
           </button>
 
-          <main className="flex-1 flex justify-center items-start px-4 py-8 bg-white dark:bg-gray-950 transition-colors duration-300">
+          <main className="flex-1 flex justify-center items-start px-4 py-8 bg-white/70 dark:bg-dark-bg-2/70 backdrop-blur-sm transition-colors duration-700">
             <div className="w-full max-w-6xl">{children}</div>
           </main>
 
-          <footer className="w-full bg-gray-50 dark:bg-gray-900 border-t border-gray-200 dark:border-gray-800">
+          <footer className="w-full bg-gray-50 dark:bg-dark-bg-2 border-t border-gray-200 dark:border-gray-700">
             <div className="max-w-6xl mx-auto px-6 py-10 grid grid-cols-1 md:grid-cols-2 gap-8">
               <div>
                 <h2 className="text-xl font-bold text-accent mb-2 text-gray-600 dark:text-gray-300">
@@ -260,6 +283,5 @@ export default function RootLayout({
     </html>
   );
 }
-
 
 
