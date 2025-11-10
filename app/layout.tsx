@@ -133,6 +133,8 @@ export default function RootLayout({
         <ThemeProvider attribute="class" defaultTheme="light" enableSystem>
           <Header user={user} onLogout={handleLogout} />
 
+          
+
           {/* Floating Music Button */}
           <button
             onClick={toggleMusic}
@@ -150,39 +152,43 @@ export default function RootLayout({
             <div className="max-w-4xl mx-auto card">{children}</div>
           </main>
 
-          <footer className="bg-white/80 dark:bg-black/70 shadow-header py-10 text-sm">
-            <div className="max-w-7xl mx-auto px-8 flex flex-col md:flex-row justify-between items-center gap-6">
-              <p className="text-gray-600 dark:text-gray-400">
-                © {new Date().getFullYear()} The Relationships Lab. All rights reserved.
-              </p>
-              <div className="flex gap-6">
-                <a
-                  href="https://www.youtube.com/@TheRelationshipsLabs"
-                  target="_blank"
-                  rel="noreferrer"
-                  aria-label="YouTube"
-                >
-                  <Youtube className="w-5 h-5 text-gray-500 hover:text-brand transition" />
-                </a>
-                <a
-                  href="https://www.linkedin.com/company/therelationshipslab/"
-                  target="_blank"
-                  rel="noreferrer"
-                  aria-label="LinkedIn"
-                >
-                  <Linkedin className="w-5 h-5 text-gray-500 hover:text-brand transition" />
-                </a>
-                <a
-                  href="https://www.facebook.com/TheRelationshipsLab"
-                  target="_blank"
-                  rel="noreferrer"
-                  aria-label="Facebook"
-                >
-                  <Facebook className="w-5 h-5 text-gray-500 hover:text-brand transition" />
-                </a>
-              </div>
-            </div>
-          </footer>
+          <footer className="bg-white/90 dark:bg-black/80 backdrop-blur-md shadow-header py-8 text-sm select-none">
+  <div className="max-w-7xl mx-auto px-6 flex flex-col md:flex-row justify-between items-center gap-6">
+    <p className="text-gray-600 dark:text-gray-400 text-center md:text-left">
+      © {new Date().getFullYear()} The Relationships Lab. All rights reserved.
+    </p>
+    <div className="flex gap-6">
+      <a
+        href="https://www.youtube.com/@TheRelationshipsLabs"
+        target="_blank"
+        rel="noreferrer"
+        aria-label="YouTube"
+        className="transition hover:text-brand"
+      >
+        <Youtube className="w-6 h-6 text-gray-500 dark:text-gray-400" />
+      </a>
+      <a
+        href="https://www.linkedin.com/company/therelationshipslab/"
+        target="_blank"
+        rel="noreferrer"
+        aria-label="LinkedIn"
+        className="transition hover:text-brand"
+      >
+        <Linkedin className="w-6 h-6 text-gray-500 dark:text-gray-400" />
+      </a>
+      <a
+        href="https://www.facebook.com/TheRelationshipsLab"
+        target="_blank"
+        rel="noreferrer"
+        aria-label="Facebook"
+        className="transition hover:text-brand"
+      >
+        <Facebook className="w-6 h-6 text-gray-500 dark:text-gray-400" />
+      </a>
+    </div>
+  </div>
+</footer>
+
         </ThemeProvider>
       </body>
     </html>
