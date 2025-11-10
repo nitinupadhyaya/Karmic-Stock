@@ -210,9 +210,9 @@ export default function Home() {
           variants={stepVariants}
           className="p-8 bg-white rounded-xl shadow-lg border text-center"
         >
-          <h3 className="text-2xl font-semibold text-teal-700 mb-4">Step 1: Choose A Habit</h3>
+          <h3 className="text-2xl font-semibold text-teal-700 mb-4">Step 1: Choose A Trait or Vulnerability</h3>
           <p className="max-w-md mx-auto text-gray-600">
-            Track your chosen habit for 6 days to start building momentum toward emotional wealth.
+            Reflect up a verse and start building momentum towards emotional wealth.
           </p>
           <div className="mt-6">
             <ChevronDownIcon className="mx-auto h-8 w-8 text-teal-500 animate-bounce" />
@@ -229,7 +229,7 @@ export default function Home() {
         >
           <h3 className="text-2xl font-semibold text-teal-700 mb-4">Step 2: Unlock New Habits</h3>
           <p className="max-w-md mx-auto text-gray-600">
-            As you progress and complete habits, new ones unlock, giving you more growth choices.
+            As you progress and perform repetitions, our AI will offer more growth choices.
           </p>
           <div className="mt-6">
             <ChevronDownIcon className="mx-auto h-8 w-8 text-teal-500 animate-bounce" />
@@ -244,9 +244,9 @@ export default function Home() {
           variants={stepVariants}
           className="p-8 bg-white rounded-xl shadow-lg border text-center"
         >
-          <h3 className="text-2xl font-semibold text-teal-700 mb-4">Step 3: Reflect on Daily Verse</h3>
+          <h3 className="text-2xl font-semibold text-teal-700 mb-4">Step 3: Connect with us</h3>
           <p className="max-w-md mx-auto text-gray-600">
-            Take a moment to reflect on a verse each day to earn bonus credits towards your habits.
+           We offer 1-on-1 consultations as well as group sessions.
           </p>
           <div className="mt-6">
             <ChevronDownIcon className="mx-auto h-8 w-8 text-teal-500 animate-bounce" />
@@ -263,7 +263,7 @@ export default function Home() {
         >
           <h3 className="text-2xl font-semibold text-teal-700 mb-4">Step 4: View Your Portfolio</h3>
           <p className="max-w-md mx-auto text-gray-600">
-            Watch your habit stocks grow in your personalized emotional portfolio dashboard.
+            Watch your emotional stock grow in your personalized emotional portfolio dashboard.
           </p>
         </motion.div>
       </section>
@@ -285,8 +285,8 @@ export default function Home() {
           <div>
             <h2 className="text-3xl font-bold mb-4 text-gray-600">Your Emotional Portfolio</h2>
             <p className="text-gray-600 mb-6">
-              View your Credit, Debit, and Emotional Balance at a glance.
-              Understand which relationships energize you and which drain you.
+              View your emotional growth at a glance.
+              Understand which qualities andrelationships energize you and which drain you.
             </p>
             <Link href="/auth">
               <Button className="bg-teal-600 text-white rounded-xl px-6 py-3 hover:bg-teal-700">
