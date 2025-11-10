@@ -23,7 +23,7 @@ export default function BhaktiComponent({ verses }: BhaktiComponentProps) {
   const [searchTerm, setSearchTerm] = useState("");
   const [filteredVerses, setFilteredVerses] = useState<BhaktiVerse[]>(verses);
 
-  <BhaktiMap />
+  
 
   // 🔍 Intelligent Search
   useEffect(() => {
@@ -119,6 +119,10 @@ export default function BhaktiComponent({ verses }: BhaktiComponentProps) {
 
   return (
     <div className="space-y-8">
+
+      {/* 🌺 Bhakti Map first */}
+      <BhaktiMap />
+
       {/* 🌸 Flowchart Section */}
       <motion.div
         className="bg-gradient-to-r from-teal-100 via-white to-rose-100 p-6 rounded-2xl shadow-sm border border-teal-200"
