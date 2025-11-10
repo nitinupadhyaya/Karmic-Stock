@@ -2,68 +2,90 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Google Fonts */
 @import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap");
 
-html {
-  scroll-behavior: smooth;
+/* ------------------------------------
+   Base Theme Layers
+------------------------------------ */
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply font-sans antialiased transition-colors duration-500 ease-in-out;
+    background-color: theme("colors.background.light");
+    color: theme("colors.text.light");
+  }
+
+  .dark body {
+    background: linear-gradient(180deg, #0b0b0f 0%, #111118 100%);
+    color: theme("colors.text.dark");
+  }
+
+  a {
+    @apply text-brand transition-colors duration-200;
+  }
+
+  a:hover {
+    @apply text-brand-dark;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    @apply font-semibold text-gray-900 dark:text-gray-100;
+  }
+
+  h1 {
+    @apply text-3xl md:text-4xl mb-4;
+  }
+
+  h2 {
+    @apply text-2xl md:text-3xl mb-3;
+  }
+
+  h3 {
+    @apply text-xl md:text-2xl mb-2;
+  }
+
+  input,
+  textarea,
+  select {
+    @apply border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900
+      text-gray-900 dark:text-gray-100 rounded-md px-4 py-2
+      focus:outline-none focus:ring-2 focus:ring-brand focus:border-transparent
+      transition-all duration-300;
+  }
+
+  footer {
+    @apply bg-surface-light dark:bg-surface-dark border-t border-gray-200 dark:border-gray-800
+      text-text-mutedLight dark:text-text-mutedDark transition-colors duration-500;
+  }
 }
 
-body {
-  @apply font-sans bg-background-light text-text-light transition-colors duration-500 ease-in-out antialiased;
-}
+/* ------------------------------------
+   Components Layer
+------------------------------------ */
+@layer components {
+  .btn-primary {
+    @apply inline-flex items-center justify-center px-5 py-2.5 rounded-md font-medium text-white
+      bg-brand hover:bg-brand-dark shadow-subtle transition-all duration-300;
+  }
 
-.dark body {
-  @apply bg-background-dark text-text-dark;
-}
+  .btn-outline {
+    @apply inline-flex items-center justify-center px-5 py-2.5 rounded-md font-medium border border-brand
+      text-brand hover:bg-brand hover:text-white transition-all duration-300;
+  }
 
-/* Links */
-a {
-  @apply text-brand transition-colors duration-200;
-}
-a:hover {
-  @apply text-brand-dark;
-}
+  .card {
+    @apply bg-surface-light dark:bg-surface-dark shadow-card rounded-2xl border border-gray-100
+      dark:border-gray-800 transition-all duration-500;
+  }
 
-/* Buttons */
-.btn-primary {
-  @apply inline-flex items-center justify-center px-5 py-2.5 rounded-md font-medium text-white bg-brand hover:bg-brand-dark shadow-subtle transition-all duration-300;
-}
-
-.btn-outline {
-  @apply inline-flex items-center justify-center px-5 py-2.5 rounded-md font-medium border border-brand text-brand hover:bg-brand hover:text-white transition-all duration-300;
-}
-
-/* Cards */
-.card {
-  @apply bg-surface-light dark:bg-surface-dark shadow-card rounded-2xl border border-gray-100 dark:border-gray-800 transition-all duration-500;
-}
-
-/* Headers, titles */
-h1, h2, h3, h4 {
-  @apply font-semibold text-gray-900 dark:text-gray-100;
-}
-
-h1 {
-  @apply text-3xl md:text-4xl mb-4;
-}
-h2 {
-  @apply text-2xl md:text-3xl mb-3;
-}
-h3 {
-  @apply text-xl md:text-2xl mb-2;
-}
-
-/* Inputs */
-input, textarea, select {
-  @apply border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 text-gray-900 dark:text-gray-100 rounded-md px-4 py-2 focus:outline-none focus:ring-2 focus:ring-brand focus:border-transparent transition-all duration-300;
-}
-
-/* Footer */
-footer {
-  @apply bg-surface-light dark:bg-surface-dark border-t border-gray-200 dark:border-gray-800 text-text-mutedLight dark:text-text-mutedDark transition-colors duration-500;
-}
-
-/* Utility */
-.container {
-  @apply mx-auto max-w-6xl px-4;
+  .container {
+    @apply mx-auto max-w-6xl px-4;
+  }
 }
