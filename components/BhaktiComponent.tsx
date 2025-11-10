@@ -5,6 +5,7 @@ import { supabase } from "@/lib/supabaseClient";
 import type { Database } from "@/types/supabase";
 import { Button } from "@/components/ui/button";
 import { motion } from "framer-motion";
+import BhaktiMap from "@/components/BhaktiMap";
 
 // ✅ Explicit types from Supabase schema
 type BhaktiVerse = Database["public"]["Tables"]["bhaktiverses"]["Row"];
@@ -21,6 +22,8 @@ export default function BhaktiComponent({ verses }: BhaktiComponentProps) {
   const [activeVerse, setActiveVerse] = useState<string | null>(null);
   const [searchTerm, setSearchTerm] = useState("");
   const [filteredVerses, setFilteredVerses] = useState<BhaktiVerse[]>(verses);
+
+  <BhaktiMap />
 
   // 🔍 Intelligent Search
   useEffect(() => {
@@ -170,6 +173,14 @@ export default function BhaktiComponent({ verses }: BhaktiComponentProps) {
           <h2 className="text-xl font-semibold text-teal-700 mb-2">
             {verse.verse_text}
           </h2>
+          
+          {/* 🌿 Show Psychological Trait */}
+        {verse.trait && (
+        <div className="inline-block mb-2 bg-teal-100 text-teal-700 text-sm font-medium px-3 py-1 rounded-full shadow-sm">
+        Works on: {verse.trait}
+        </div>
+        )}
+
           {verse.translation && (
             <p className="text-gray-700 italic mb-2">“{verse.translation}”</p>
           )}
