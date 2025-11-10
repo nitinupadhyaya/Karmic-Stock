@@ -4,6 +4,7 @@
 
 @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;600&display=swap');
 
+{/*
 .prose {
   @apply prose prose-lg max-w-none dark:prose-invert;
   font-family: 'Noto Sans Devanagari', serif;
@@ -20,7 +21,7 @@
 .prose h3 {
   @apply text-xl font-semibold mt-4 mb-2;
 }
-
+*/}
 /* Keep Tailwind's dark variant system working */
 @custom-variant dark (&:is(.dark *));
 
