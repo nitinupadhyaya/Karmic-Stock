@@ -1,33 +1,50 @@
-
-@import "tailwindcss/base";
-@import "tailwindcss/components";
-@import "tailwindcss/utilities";
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
 
 /* 🌸 Fonts */
 @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;600&display=swap');
 
+/* 🌿 Light Theme Variables */
 :root {
   --font-sans: 'Inter', system-ui, sans-serif;
   --font-devanagari: 'Noto Sans Devanagari', serif;
 
-  /* 🎨 Light Theme Colors */
   --background: #fafafa;
   --foreground: #1a202c;
   --primary: #4c51bf;
   --accent: #f6ad55;
   --muted: #f5f3ff;
-  --card-bg: rgba(255, 255, 255, 0.8);
+  --card-bg: rgba(255, 255, 255, 0.85);
 }
 
+/* 🌑 Dark Mode Variables */
 .dark {
-  /* 🌑 Dark Theme Colors (black gradient aesthetic) */
   --background: radial-gradient(circle at 50% 50%, #0f0f17, #1c1c28, #0f0f17);
   --foreground: #e2e8f0;
   --primary: #a5b4fc;
   --accent: #fcdab7;
   --muted: #2b2b3b;
-  --card-bg: rgba(28, 28, 40, 0.6);
+  --card-bg: rgba(28, 28, 40, 0.7);
 }
+
+/* 🌸 Prose (Typography) 
+.prose {
+  @apply prose prose-lg max-w-none dark:prose-invert;
+  font-family: var(--font-devanagari);
+  color: var(--foreground);
+}
+
+.prose h1 {
+  @apply text-4xl font-bold mt-8 mb-4;
+}
+.prose h2 {
+  @apply text-2xl font-semibold mt-6 mb-3;
+}
+.prose h3 {
+  @apply text-xl font-semibold mt-4 mb-2;
+}
+*/
 
 /* 🧘‍♀️ Breathing Glow Animation */
 @keyframes breatheGlow {
@@ -40,71 +57,39 @@
     transform: scale(1.02);
   }
 }
-
 .breathing-glow {
-  animation: breatheGlow 8s ease-in-out infinite;
+  animation: breatheGlow 6s ease-in-out infinite;
 }
 
-/* 🌿 Base Styles */
-html, body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: var(--font-sans);
-  transition: background 1s ease, color 0.6s ease;
-}
-
-/* 🌸 Prose (Markdown / Text) */
-.prose {
-  max-width: none;
-  font-family: var(--font-devanagari);
-  color: var(--foreground);
-}
-
-.prose h1 {
-  font-size: 2.25rem;
-  font-weight: 700;
-  margin-top: 2rem;
-  margin-bottom: 1rem;
-}
-
-.prose h2 {
-  font-size: 1.5rem;
-  font-weight: 600;
-  margin-top: 1.5rem;
-  margin-bottom: 0.75rem;
-}
-
-.prose h3 {
-  font-size: 1.25rem;
-  font-weight: 600;
-  margin-top: 1rem;
-  margin-bottom: 0.5rem;
-}
-
-/* 🌙 Gradient Background Helpers */
+/* 🌅 Gradient Helpers */
 .bg-light-gradient {
   background: radial-gradient(circle at 50% 50%, #fdfbff, #f5f3ff, #fafafa);
 }
-
 .bg-dark-gradient {
   background: radial-gradient(circle at 50% 50%, #12121b, #1b1b2b, #0f0f17);
 }
 
-/* 🌟 Borders & outlines (replacing @apply) */
-* {
-  border-color: rgba(229, 231, 235, 0.5);
-  outline-color: rgba(156, 163, 175, 0.4);
+/* 🌿 Base Layer */
+@layer base {
+  html, body {
+    font-family: var(--font-sans);
+    background: var(--background);
+    color: var(--foreground);
+    transition: background 1s ease, color 0.6s ease;
+  }
+
+  * {
+    @apply border-gray-200 dark:border-gray-700 outline-gray-400/50;
+  }
 }
 
-/* 🩵 Card styling in both modes */
+/* 🩵 Card styling */
 .card {
   background: var(--card-bg);
-  border-radius: 1rem;
-  backdrop-filter: blur(12px);
-  transition: background 0.8s ease;
+  @apply rounded-2xl shadow-md backdrop-blur-md transition duration-500;
 }
 
-/* 🧿 Subtle text hover accent */
+/* 🧿 Accent hover for links */
 a {
   color: var(--primary);
   text-decoration: underline;
@@ -113,3 +98,4 @@ a {
 a:hover {
   color: var(--accent);
 }
+
