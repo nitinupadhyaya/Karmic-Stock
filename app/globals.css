@@ -2,56 +2,173 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Fonts */
+/* Import Devangari font for prose content */
 @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;600&display=swap');
 
 :root {
   --font-sans: 'Inter', system-ui, sans-serif;
-  --font-devanagari: 'Noto Sans Devanagari', serif;
+  --font-dev: 'Noto Sans Devanagari', serif;
 
-  --bg-light: #fafafa;
-  --text-light: #1a202c;
-  --border-light: #e5e7eb;
+  /* Light mode palette */
+  --bg-page: #fafafa;
+  --bg-panel: #ffffff;
+  --text-default: #1a202c;
+  --text-muted: #4a5568;
+  --border-light: #e2e8f0;
+  --accent: #4c51bf;      /* Indigo accent */
+  --accent-hover: #3b41a1;
+  --card-bg-light: #ffffff;
 
-  --bg-dark: #111111;
-  --text-dark: #e2e8f0;
+  /* For dark fallback (will be overridden) */
+  --bg-page-dark: #000000;
+  --bg-panel-dark: #1c1c28;
+  --text-default-dark: #e2e8f0;
+  --text-muted-dark: #a0aec0;
   --border-dark: #2b2b3b;
+  --accent-dark: #60a5fa;
+  --accent-hover-dark: #4c8dfa;
+  --card-bg-dark: #1c1c28;
+}
 
-  --primary: #4c51bf;
-  --accent: #f6ad55;
+/* Dark theme overrides */
+.dark {
+  --bg-page: var(--bg-page-dark);
+  --bg-panel: var(--bg-panel-dark);
+  --text-default: var(--text-default-dark);
+  --text-muted: var(--text-muted-dark);
+  --border-light: var(--border-dark);
+  --accent: var(--accent-dark);
+  --accent-hover: var(--accent-hover-dark);
+  --card-bg-light: var(--card-bg-dark);
 }
 
 html, body {
   margin: 0;
   padding: 0;
   font-family: var(--font-sans);
-  background: var(--bg-light);
-  color: var(--text-light);
-  transition: background 0.5s ease, color 0.5s ease;
-}
-
-.dark html, .dark body {
-  background: var(--bg-dark);
-  color: var(--text-dark);
-}
-
-.prose {
-  font-family: var(--font-devanagari);
+  background-color: var(--bg-page);
+  color: var(--text-default);
+  transition: background-color 0.6s ease, color 0.6s ease;
 }
 
 a {
-  color: var(--primary);
-  text-decoration: underline;
+  color: var(--accent);
+  text-decoration: none;
+  transition: color 0.25s ease;
 }
 a:hover {
-  color: var(--accent);
+  color: var(--accent-hover);
 }
 
-/* Keep borders simple */
-* {
+h1, h2, h3, h4 {
+  color: var(--text-default);
+}
+
+.prose {
+  font-family: var(--font-dev);
+  color: var(--text-default);
+  max-width: none;
+}
+.prose h1 {
+  font-size: 2.25rem;
+  font-weight: 700;
+  margin-top: 2rem;
+  margin-bottom: 1rem;
+}
+.prose h2 {
+  font-size: 1.5rem;
+  font-weight: 600;
+  margin-top: 1.5rem;
+  margin-bottom: 0.75rem;
+}
+.prose h3 {
+  font-size: 1.25rem;
+  font-weight: 600;
+  margin-top: 1rem;
+  margin-bottom: 0.5rem;
+}
+
+/* Containers, cards etc */
+.card {
+  background-color: var(--card-bg-light);
+  border: 1px solid var(--border-light);
+  border-radius: 0.75rem;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
+  transition: background-color 0.4s ease, border-color 0.4s ease;
+  padding: 1.5rem;
+}
+.dark .card {
+  background-color: var(--card-bg-light);
+  border-color: var(--border-light);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.6);
+}
+
+/* Utility background for panels */
+.bg-panel {
+  background-color: var(--bg-panel);
+}
+
+/* Borders */
+hr {
   border-color: var(--border-light);
 }
-.dark * {
-  border-color: var(--border-dark);
+.dark hr {
+  border-color: var(--border-light);
 }
+
+/* Light hover states */
+.button-primary {
+  background-color: var(--accent);
+  color: #fff;
+  border: none;
+  padding: 0.75rem 1.5rem;
+  font-size: 1rem;
+  border-radius: 0.5rem;
+  transition: background-color 0.3s ease;
+}
+.button-primary:hover {
+  background-color: var(--accent-hover);
+}
+
+/* Dark mode fallback for button */
+.dark .button-primary {
+  background-color: var(--accent);
+}
+.dark .button-primary:hover {
+  background-color: var(--accent-hover);
+}
+
+/* Responsive container */
+.container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 1rem;
+}
+
+/* Mini adjustments */
+.text-muted {
+  color: var(--text-muted);
+}
+
+/* Forms & inputs */
+input, textarea, select {
+  font-family: var(--font-sans);
+  border: 1px solid var(--border-light);
+  border-radius: 0.5rem;
+  padding: 0.75rem 1rem;
+  background-color: var(--bg-panel);
+  color: var(--text-default);
+  transition: background-color 0.4s ease, border-color 0.4s ease, color 0.4s ease;
+}
+.dark input, .dark textarea, .dark select {
+  background-color: var(--bg-panel);
+  border-color: var(--border-light);
+  color: var(--text-default);
+}
+
+/* Optional breathing glow effect wrapper (use on pages you want subtle animated background) */
+.breathing-glow {
+  animation: breatheGlow 10s ease-in-out infinite;
+}
+
 
