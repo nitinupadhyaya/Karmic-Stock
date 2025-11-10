@@ -2,13 +2,12 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useRouter } from 'next/navigation';
-import { supabase } from '@/lib/supabaseClient';
+import { useRouter } from "next/navigation";
+import { supabase } from "@/lib/supabaseClient";
 import { Inter } from "next/font/google";
 import { Button } from "@/components/ui/button";
 import { motion } from "framer-motion";
-import { ChevronDownIcon } from "@heroicons/react/24/solid"; // You can add heroicons for arrows if installed
-// import PuzzleSVG from './PuzzleSVG';
+import { ChevronDownIcon } from "@heroicons/react/24/solid";
 
 const inter = Inter({ subsets: ["latin"] });
 
@@ -18,7 +17,6 @@ const stepVariants = {
 };
 
 export default function Home() {
-
   const router = useRouter();
 
   const handleStartTracking = async () => {
@@ -40,14 +38,14 @@ export default function Home() {
   };
 
   return (
-    <main className={`${inter.className} bg-white text-gray-900`}>
+    <main className={`${inter.className} bg-background-light dark:bg-background-dark text-text-light dark:text-text-dark transition-colors duration-500`}>
       {/* Hero Section */}
-      <section className="flex flex-col items-center text-center px-6 py-24 space-y-6 bg-gradient-to-b from-white to-teal-50">
+      <section className="flex flex-col items-center text-center px-6 py-28 bg-gradient-to-b from-white to-teal-50 dark:from-black dark:to-teal-900">
         <motion.h1
           initial={{ opacity: 0, y: 30 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8 }}
-          className="text-4xl md:text-6xl font-bold text-gray-600"
+          className="text-4xl md:text-5xl lg:text-6xl font-bold leading-tight max-w-3xl text-text-light dark:text-text-dark"
         >
           Invest in Relationships. <br /> Build Lasting Emotional Wealth.
         </motion.h1>
@@ -55,7 +53,7 @@ export default function Home() {
           initial={{ opacity: 0, y: 30 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 1, delay: 0.3 }}
-          className="text-lg md:text-xl text-gray-600 max-w-2xl"
+          className="text-lg md:text-xl max-w-2xl mx-auto mt-6 text-text-light dark:text-text-dark"
         >
           Track, balance, and grow your emotional wealth just like a portfolio.
           Build stronger bonds with Self, Others, and with the Divine.
@@ -64,214 +62,113 @@ export default function Home() {
           initial={{ opacity: 0, y: 30 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 1, delay: 0.6 }}
-          className="flex gap-4"
+          className="flex gap-4 mt-8 flex-wrap justify-center"
         >
-            {/*
-            <Button onClick={handleStartTracking}
-              className="bg-teal-600 text-white rounded-xl px-6 py-3 hover:bg-teal-700">
-              Start Tracking
-            </Button>
-            */}
-            <Button onClick={handleBhakti}
-              className="bg-teal-600 text-white rounded-xl px-6 py-3 hover:bg-teal-700">
-              Enter Bhakti Loop 🕉️
-            </Button>
+          <Button onClick={handleBhakti} className="btn-primary">
+            Enter Bhakti Loop 🕉️
+          </Button>
           <Link href="/blog">
-            <Button variant="outline" className="rounded-xl px-6 py-3 border-teal-600 text-teal-600 hover:bg-teal-100">
+            <Button variant="outline" className="btn-outline">
               Read Our Blogs
             </Button>
           </Link>
-          <Link href="/focus-dashboard" className="mt-4 inline-block bg-blue-600 text-white px-6 py-3 rounded-lg shadow-md hover:bg-blue-700 transition">
-  🔍        Try Focus Dashboard (Beta)
+          <Link href="/focus-dashboard">
+            <Button className="btn-primary">
+              🔍 Try Focus Dashboard (Beta)
+            </Button>
           </Link>
         </motion.div>
-        {/* Hero SVG illustration unchanged */}
       </section>
 
-       {/* Hero Illustration */}
-        <motion.div
-          initial={{ opacity: 0, scale: 0.9 }}
-          whileInView={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 1 }}
-          viewport={{ once: true }}
-          className="mt-12 flex justify-center"
-        >
-          <svg
-            width="500"
-            height="300"
-            viewBox="0 0 500 300"
-            xmlns="http://www.w3.org/2000/svg"
-          >
-            {/* Background glow */}
-            <circle cx="250" cy="220" r="90" fill="teal" opacity="0.1">
-              <animate
-                attributeName="r"
-                values="85;95;85"
-                dur="6s"
-                repeatCount="indefinite"
-              />
-            </circle>
+      {/* Hero Illustration */}
+      <motion.div
+        initial={{ opacity: 0, scale: 0.9 }}
+        whileInView={{ opacity: 1, scale: 1 }}
+        transition={{ duration: 1 }}
+        viewport={{ once: true }}
+        className="mt-12 flex justify-center"
+      >
+        <svg width="500" height="300" viewBox="0 0 500 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Illustration showing emotional connection">
+          {/* Background glow */}
+          <circle cx="250" cy="220" r="90" fill="teal" opacity="0.1">
+            <animate attributeName="r" values="85;95;85" dur="6s" repeatCount="indefinite" />
+          </circle>
 
-            {/* Meditation person */}
-            <circle cx="250" cy="180" r="30" fill="#2563EB" />
-            <rect
-              x="235"
-              y="210"
-              width="30"
-              height="40"
-              rx="15"
-              fill="#2563EB"
-            />
+          {/* Meditation person */}
+          <circle cx="250" cy="180" r="30" fill="#2563EB" />
+          <rect x="235" y="210" width="30" height="40" rx="15" fill="#2563EB" />
 
-            {/* Left person (phone) */}
-            <circle cx="120" cy="160" r="20" fill="#14B8A6" />
-            <rect
-              x="105"
-              y="180"
-              width="30"
-              height="50"
-              rx="10"
-              fill="#14B8A6"
-            />
-            <rect x="110" y="155" width="8" height="15" fill="black" />
+          {/* Left person (phone) */}
+          <circle cx="120" cy="160" r="20" fill="#14B8A6" />
+          <rect x="105" y="180" width="30" height="50" rx="10" fill="#14B8A6" />
+          <rect x="110" y="155" width="8" height="15" fill="black" />
 
-            {/* Right person (reading) */}
-            <circle cx="380" cy="160" r="20" fill="#9333EA" />
-            <rect
-              x="365"
-              y="180"
-              width="30"
-              height="50"
-              rx="10"
-              fill="#9333EA"
-            />
-            <rect
-              x="372"
-              y="150"
-              width="16"
-              height="12"
-              fill="white"
-              stroke="black"
-            />
+          {/* Right person (reading) */}
+          <circle cx="380" cy="160" r="20" fill="#9333EA" />
+          <rect x="365" y="180" width="30" height="50" rx="10" fill="#9333EA" />
+          <rect x="372" y="150" width="16" height="12" fill="white" stroke="black" />
 
-            {/* Connecting line */}
-            <path
-              d="M120 160 C200 80, 300 80, 380 160"
-              stroke="#CBD5E1"
-              strokeWidth="2"
-              fill="none"
-            >
-              <animate
-                attributeName="stroke-dasharray"
-                values="0,600;600,0"
-                dur="6s"
-                repeatCount="indefinite"
-              />
-            </path>
+          {/* Connecting line */}
+          <path d="M120 160 C200 80, 300 80, 380 160" stroke="#CBD5E1" strokeWidth="2" fill="none">
+            <animate attributeName="stroke-dasharray" values="0,600;600,0" dur="6s" repeatCount="indefinite" />
+          </path>
 
-            {/* Floating particles */}
-            <circle cx="200" cy="80" r="4" fill="gold">
-              <animate
-                attributeName="cy"
-                values="80;70;80"
-                dur="4s"
-                repeatCount="indefinite"
-              />
-            </circle>
-            <circle cx="300" cy="60" r="4" fill="gold">
-              <animate
-                attributeName="cy"
-                values="60;50;60"
-                dur="5s"
-                repeatCount="indefinite"
-              />
-            </circle>
-          </svg>
-        </motion.div>
-     
+          {/* Floating particles */}
+          <circle cx="200" cy="80" r="4" fill="gold">
+            <animate attributeName="cy" values="80;70;80" dur="4s" repeatCount="indefinite" />
+          </circle>
+          <circle cx="300" cy="60" r="4" fill="gold">
+            <animate attributeName="cy" values="60;50;60" dur="5s" repeatCount="indefinite" />
+          </circle>
+        </svg>
+      </motion.div>
 
       {/* User Flow Section */}
-      <section className="max-w-3xl mx-auto px-6 py-20 space-y-28">
+      <section className="max-w-4xl mx-auto px-6 py-20 space-y-24">
         <motion.h2
           initial="hidden"
           whileInView="visible"
           viewport={{ once: true }}
           variants={stepVariants}
-          className="text-3xl md:text-4xl font-bold text-center text-gray-700 mb-12"
+          className="text-3xl md:text-4xl font-bold text-center text-text-light dark:text-text-dark mb-12"
         >
           Your Journey: Step by Step
         </motion.h2>
 
-        {/* Step 1 */}
-        <motion.div
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, amount: 0.5 }}
-          variants={stepVariants}
-          className="p-8 bg-white rounded-xl shadow-lg border text-center"
-        >
-          <h3 className="text-2xl font-semibold text-teal-700 mb-4">Step 1: Choose A Habit</h3>
-          <p className="max-w-md mx-auto text-gray-600">
-            Track your chosen habit for 6 days to start building momentum toward emotional wealth.
-          </p>
-          <div className="mt-6">
-            <ChevronDownIcon className="mx-auto h-8 w-8 text-teal-500 animate-bounce" />
-          </div>
-        </motion.div>
-
-        {/* Step 2 */}
-        <motion.div
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, amount: 0.5 }}
-          variants={stepVariants}
-          className="p-8 bg-white rounded-xl shadow-lg border text-center"
-        >
-          <h3 className="text-2xl font-semibold text-teal-700 mb-4">Step 2: Unlock New Habits</h3>
-          <p className="max-w-md mx-auto text-gray-600">
-            As you progress and complete habits, new ones unlock, giving you more growth choices.
-          </p>
-          <div className="mt-6">
-            <ChevronDownIcon className="mx-auto h-8 w-8 text-teal-500 animate-bounce" />
-          </div>
-        </motion.div>
-
-        {/* Step 3 */}
-        <motion.div
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, amount: 0.5 }}
-          variants={stepVariants}
-          className="p-8 bg-white rounded-xl shadow-lg border text-center"
-        >
-          <h3 className="text-2xl font-semibold text-teal-700 mb-4">Step 3: Reflect on Daily Verse</h3>
-          <p className="max-w-md mx-auto text-gray-600">
-            Take a moment to reflect on a verse each day to earn bonus credits towards your habits.
-          </p>
-          <div className="mt-6">
-            <ChevronDownIcon className="mx-auto h-8 w-8 text-teal-500 animate-bounce" />
-          </div>
-        </motion.div>
-
-        {/* Step 4 */}
-        <motion.div
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, amount: 0.5 }}
-          variants={stepVariants}
-          className="p-8 bg-white rounded-xl shadow-lg border text-center"
-        >
-          <h3 className="text-2xl font-semibold text-teal-700 mb-4">Step 4: View Your Portfolio</h3>
-          <p className="max-w-md mx-auto text-gray-600">
-            Watch your habit stocks grow in your personalized emotional portfolio dashboard.
-          </p>
-        </motion.div>
+        {[{
+          title: "Step 1: Choose A Habit",
+          description: "Track your chosen habit for 6 days to start building momentum toward emotional wealth."
+        }, {
+          title: "Step 2: Unlock New Habits",
+          description: "As you progress and complete habits, new ones unlock, giving you more growth choices."
+        }, {
+          title: "Step 3: Reflect on Daily Verse",
+          description: "Take a moment to reflect on a verse each day to earn bonus credits towards your habits."
+        }, {
+          title: "Step 4: View Your Portfolio",
+          description: "Watch your habit stocks grow in your personalized emotional portfolio dashboard."
+        }].map(({ title, description }, idx) => (
+          <motion.div
+            key={idx}
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: true, amount: 0.5 }}
+            variants={stepVariants}
+            className="p-8 bg-surface-light dark:bg-surface-dark rounded-xl shadow-card border border-gray-100 dark:border-gray-700 text-center"
+          >
+            <h3 className="text-2xl font-semibold text-brand mb-4">{title}</h3>
+            <p className="max-w-md mx-auto text-text-light dark:text-text-dark">
+              {description}
+            </p>
+            {idx < 3 && (
+              <div className="mt-6">
+                <ChevronDownIcon className="mx-auto h-8 w-8 text-brand animate-bounce" />
+              </div>
+            )}
+          </motion.div>
+        ))}
       </section>
 
-      {/* Original How it Works Section */}
-      {/* ...keep your existing How It Works and other sections unchanged */}
-
-      {/* Emotional Portfolio Preview */}
       {/* Emotional Portfolio Preview */}
       <section className="px-6 py-20">
         <div className="max-w-6xl mx-auto grid md:grid-cols-2 gap-12 items-center">
@@ -283,13 +180,15 @@ export default function Home() {
             className="rounded-2xl shadow-lg"
           />
           <div>
-            <h2 className="text-3xl font-bold mb-4 text-gray-600">Your Emotional Portfolio</h2>
-            <p className="text-gray-600 mb-6">
+            <h2 className="text-3xl font-bold mb-4 text-text-light dark:text-text-dark">
+              Your Emotional Portfolio
+            </h2>
+            <p className="text-text-light dark:text-text-dark mb-6 max-w-lg">
               View your Credit, Debit, and Emotional Balance at a glance.
               Understand which relationships energize you and which drain you.
             </p>
             <Link href="/auth">
-              <Button className="bg-teal-600 text-white rounded-xl px-6 py-3 hover:bg-teal-700">
+              <Button className="btn-primary">
                 Start Tracking
               </Button>
             </Link>
@@ -297,11 +196,9 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Daily Nudges, Testimonials and Footer stay as they are too */}
-
-       {/* Testimonials */}
+      {/* Testimonials */}
       <section className="px-6 py-20">
-        <h2 className="text-3xl md:text-4xl font-bold text-center mb-12 text-gray-600">
+        <h2 className="text-3xl md:text-4xl font-bold text-center mb-12 text-text-light dark:text-text-dark">
           What People Are Saying
         </h2>
         <div className="grid md:grid-cols-3 gap-8 max-w-6xl mx-auto">
@@ -324,17 +221,17 @@ export default function Home() {
           ].map((t, idx) => (
             <div
               key={idx}
-              className="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm text-center hover:shadow-md transition"
+              className="bg-surface-light dark:bg-surface-dark p-6 rounded-2xl border border-gray-100 dark:border-gray-700 shadow-sm text-center hover:shadow-md transition"
             >
-              <p className="italic text-gray-700 mb-4">“{t.quote}”</p>
-              <h4 className="font-semibold text-gray-900">{t.name}</h4>
+              <p className="italic text-text-light dark:text-text-dark mb-4">“{t.quote}”</p>
+              <h4 className="font-semibold text-text-light dark:text-text-dark">{t.name}</h4>
             </div>
           ))}
         </div>
       </section>
-
     </main>
   );
 }
+
 
 
