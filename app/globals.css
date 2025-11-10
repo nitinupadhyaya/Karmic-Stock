@@ -114,6 +114,7 @@
   --sidebar-ring: oklch(0.556 0 0);
 }
 
+/*
 @layer base {
   * {
     @apply border-gray-200 outline-gray-400/50;
@@ -122,4 +123,4 @@
   body {
     @apply bg-white text-gray-900;
   }
-}
+}*/
