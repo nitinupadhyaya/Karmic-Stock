@@ -38,17 +38,17 @@ function Header({
   function getInitials(): string {
     if (!user) return "";
     const name: string = user.user_metadata?.full_name || user.email || "";
-    const words = name.trim().split(/\s+/);
+    const words: string[] = name.trim().split(/\s+/);
     return (
       words
         .slice(0, 2)
-        .map((w: string) => w.charAt(0).toUpperCase())
+        .map((w) => w.charAt(0).toUpperCase())
         .join("") || "?"
     );
   }
 
   return (
-    <header className="w-full px-6 py-4 bg-white dark:bg-dark-bg-2 shadow-sm transition-colors duration-500">
+    <header className="w-full px-6 py-4 bg-white/70 dark:bg-gradient-to-r dark:from-[#0a0a0a]/90 dark:to-[#1a1a1a]/90 backdrop-blur-md shadow-sm transition-all duration-700 border-b border-gray-200/40 dark:border-gray-700/40">
       <div className="max-w-6xl mx-auto flex items-center justify-between">
         <Link href="/">
           <Image
@@ -56,7 +56,7 @@ function Header({
             alt="The Relationships Lab"
             width={150}
             height={150}
-            className="rounded-2xl"
+            className="rounded-2xl drop-shadow-sm hover:scale-[1.02] transition-transform duration-300"
           />
         </Link>
 
@@ -64,7 +64,7 @@ function Header({
           {/* 🌗 Dark Mode Toggle */}
           <button
             onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
-            className="p-2 rounded-md bg-gray-200 dark:bg-gray-800 hover:bg-gray-300 dark:hover:bg-gray-700 transition"
+            className="p-2 rounded-md bg-gray-100/70 dark:bg-[#222]/70 hover:bg-gray-200/90 dark:hover:bg-[#333] transition"
             aria-label="Toggle Dark Mode"
           >
             {theme === "dark" ? (
@@ -76,7 +76,7 @@ function Header({
 
           {user ? (
             <div className="flex items-center space-x-3">
-              <div className="w-10 h-10 bg-teal-600 rounded-full flex items-center justify-center text-white font-bold select-none">
+              <div className="w-10 h-10 bg-teal-600 rounded-full flex items-center justify-center text-white font-bold select-none shadow-inner">
                 {getInitials()}
               </div>
               <div className="text-gray-700 dark:text-gray-200 font-semibold">
@@ -84,7 +84,7 @@ function Header({
               </div>
               <button
                 onClick={onLogout}
-                className="ml-4 px-3 py-1 rounded bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700 text-gray-700 dark:text-gray-200 transition"
+                className="ml-4 px-3 py-1 rounded bg-gray-100/70 dark:bg-[#222]/70 hover:bg-gray-200/90 dark:hover:bg-[#333] text-gray-700 dark:text-gray-200 transition"
               >
                 Logout
               </button>
@@ -117,7 +117,7 @@ export default function RootLayout({
   useEffect(() => {
     async function getUser() {
       const { data } = await supabase.auth.getUser();
-      setUser(data.user);
+      setUser(data.user ?? null);
     }
     getUser();
 
@@ -190,9 +190,9 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <body
-        className={`${inter.className} min-h-screen flex flex-col 
-        bg-background dark:bg-dark-background 
-        animate-breathing-glow transition-colors duration-700`}
+        className={`${inter.className} min-h-screen flex flex-col transition-all duration-700 
+        bg-light-gradient dark:bg-gradient-to-b dark:from-[#050505] dark:via-[#0a0a0a] dark:to-[#1a1a1a] 
+        text-gray-900 dark:text-gray-100`}
       >
         <ThemeProvider attribute="class" defaultTheme="light" enableSystem>
           <Header user={user} onLogout={handleLogout} />
@@ -200,7 +200,7 @@ export default function RootLayout({
           {/* 🎧 Floating Music Control */}
           <button
             onClick={toggleMusic}
-            className="fixed bottom-6 right-6 bg-gray-200 dark:bg-gray-800 p-3 rounded-full shadow-lg hover:bg-gray-300 dark:hover:bg-gray-700 transition z-50"
+            className="fixed bottom-6 right-6 bg-white/70 dark:bg-[#222]/70 backdrop-blur-lg p-3 rounded-full shadow-lg hover:bg-white/90 dark:hover:bg-[#333] transition z-50 border border-gray-200/40 dark:border-gray-700/40"
             aria-label="Toggle Background Music"
           >
             {isPlaying ? (
@@ -210,14 +210,16 @@ export default function RootLayout({
             )}
           </button>
 
-          <main className="flex-1 flex justify-center items-start px-4 py-8 bg-white/70 dark:bg-dark-bg-2/70 backdrop-blur-sm transition-colors duration-700">
+          {/* 🌸 Main Content */}
+          <main className="flex-1 flex justify-center items-start px-4 py-10 bg-white/70 dark:bg-[#121212]/70 backdrop-blur-lg rounded-t-3xl shadow-inner transition-all duration-700">
             <div className="w-full max-w-6xl">{children}</div>
           </main>
 
-          <footer className="w-full bg-gray-50 dark:bg-dark-bg-2 border-t border-gray-200 dark:border-gray-700">
+          {/* 🌷 Footer */}
+          <footer className="w-full bg-white/70 dark:bg-gradient-to-r dark:from-[#0a0a0a]/90 dark:to-[#1a1a1a]/90 backdrop-blur-md border-t border-gray-200/40 dark:border-gray-700/40 transition-colors duration-700">
             <div className="max-w-6xl mx-auto px-6 py-10 grid grid-cols-1 md:grid-cols-2 gap-8">
               <div>
-                <h2 className="text-xl font-bold text-accent mb-2 text-gray-600 dark:text-gray-300">
+                <h2 className="text-xl font-bold text-gray-700 dark:text-gray-200 mb-2">
                   The Relationships Lab
                 </h2>
                 <p className="text-sm mb-4 text-gray-600 dark:text-gray-400">
@@ -230,21 +232,21 @@ export default function RootLayout({
                   <a
                     href="https://www.youtube.com/@TheRelationshipsLabs"
                     target="_blank"
-                    className="text-gray-600 dark:text-gray-400 hover:text-accent"
+                    className="text-gray-600 dark:text-gray-400 hover:text-teal-400 transition"
                   >
                     <Youtube className="w-5 h-5" />
                   </a>
                   <a
                     href="https://www.linkedin.com/company/therelationshipslab/"
                     target="_blank"
-                    className="text-gray-600 dark:text-gray-400 hover:text-accent"
+                    className="text-gray-600 dark:text-gray-400 hover:text-teal-400 transition"
                   >
                     <Linkedin className="w-5 h-5" />
                   </a>
                   <a
                     href="https://www.facebook.com/TheRelationshipsLab"
                     target="_blank"
-                    className="text-gray-600 dark:text-gray-400 hover:text-accent"
+                    className="text-gray-600 dark:text-gray-400 hover:text-teal-400 transition"
                   >
                     <Facebook className="w-5 h-5" />
                   </a>
@@ -253,28 +255,28 @@ export default function RootLayout({
 
               <div className="grid grid-cols-2 gap-4 text-sm">
                 <div className="space-y-2 text-gray-600 dark:text-gray-400">
-                  <a href="/about" className="hover:text-accent block">
+                  <a href="/about" className="hover:text-teal-500 block">
                     About Us
                   </a>
-                  <a href="/careers" className="hover:text-accent block">
+                  <a href="/careers" className="hover:text-teal-500 block">
                     Careers
                   </a>
-                  <a href="/privacy" className="hover:text-accent block">
+                  <a href="/privacy" className="hover:text-teal-500 block">
                     Privacy Policy
                   </a>
                 </div>
                 <div className="space-y-2 text-gray-600 dark:text-gray-400">
-                  <a href="/terms" className="hover:text-accent block">
+                  <a href="/terms" className="hover:text-teal-500 block">
                     Terms of Service
                   </a>
-                  <a href="/contact" className="hover:text-accent block">
+                  <a href="/contact" className="hover:text-teal-500 block">
                     Contact
                   </a>
                 </div>
               </div>
             </div>
 
-            <div className="border-t border-gray-200 dark:border-gray-700 py-4 text-center text-xs text-gray-500 dark:text-gray-400">
+            <div className="border-t border-gray-200/40 dark:border-gray-700/40 py-4 text-center text-xs text-gray-500 dark:text-gray-400">
               © {new Date().getFullYear()} The Relationships Lab · All rights reserved.
             </div>
           </footer>
@@ -283,5 +285,4 @@ export default function RootLayout({
     </html>
   );
 }
-
 
