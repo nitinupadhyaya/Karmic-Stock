@@ -14,40 +14,54 @@ module.exports = {
         sans: ["Inter", "ui-sans-serif", "system-ui"],
         serif: ["Merriweather", "ui-serif", "Georgia"],
       },
+
+      // 🎨 Unified Color System
       colors: {
-        // Light theme (pastel tones)
+        // Light mode: pastel and calm
         background: "#FAFAFA",
         "bg-2": "#F5F3FF",
-        primary: "#4C51BF",     // Indigo
-        accent: "#F6AD55",      // Warm amber
-        foreground: "#1A202C",  // Text
-        // Dark mode (softer, muted pastels)
+        primary: "#4C51BF",        // Indigo
+        accent: "#F6AD55",         // Warm amber
+        foreground: "#1A202C",     // Text color
+
+        // Dark mode: rich gradient tones
         dark: {
-          background: "#1C1C28",
-          "bg-2": "#2B2B3B",
-          primary: "#A5B4FC",   // Soft indigo-lavender
-          accent: "#FCDAB7",    // Warm peach accent
-          foreground: "#E2E8F0",// Light gray text
+          background: "#000000",   // True black base
+          "bg-2": "#0a192f",       // Deep indigo blue
+          primary: "#60A5FA",      // Soft blue highlight
+          accent: "#FCDAB7",       // Warm peach glow
+          foreground: "#E2E8F0",   // Light gray text
         },
       },
 
-      // 🌬️ Breathing Glow Animation
+      // 🌅 Gradients for backgrounds
+      backgroundImage: {
+        "light-gradient": "linear-gradient(to bottom right, #ffffff, #f9fafb)",
+        "dark-gradient": "linear-gradient(to bottom right, #000000, #0a192f)",
+      },
+
+      // 🌬️ Breathing Glow Animation (soft pulsing background)
       keyframes: {
         "breathing-glow": {
           "0%, 100%": {
-            background: "radial-gradient(circle at 50% 50%, rgba(166, 193, 238, 0.15), transparent 70%)",
+            background:
+              "radial-gradient(circle at 50% 50%, rgba(99, 179, 237, 0.12), transparent 70%)",
             transform: "scale(1)",
+            filter: "brightness(1)",
           },
           "50%": {
-            background: "radial-gradient(circle at 50% 50%, rgba(203, 213, 255, 0.25), transparent 70%)",
-            transform: "scale(1.05)",
+            background:
+              "radial-gradient(circle at 50% 50%, rgba(56, 189, 248, 0.25), transparent 70%)",
+            transform: "scale(1.03)",
+            filter: "brightness(1.1)",
           },
         },
       },
       animation: {
-        "breathing-glow": "breathing-glow 8s ease-in-out infinite",
+        "breathing-glow": "breathing-glow 10s ease-in-out infinite",
       },
 
+      // 🪶 Typography for both themes
       typography: (theme) => ({
         DEFAULT: {
           css: {
@@ -88,6 +102,5 @@ module.exports = {
       }),
     },
   },
-  plugins: [require("@tailwindcss/typography")],
+  plugins: [typography],
 };
-
