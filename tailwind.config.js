@@ -3,103 +3,46 @@ import typography from "@tailwindcss/typography";
 
 module.exports = {
   content: [
-    "./app/**/*.{js,ts,jsx,tsx,mdx}",       // App Router pages
-    "./pages/**/*.{js,ts,jsx,tsx,mdx}",     // Optional Pages Router
-    "./components/**/*.{js,ts,jsx,tsx,mdx}",// Reusable components
+    "./app/**/*.{js,ts,jsx,tsx,mdx}",
+    "./pages/**/*.{js,ts,jsx,tsx,mdx}",
+    "./components/**/*.{js,ts,jsx,tsx,mdx}",
   ],
   darkMode: "class",
   theme: {
     extend: {
       fontFamily: {
-        sans: ["Inter", "ui-sans-serif", "system-ui"],
-        serif: ["Merriweather", "ui-serif", "Georgia"],
+        sans: ["Inter", "system-ui", "sans-serif"],
+        serif: ["Merriweather", "Georgia", "serif"],
       },
-
-      // 🎨 Unified Color System
       colors: {
-        // Light mode: pastel and calm
-        background: "#FAFAFA",
-        "bg-2": "#F5F3FF",
-        primary: "#4C51BF",        // Indigo
-        accent: "#F6AD55",         // Warm amber
-        foreground: "#1A202C",     // Text color
-
-        // Dark mode: rich gradient tones
-        dark: {
-          background: "#000000",   // True black base
-          "bg-2": "#0a192f",       // Deep indigo blue
-          primary: "#60A5FA",      // Soft blue highlight
-          accent: "#FCDAB7",       // Warm peach glow
-          foreground: "#E2E8F0",   // Light gray text
+        brand: {
+          DEFAULT: "#00b386", // Groww teal
+          dark: "#008e6d",
+          light: "#ccf5e9",
+        },
+        background: {
+          light: "#f9fafb",
+          dark: "#0b0b0f",
+        },
+        surface: {
+          light: "#ffffff",
+          dark: "#16161d",
+        },
+        text: {
+          light: "#1a202c",
+          dark: "#e2e8f0",
+          mutedLight: "#4a5568",
+          mutedDark: "#a0aec0",
         },
       },
-
-      // 🌅 Gradients for backgrounds
-      backgroundImage: {
-        "light-gradient": "linear-gradient(to bottom right, #ffffff, #f9fafb)",
-        "dark-gradient": "linear-gradient(to bottom right, #000000, #0a192f)",
+      boxShadow: {
+        subtle: "0 2px 8px rgba(0,0,0,0.06)",
+        card: "0 4px 16px rgba(0,0,0,0.08)",
+        header: "0 1px 4px rgba(0,0,0,0.05)",
       },
-
-      // 🌬️ Breathing Glow Animation (soft pulsing background)
-      keyframes: {
-        "breathing-glow": {
-          "0%, 100%": {
-            background:
-              "radial-gradient(circle at 50% 50%, rgba(99, 179, 237, 0.12), transparent 70%)",
-            transform: "scale(1)",
-            filter: "brightness(1)",
-          },
-          "50%": {
-            background:
-              "radial-gradient(circle at 50% 50%, rgba(56, 189, 248, 0.25), transparent 70%)",
-            transform: "scale(1.03)",
-            filter: "brightness(1.1)",
-          },
-        },
+      transitionDuration: {
+        DEFAULT: "300ms",
       },
-      animation: {
-        "breathing-glow": "breathing-glow 10s ease-in-out infinite",
-      },
-
-      // 🪶 Typography for both themes
-      typography: (theme) => ({
-        DEFAULT: {
-          css: {
-            maxWidth: "none",
-            color: theme("colors.foreground"),
-            a: {
-              color: theme("colors.primary"),
-              textDecoration: "underline",
-            },
-            code: {
-              backgroundColor: theme("colors.gray.100"),
-              padding: "2px 4px",
-              borderRadius: "4px",
-              fontSize: "0.875em",
-            },
-            pre: {
-              backgroundColor: theme("colors.gray.900"),
-              color: theme("colors.gray.100"),
-              padding: "1rem",
-              borderRadius: "0.5rem",
-              overflowX: "auto",
-            },
-            blockquote: {
-              borderLeftColor: theme("colors.primary"),
-              color: theme("colors.gray.700"),
-            },
-          },
-        },
-        dark: {
-          css: {
-            color: theme("colors.dark.foreground"),
-            a: { color: theme("colors.dark.accent") },
-            code: { backgroundColor: theme("colors.dark.bg-2") },
-            pre: { backgroundColor: theme("colors.dark.bg-2") },
-            blockquote: { borderLeftColor: theme("colors.dark.accent") },
-          },
-        },
-      }),
     },
   },
   plugins: [typography],
