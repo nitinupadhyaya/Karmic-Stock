@@ -9,10 +9,16 @@ type Activity = {
   time: string;
 };
 
-// Tell TypeScript that `window.chrome` may exist
+// Minimal types for Chrome runtime messaging
+interface ChromeRuntime {
+  sendMessage(message: { command: string }): void;
+}
+
 declare global {
   interface Window {
-    chrome?: any;
+    chrome?: {
+      runtime?: ChromeRuntime;
+    };
   }
 }
 
@@ -20,7 +26,6 @@ export default function FocusDashboard() {
   const [activities, setActivities] = useState<Activity[]>([]);
   const [loading, setLoading] = useState(true);
 
-  // Fetch activities from your API
   async function fetchActivities() {
     try {
       const res = await fetch("/api/activities");
@@ -35,7 +40,7 @@ export default function FocusDashboard() {
 
   useEffect(() => {
     fetchActivities();
-    const interval = setInterval(fetchActivities, 8000); // refresh every 8s
+    const interval = setInterval(fetchActivities, 8000);
     return () => clearInterval(interval);
   }, []);
 
@@ -44,7 +49,6 @@ export default function FocusDashboard() {
       <h1 className="text-2xl font-bold mb-4">🧘 Focus Dashboard (Live)</h1>
 
       <div className="flex flex-wrap gap-2 mb-4">
-        {/* Clear Activity Log */}
         <button
           onClick={async () => {
             const confirmClear = confirm(
@@ -60,10 +64,9 @@ export default function FocusDashboard() {
           🧹 Clear Activity Log
         </button>
 
-        {/* Start Pomodoro (Chrome Extension only) */}
         <button
           onClick={() => {
-            if (typeof window !== "undefined" && window.chrome?.runtime) {
+            if (window.chrome?.runtime) {
               window.chrome.runtime.sendMessage({ command: "startPomodoro" });
             } else {
               alert(
@@ -76,7 +79,6 @@ export default function FocusDashboard() {
           Start Pomodoro
         </button>
 
-        {/* Manual refresh */}
         <button
           onClick={fetchActivities}
           className="px-4 py-2 bg-blue-500 text-white rounded-lg shadow hover:bg-blue-600"
@@ -108,4 +110,5 @@ export default function FocusDashboard() {
     </main>
   );
 }
+
 
