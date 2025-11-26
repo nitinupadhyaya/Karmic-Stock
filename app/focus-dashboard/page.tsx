@@ -49,12 +49,22 @@ export default function FocusDashboard() {
     🧹 Clear Activity Log
     </button>
 
+        <button
+  onClick={() => chrome.runtime.sendMessage({ command: "start" })}
+  className="px-4 py-2 bg-green-500 text-white rounded-lg shadow hover:bg-green-600"
+>
+  Start Pomodoro
+</button>
+
+
     <button
     onClick={fetchActivities}
     className="px-4 py-2 bg-blue-500 text-white rounded-lg shadow hover:bg-blue-600"
     >
     🔄 Refresh
     </button>
+
+        
         </div>
 
 
