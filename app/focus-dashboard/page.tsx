@@ -9,7 +9,7 @@ type Activity = {
   time: string;
 };
 
-// Minimal types for Chrome runtime messaging
+// Minimal Chrome runtime type
 interface ChromeRuntime {
   sendMessage(message: { command: string }): void;
 }
@@ -40,7 +40,7 @@ export default function FocusDashboard() {
 
   useEffect(() => {
     fetchActivities();
-    const interval = setInterval(fetchActivities, 8000);
+    const interval = setInterval(fetchActivities, 8000); // refresh every 8s
     return () => clearInterval(interval);
   }, []);
 
@@ -55,7 +55,6 @@ export default function FocusDashboard() {
               "Are you sure you want to clear all activity?"
             );
             if (!confirmClear) return;
-
             await fetch("/api/activities", { method: "DELETE" });
             setActivities([]);
           }}
@@ -76,7 +75,7 @@ export default function FocusDashboard() {
           }}
           className="px-4 py-2 bg-green-500 text-white rounded-lg shadow hover:bg-green-600"
         >
-          Start Pomodoro
+          ⏱ Start Pomodoro
         </button>
 
         <button
