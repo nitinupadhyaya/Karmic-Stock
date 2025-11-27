@@ -10,21 +10,21 @@ const supabaseService = createClient(
   process.env.SUPABASE_SERVICE_ROLE_KEY ?? ""
 );
 
-type AnalyzeRequest = { title: string; url: string; user_id?: string };
+type AnalyzeRequest = { title?: string; url?: string };
 
 export async function POST(request: Request) {
   console.log("[API /analyze] Incoming request");
   try {
     const body = (await request.json()) as AnalyzeRequest;
-    const title = body.title ?? "";
-    const url = body.url ?? "";
-    const user_id = body.user_id ?? "anonymous";
+    const title = (body.title ?? "").trim();
+    const url = (body.url ?? "").trim();
 
     if (!title || !url) {
+      console.warn("[API /analyze] Missing title or url", { title, url });
       return NextResponse.json({ ok: false, error: "Missing title or url" }, { status: 400 });
     }
 
-    // Build prompt
+    // classification prompt
     const prompt = `
 You are a productivity assistant. Analyze this web activity and classify it as:
 1️⃣ Productive
@@ -38,7 +38,7 @@ URL: ${url}
 
     let analysis = "⚠️ No response from Groq.";
 
-    // Call Groq if key present
+    // call Groq if available
     if (process.env.GROQ_API_KEY) {
       try {
         const resp = await groq.chat.completions.create({
@@ -49,40 +49,37 @@ URL: ${url}
         analysis = resp.choices?.[0]?.message?.content?.trim() ?? analysis;
       } catch (gErr) {
         console.error("[API /analyze] Groq error:", gErr);
-      }
-    } else {
-      // Simple fallback classification heuristics (no external call)
-      const lower = `${title} ${url}`.toLowerCase();
-      if (lower.includes("youtube") || lower.includes("reddit") || lower.includes("twitter") || lower.includes("instagram")) {
-        analysis = "Distracting — this looks like social or entertainment content.";
-      } else if (lower.includes("docs") || lower.includes("stack") || lower.includes("github") || lower.includes("wikipedia")) {
-        analysis = "Productive — looks like work or research.";
-      } else {
-        analysis = "Neutral — activity doesn't clearly match productive or distracting.";
+        // fallback will be used below
       }
     }
 
-    // Persist to Supabase activities table
-    const { error } = await supabaseService.from("activities").insert([
-      {
-        user_id,
-        event_type: "analysis",
-        url,
-        title,
-        analysis,
-        metadata: { source: "analyze_api" },
-      },
-    ]);
+    // fallback simple heuristics if Groq not available or failed
+    if (!analysis || analysis.startsWith("⚠️ No response")) {
+      const lower = `${title} ${url}`.toLowerCase();
+      if (/(youtube|reddit|twitter|instagram|tiktok)/i.test(lower)) {
+        analysis = "Distracting — looks like social or entertainment content.";
+      } else if (/(docs|stack|github|wikipedia|medium|arxiv)/i.test(lower)) {
+        analysis = "Productive — looks like work or research.";
+      } else {
+        analysis = "Neutral — no clear productivity classification.";
+      }
+    }
+
+    // persist into Supabase table (only columns that exist in your table)
+    const insertRow = { title, url, analysis };
+
+    const { error } = await supabaseService.from("activities").insert([insertRow]);
 
     if (error) {
       console.error("[API /analyze] supabase insert error:", error);
-      // continue and return analysis to caller, but note error
       return NextResponse.json({ ok: false, error: error.message }, { status: 500 });
     }
 
+    console.log("[API /analyze] stored activity:", { title, url });
+
     return NextResponse.json({ ok: true, analysis });
   } catch (err) {
-    console.error("[API /analyze] Error:", err);
+    console.error("[API /analyze] unexpected error:", err);
     const message = err instanceof Error ? err.message : "Unknown error";
     return NextResponse.json({ ok: false, error: message }, { status: 500 });
   }
