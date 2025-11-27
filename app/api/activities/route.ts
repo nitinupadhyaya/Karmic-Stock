@@ -16,7 +16,7 @@ export async function GET() {
   try {
     const { data, error } = await supabaseAnon
       .from("activities")
-      .select("id, user_id, event_type, url, title, analysis, metadata, created_at")
+      .select("id, title, url, analysis, created_at")
       .order("created_at", { ascending: false })
       .limit(200);
 
@@ -35,15 +35,15 @@ export async function GET() {
 export async function POST(request: Request) {
   try {
     const body = await request.json();
-    // allow clients to POST arbitrary events (extension previously forward into this)
-    const row = {
-      user_id: body.user_id ?? "anonymous",
-      event_type: body.event_type ?? "manual",
-      url: body.url ?? null,
-      title: body.title ?? null,
-      analysis: body.analysis ?? null,
-      metadata: body.metadata ?? {},
-    };
+    const title = (body.title ?? null);
+    const url = (body.url ?? null);
+    const analysis = (body.analysis ?? null);
+
+    if (!title && !url) {
+      return NextResponse.json({ ok: false, error: "Missing title or url" }, { status: 400 });
+    }
+
+    const row = { title, url, analysis };
 
     const { error } = await supabaseService.from("activities").insert([row]);
     if (error) {
@@ -59,7 +59,6 @@ export async function POST(request: Request) {
 
 export async function DELETE() {
   try {
-    // caution: this deletes all activities (use for dev/testing only)
     const { error } = await supabaseService.from("activities").delete().neq("id", 0);
     if (error) {
       console.error("[DELETE /activities] supabase error:", error);
