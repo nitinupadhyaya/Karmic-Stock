@@ -141,13 +141,13 @@ Task Type: ${taskType}
       { status: 200, headers: CORS_HEADERS }
     );
 
-  } catch (err: any) {
-    console.error("[/analyze] Unexpected error:", err);
+  } } catch {
+    console.error("[/analyze] Unexpected error");
     return new NextResponse(
-      JSON.stringify({ ok: false, error: err.message || "Unknown error" }),
-      { status: 500, headers: CORS_HEADERS }
-    );
-  }
+    JSON.stringify({ ok: false, error: "Unexpected error" }),
+    { status: 500, headers: CORS_HEADERS }
+  );
+ }
 }
 
 
