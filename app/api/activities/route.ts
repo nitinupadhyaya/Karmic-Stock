@@ -1,55 +1,82 @@
-// app/api/activities/route.ts
 import { NextResponse } from "next/server";
-import { createClient } from "@supabase/supabase-js";
+import { createRouteHandlerClient } from "@supabase/auth-helpers-nextjs";
+import { cookies } from "next/headers";
 
-const supabaseAnon = createClient(
-  process.env.NEXT_PUBLIC_SUPABASE_URL ?? "",
-  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ?? ""
-);
-
-const supabaseService = createClient(
-  process.env.NEXT_PUBLIC_SUPABASE_URL ?? "",
-  process.env.SUPABASE_SERVICE_ROLE_KEY ?? ""
-);
+/**
+ * Secure, user-scoped activities API
+ * GET   – fetch activities for logged-in user
+ * POST  – insert activity for logged-in user
+ * DELETE – delete only this user's activities
+ */
 
 export async function GET() {
+  const supabase = createRouteHandlerClient({ cookies });
+
+  // Get auth user
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (!user) {
+    return NextResponse.json(
+      { ok: false, error: "Unauthenticated" },
+      { status: 401 }
+    );
+  }
+
   try {
-    const { data, error } = await supabaseAnon
+    const { data, error } = await supabase
       .from("activities")
-      .select("id, title, url, analysis, created_at")
+      .select("id, title, url, analysis, task_type, created_at")
+      .eq("user_id", user.id)
       .order("created_at", { ascending: false })
       .limit(200);
 
-    if (error) {
-      console.error("[GET /activities] supabase error:", error);
-      return NextResponse.json({ ok: false, activities: [] }, { status: 500 });
-    }
+    if (error) throw error;
 
     return NextResponse.json({ ok: true, activities: data ?? [] });
   } catch (err) {
-    console.error("[GET /activities] Unexpected error:", err);
+    console.error("[GET /activities] error:", err);
     return NextResponse.json({ ok: false, activities: [] }, { status: 500 });
   }
 }
 
-export async function POST(request: Request) {
+export async function POST(req: Request) {
+  const supabase = createRouteHandlerClient({ cookies });
+
+  // Get auth user
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (!user) {
+    return NextResponse.json(
+      { ok: false, error: "Unauthenticated" },
+      { status: 401 }
+    );
+  }
+
   try {
-    const body = await request.json();
-    const title = (body.title ?? null);
-    const url = (body.url ?? null);
-    const analysis = (body.analysis ?? null);
+    const { title, url, analysis, task_type } = await req.json();
 
     if (!title && !url) {
-      return NextResponse.json({ ok: false, error: "Missing title or url" }, { status: 400 });
+      return NextResponse.json(
+        { ok: false, error: "Missing title or url" },
+        { status: 400 }
+      );
     }
 
-    const row = { title, url, analysis };
+    const row = {
+      user_id: user.id,
+      title: title ?? null,
+      url: url ?? null,
+      analysis: analysis ?? null,
+      task_type: task_type ?? null,
+    };
 
-    const { error } = await supabaseService.from("activities").insert([row]);
-    if (error) {
-      console.error("[POST /activities] supabase insert error:", error);
-      return NextResponse.json({ ok: false, error: error.message }, { status: 500 });
-    }
+    const { error } = await supabase.from("activities").insert(row);
+    if (error) throw error;
+
     return NextResponse.json({ ok: true });
   } catch (err) {
     console.error("[POST /activities] Error:", err);
@@ -58,12 +85,28 @@ export async function POST(request: Request) {
 }
 
 export async function DELETE() {
+  const supabase = createRouteHandlerClient({ cookies });
+
+  // Get auth user
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (!user) {
+    return NextResponse.json(
+      { ok: false, error: "Unauthenticated" },
+      { status: 401 }
+    );
+  }
+
   try {
-    const { error } = await supabaseService.from("activities").delete().neq("id", 0);
-    if (error) {
-      console.error("[DELETE /activities] supabase error:", error);
-      return NextResponse.json({ ok: false, error: error.message }, { status: 500 });
-    }
+    const { error } = await supabase
+      .from("activities")
+      .delete()
+      .eq("user_id", user.id);
+
+    if (error) throw error;
+
     return NextResponse.json({ ok: true });
   } catch (err) {
     console.error("[DELETE /activities] Unexpected:", err);
