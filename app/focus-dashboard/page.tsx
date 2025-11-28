@@ -9,12 +9,13 @@ type ActivityRow = {
   url: string | null;
   analysis: string | null;
   created_at: string;
+  task_type: string | null;
 };
 
 export default function FocusDashboard() {
-  // ---------------------------
-  // 1. ACTIVITY STATE
-  // ---------------------------
+  // ---------------------------------------------------------
+  // 1. ACTIVITIES
+  // ---------------------------------------------------------
   const [activities, setActivities] = useState<ActivityRow[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -22,7 +23,9 @@ export default function FocusDashboard() {
     try {
       const res = await fetch("/api/activities");
       const data = await res.json();
-      if (data?.ok) setActivities(data.activities ?? []);
+      if (data?.ok) {
+        setActivities(data.activities || []);
+      }
     } catch (err) {
       console.error("Error fetching activities:", err);
     } finally {
@@ -36,66 +39,66 @@ export default function FocusDashboard() {
     return () => clearInterval(interval);
   }, []);
 
-  // ---------------------------
-  // 2. TASK TYPE SELECTION
-  // ---------------------------
+  // ---------------------------------------------------------
+  // 2. TASK TYPE
+  // ---------------------------------------------------------
   const taskTypes = [
     "Research – Exploration",
     "Research – Deep Dive",
     "Routine Work",
     "Study / Homework",
     "Writing / Notes",
-    "Coding"
+    "Coding",
   ];
 
-  const [taskType, setTaskType] = useState<string>(
-    typeof window !== "undefined"
-      ? localStorage.getItem("taskType") || taskTypes[0]
-      : taskTypes[0]
-  );
+  const [taskType, setTaskType] = useState<string>(() => {
+    if (typeof window === "undefined") return taskTypes[0];
+    return localStorage.getItem("taskType") || taskTypes[0];
+  });
 
   useEffect(() => {
     localStorage.setItem("taskType", taskType);
 
-    // Notify Chrome extension of updated task type
-    window.postMessage({ command: "setTaskType", taskType }, "*");
+    // SAFELY send task type to extension
+    if (typeof window !== "undefined") {
+      window.postMessage({ command: "setTaskType", taskType }, "*");
+    }
   }, [taskType]);
 
-  // ---------------------------
+  // ---------------------------------------------------------
   // 3. POMODORO TIMER
-  // ---------------------------
-  const DEFAULT_WORK = 25 * 60;   // 25 min
-  const DEFAULT_BREAK = 5 * 60;   // 5 min
+  // ---------------------------------------------------------
+  const DEFAULT_WORK = 25 * 60; // 25 min
+  const DEFAULT_BREAK = 5 * 60; // 5 min
 
-  const [secondsLeft, setSecondsLeft] = useState(
-    typeof window !== "undefined"
-      ? Number(localStorage.getItem("secondsLeft") || DEFAULT_WORK)
-      : DEFAULT_WORK
-  );
+  const [secondsLeft, setSecondsLeft] = useState<number>(() => {
+    if (typeof window === "undefined") return DEFAULT_WORK;
+    return Number(localStorage.getItem("secondsLeft") || DEFAULT_WORK);
+  });
 
   const [isRunning, setIsRunning] = useState<boolean>(false);
-  const [isBreak, setIsBreak] = useState<boolean>(
-    typeof window !== "undefined"
-      ? localStorage.getItem("isBreak") === "true"
-      : false
-  );
+  const [isBreak, setIsBreak] = useState<boolean>(() => {
+    if (typeof window === "undefined") return false;
+    return localStorage.getItem("isBreak") === "true";
+  });
 
-  // Store timer state
+  // persist timer state
   useEffect(() => {
     localStorage.setItem("secondsLeft", String(secondsLeft));
     localStorage.setItem("isBreak", String(isBreak));
   }, [secondsLeft, isBreak]);
 
-  // Timer loop
+  // auto-start logging when timer starts
   useEffect(() => {
     if (!isRunning) return;
 
-    // Notify extension to start logging
     window.postMessage({ command: "startFocus" }, "*");
 
     const interval = setInterval(() => {
       setSecondsLeft((sec) => {
         if (sec > 1) return sec - 1;
+
+        // Switch session
         const next = isBreak ? DEFAULT_WORK : DEFAULT_BREAK;
         setIsBreak(!isBreak);
         return next;
@@ -105,12 +108,20 @@ export default function FocusDashboard() {
     return () => clearInterval(interval);
   }, [isRunning, isBreak]);
 
-  // Notify extension to stop logging when paused
+  // stop logging whenever timer pauses
   useEffect(() => {
     if (!isRunning) {
       window.postMessage({ command: "stopFocus" }, "*");
     }
   }, [isRunning]);
+
+  function resetTimer() {
+    setSecondsLeft(DEFAULT_WORK);
+    setIsBreak(false);
+    setIsRunning(false);
+
+    window.postMessage({ command: "stopFocus" }, "*");
+  }
 
   function formatTime(sec: number) {
     const m = Math.floor(sec / 60);
@@ -118,34 +129,24 @@ export default function FocusDashboard() {
     return `${m}:${s.toString().padStart(2, "0")}`;
   }
 
-  function resetTimer() {
-    setSecondsLeft(DEFAULT_WORK);
-    setIsBreak(false);
-    setIsRunning(false);
-
-    // Stop logging when reset
-    window.postMessage({ command: "stopFocus" }, "*");
-  }
-
-  // --------------------------------------------------------
-  // UI STARTS HERE
-  // --------------------------------------------------------
+  // ---------------------------------------------------------
+  // UI
+  // ---------------------------------------------------------
   return (
     <main className="p-6 min-h-screen bg-gray-50">
       <h1 className="text-2xl font-bold mb-6">🧘 Focus Dashboard</h1>
 
-      {/* ----------------------------------------------------
-           POMODORO TIMER
-      ---------------------------------------------------- */}
+      {/* TIMER */}
       <section className="bg-white p-6 rounded-xl shadow-md mb-8">
         <h2 className="text-xl font-semibold mb-4">⏳ Pomodoro Timer</h2>
 
         <div className="text-center mb-4">
           <p className="text-5xl font-bold">{formatTime(secondsLeft)}</p>
-          <p className="text-gray-500 mt-1">{isBreak ? "Break" : "Work Session"}</p>
+          <p className="text-gray-500 mt-1">
+            {isBreak ? "Break" : "Work Session"}
+          </p>
         </div>
 
-        {/* Controls */}
         <div className="flex gap-4 justify-center">
           {!isRunning ? (
             <button
@@ -172,9 +173,7 @@ export default function FocusDashboard() {
         </div>
       </section>
 
-      {/* ----------------------------------------------------
-           TASK TYPE SELECTION
-      ---------------------------------------------------- */}
+      {/* TASK TYPE */}
       <section className="bg-white p-6 rounded-xl shadow-md mb-8">
         <h2 className="text-xl font-semibold mb-4">📝 Task Type</h2>
 
@@ -194,9 +193,7 @@ export default function FocusDashboard() {
         </div>
       </section>
 
-      {/* ----------------------------------------------------
-           ACTIVITY LOGS
-      ---------------------------------------------------- */}
+      {/* ACTIVITY LOG */}
       <h2 className="text-xl font-semibold mb-3">📊 Activity Log</h2>
 
       {loading ? (
@@ -208,9 +205,18 @@ export default function FocusDashboard() {
           {activities.slice(0, 20).map((a) => (
             <div key={a.id} className="bg-white p-4 rounded-xl shadow-md">
               <h3 className="font-semibold">{a.title ?? "(No title)"}</h3>
-              <p className="text-gray-600 text-sm">{a.url ? new URL(a.url).hostname : ""}</p>
-              <p className="mt-1 text-gray-700 whitespace-pre-wrap">{a.analysis}</p>
-              <p className="mt-2 text-xs text-gray-400">{new Date(a.created_at).toLocaleString()}</p>
+              <p className="text-gray-600 text-sm">
+                {a.url ? new URL(a.url).hostname : ""}
+              </p>
+              <p className="mt-1 text-gray-700 whitespace-pre-wrap">
+                {a.analysis}
+              </p>
+              <p className="text-sm font-medium text-green-600">
+                {a.task_type || "Unspecified"}
+              </p>
+              <p className="mt-2 text-xs text-gray-400">
+                {new Date(a.created_at).toLocaleString()}
+              </p>
             </div>
           ))}
         </div>
