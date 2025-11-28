@@ -75,12 +75,12 @@ export async function POST(request: Request) {
       );
     }
 
-    // 3. Groq classification prompt
+    // 3. Groq classification
     const prompt = `
 You are a productivity assistant. Classify this activity as:
-1. Productive  
-2. Neutral  
-3. Distracting  
+1. Productive
+2. Neutral
+3. Distracting
 And give a short, friendly explanation.
 
 Activity Title: "${title}"
@@ -97,14 +97,13 @@ Task Type: ${taskType}
           messages: [{ role: "user", content: prompt }],
           temperature: 0.5,
         });
-        analysis =
-          resp.choices?.[0]?.message?.content?.trim() || analysis;
+        analysis = resp.choices?.[0]?.message?.content?.trim() || analysis;
       } catch (e) {
         console.error("[/analyze] Groq error:", e);
       }
     }
 
-    // 4. Fallback heuristic analysis (if Groq fails)
+    // 4. Heuristic fallback
     if (!analysis || analysis.startsWith("⚠️")) {
       const lower = `${title} ${url}`.toLowerCase();
       if (/(youtube|reddit|twitter|instagram|tiktok)/i.test(lower)) {
@@ -116,7 +115,7 @@ Task Type: ${taskType}
       }
     }
 
-    // 5. Insert into Supabase (SECURE: uses userId from JWT)
+    // 5. Insert into Supabase
     const { error } = await supabaseService.from("activities").insert([
       {
         title,
@@ -141,13 +140,14 @@ Task Type: ${taskType}
       { status: 200, headers: CORS_HEADERS }
     );
 
-  } } catch {
+  } catch {
     console.error("[/analyze] Unexpected error");
+
     return new NextResponse(
-    JSON.stringify({ ok: false, error: "Unexpected error" }),
-    { status: 500, headers: CORS_HEADERS }
-  );
- }
+      JSON.stringify({ ok: false, error: "Unexpected error" }),
+      { status: 500, headers: CORS_HEADERS }
+    );
+  }
 }
 
 
