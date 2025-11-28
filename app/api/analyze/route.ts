@@ -1,3 +1,4 @@
+// app/api/analyze/route.ts
 import { NextResponse } from "next/server";
 import Groq from "groq-sdk";
 import { createClient } from "@supabase/supabase-js";
@@ -9,28 +10,38 @@ const supabaseService = createClient(
   process.env.SUPABASE_SERVICE_ROLE_KEY ?? ""
 );
 
+const CORS_HEADERS = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Methods": "POST, OPTIONS",
+  "Access-Control-Allow-Headers": "Content-Type",
+};
+
+export async function OPTIONS() {
+  return new NextResponse(null, { status: 204, headers: CORS_HEADERS });
+}
+
 type AnalyzeRequest = {
   title?: string;
   url?: string;
-  taskType?: string;
-  timestamp?: string;
+  user_id?: string | null;
+  taskType?: string | null;
+  timestamp?: string | null;
 };
 
 export async function POST(request: Request) {
-  console.log("[API /analyze] Incoming request");
   try {
     const body = (await request.json()) as AnalyzeRequest;
     const title = (body.title ?? "").trim();
     const url = (body.url ?? "").trim();
-    const taskType = body.taskType ?? "Unspecified";
+    const userId = body.user_id ?? null;
+    const taskType = body.taskType ?? null;
     const timestamp = body.timestamp ?? new Date().toISOString();
 
     if (!title || !url) {
-      console.warn("[API /analyze] Missing title or url", { title, url });
-      return NextResponse.json({ ok: false, error: "Missing title or url" }, { status: 400 });
+      return new NextResponse(JSON.stringify({ ok: false, error: "Missing title or url" }), { status: 400, headers: CORS_HEADERS });
     }
 
-    // classification prompt
+    // Prompt including taskType (optional)
     const prompt = `
 You are a productivity assistant. Analyze this web activity and classify it as:
 1️⃣ Productive
@@ -40,12 +51,11 @@ Give a short, friendly explanation.
 
 Activity: "${title}"
 URL: ${url}
-Task Type: ${taskType}
+Task Type: ${taskType ?? "Unspecified"}
 `;
 
     let analysis = "⚠️ No response from Groq.";
 
-    // call Groq if available
     if (process.env.GROQ_API_KEY) {
       try {
         const resp = await groq.chat.completions.create({
@@ -59,7 +69,6 @@ Task Type: ${taskType}
       }
     }
 
-    // fallback heuristic
     if (!analysis || analysis.startsWith("⚠️ No response")) {
       const lower = `${title} ${url}`.toLowerCase();
       if (/(youtube|reddit|twitter|instagram|tiktok)/i.test(lower)) {
@@ -71,27 +80,26 @@ Task Type: ${taskType}
       }
     }
 
-    // store into Supabase
-    const insertRow = {
+    // Insert into supabase (user_id nullable)
+    const { error } = await supabaseService.from("activities").insert([{
       title,
       url,
       analysis,
+      user_id: userId,
       task_type: taskType,
-      timestamp,
-    };
+      created_at: timestamp
+    }]);
 
-    const { error } = await supabaseService.from("activities").insert([insertRow]);
     if (error) {
       console.error("[API /analyze] supabase insert error:", error);
-      return NextResponse.json({ ok: false, error: error.message }, { status: 500 });
+      return new NextResponse(JSON.stringify({ ok: false, error: error.message }), { status: 500, headers: CORS_HEADERS });
     }
 
-    console.log("[API /analyze] stored activity:", { title, url, taskType });
-    return NextResponse.json({ ok: true, analysis });
+    return new NextResponse(JSON.stringify({ ok: true, analysis }), { status: 200, headers: CORS_HEADERS });
   } catch (err) {
     console.error("[API /analyze] unexpected error:", err);
     const message = err instanceof Error ? err.message : "Unknown error";
-    return NextResponse.json({ ok: false, error: message }, { status: 500 });
+    return new NextResponse(JSON.stringify({ ok: false, error: message }), { status: 500, headers: CORS_HEADERS });
   }
 }
 
