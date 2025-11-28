@@ -56,10 +56,13 @@ export default function FocusDashboard() {
 
   useEffect(() => {
     localStorage.setItem("taskType", taskType);
+
+    // Notify Chrome extension of updated task type
+    window.postMessage({ command: "setTaskType", taskType }, "*");
   }, [taskType]);
 
   // ---------------------------
-  // 3. POMODORO TIMER (Option A)
+  // 3. POMODORO TIMER
   // ---------------------------
   const DEFAULT_WORK = 25 * 60;   // 25 min
   const DEFAULT_BREAK = 5 * 60;   // 5 min
@@ -87,6 +90,9 @@ export default function FocusDashboard() {
   useEffect(() => {
     if (!isRunning) return;
 
+    // Notify extension to start logging
+    window.postMessage({ command: "startFocus" }, "*");
+
     const interval = setInterval(() => {
       setSecondsLeft((sec) => {
         if (sec > 1) return sec - 1;
@@ -99,6 +105,13 @@ export default function FocusDashboard() {
     return () => clearInterval(interval);
   }, [isRunning, isBreak]);
 
+  // Notify extension to stop logging when paused
+  useEffect(() => {
+    if (!isRunning) {
+      window.postMessage({ command: "stopFocus" }, "*");
+    }
+  }, [isRunning]);
+
   function formatTime(sec: number) {
     const m = Math.floor(sec / 60);
     const s = sec % 60;
@@ -109,6 +122,9 @@ export default function FocusDashboard() {
     setSecondsLeft(DEFAULT_WORK);
     setIsBreak(false);
     setIsRunning(false);
+
+    // Stop logging when reset
+    window.postMessage({ command: "stopFocus" }, "*");
   }
 
   // --------------------------------------------------------
@@ -126,9 +142,7 @@ export default function FocusDashboard() {
 
         <div className="text-center mb-4">
           <p className="text-5xl font-bold">{formatTime(secondsLeft)}</p>
-          <p className="text-gray-500 mt-1">
-            {isBreak ? "Break" : "Work Session"}
-          </p>
+          <p className="text-gray-500 mt-1">{isBreak ? "Break" : "Work Session"}</p>
         </div>
 
         {/* Controls */}
@@ -194,13 +208,9 @@ export default function FocusDashboard() {
           {activities.slice(0, 20).map((a) => (
             <div key={a.id} className="bg-white p-4 rounded-xl shadow-md">
               <h3 className="font-semibold">{a.title ?? "(No title)"}</h3>
-              <p className="text-gray-600 text-sm">
-                {a.url ? new URL(a.url).hostname : ""}
-              </p>
+              <p className="text-gray-600 text-sm">{a.url ? new URL(a.url).hostname : ""}</p>
               <p className="mt-1 text-gray-700 whitespace-pre-wrap">{a.analysis}</p>
-              <p className="mt-2 text-xs text-gray-400">
-                {new Date(a.created_at).toLocaleString()}
-              </p>
+              <p className="mt-2 text-xs text-gray-400">{new Date(a.created_at).toLocaleString()}</p>
             </div>
           ))}
         </div>
