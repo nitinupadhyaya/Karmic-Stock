@@ -2,7 +2,9 @@
 
 import { useEffect, useState } from "react";
 
-// Activity Row
+// -------------------------------
+// Types
+// -------------------------------
 type ActivityRow = {
   id: number;
   title: string | null;
@@ -14,7 +16,32 @@ type ActivityRow = {
 
 export default function FocusDashboard() {
   // ---------------------------------------------------------
-  // 1. ACTIVITIES
+  // 1. EXTENSION CONNECTION + STATE SYNC
+  // ---------------------------------------------------------
+  const [extConnected, setExtConnected] = useState(false);
+  const [extActive, setExtActive] = useState(false);
+
+  // Ping the extension once on load
+  useEffect(() => {
+    const listener = (event: MessageEvent) => {
+      if (event.data?.source === "focus-extension") {
+        setExtConnected(true);
+        if (event.data.state !== undefined) {
+          setExtActive(event.data.state.focusActive);
+        }
+      }
+    };
+
+    window.addEventListener("message", listener);
+
+    // Ask extension for its state
+    window.postMessage({ command: "getExtensionState" }, "*");
+
+    return () => window.removeEventListener("message", listener);
+  }, []);
+
+  // ---------------------------------------------------------
+  // 2. ACTIVITY FETCHING
   // ---------------------------------------------------------
   const [activities, setActivities] = useState<ActivityRow[]>([]);
   const [loading, setLoading] = useState(true);
@@ -35,12 +62,12 @@ export default function FocusDashboard() {
 
   useEffect(() => {
     fetchActivities();
-    const interval = setInterval(fetchActivities, 7000);
-    return () => clearInterval(interval);
+    const intv = setInterval(fetchActivities, 7000);
+    return () => clearInterval(intv);
   }, []);
 
   // ---------------------------------------------------------
-  // 2. TASK TYPE
+  // 3. TASK TYPE SYNC WITH EXTENSION
   // ---------------------------------------------------------
   const taskTypes = [
     "Research – Exploration",
@@ -58,47 +85,45 @@ export default function FocusDashboard() {
 
   useEffect(() => {
     localStorage.setItem("taskType", taskType);
-
-    // SAFELY send task type to extension
-    if (typeof window !== "undefined") {
-      window.postMessage({ command: "setTaskType", taskType }, "*");
-    }
+    window.postMessage({ command: "setTaskType", taskType }, "*");
   }, [taskType]);
 
   // ---------------------------------------------------------
-  // 3. POMODORO TIMER
+  // 4. POMODORO TIMER + CONTROL EXTENSION
   // ---------------------------------------------------------
-  const DEFAULT_WORK = 25 * 60; // 25 min
-  const DEFAULT_BREAK = 5 * 60; // 5 min
+  const DEFAULT_WORK = 25 * 60;
+  const DEFAULT_BREAK = 5 * 60;
 
-  const [secondsLeft, setSecondsLeft] = useState<number>(() => {
+  const [secondsLeft, setSecondsLeft] = useState(() => {
     if (typeof window === "undefined") return DEFAULT_WORK;
     return Number(localStorage.getItem("secondsLeft") || DEFAULT_WORK);
   });
 
-  const [isRunning, setIsRunning] = useState<boolean>(false);
-  const [isBreak, setIsBreak] = useState<boolean>(() => {
+  const [isRunning, setIsRunning] = useState(false);
+  const [isBreak, setIsBreak] = useState(() => {
     if (typeof window === "undefined") return false;
     return localStorage.getItem("isBreak") === "true";
   });
 
-  // persist timer state
+  // Persist timer state
   useEffect(() => {
     localStorage.setItem("secondsLeft", String(secondsLeft));
     localStorage.setItem("isBreak", String(isBreak));
   }, [secondsLeft, isBreak]);
 
-  // auto-start logging when timer starts
+  // Timer tick logic
   useEffect(() => {
     if (!isRunning) return;
 
+    // Tell extension to start tracking
     window.postMessage({ command: "startFocus" }, "*");
+    setExtActive(true);
 
     const interval = setInterval(() => {
       setSecondsLeft((sec) => {
         if (sec > 1) return sec - 1;
 
-        // Switch session
+        // Switch to next session
         const next = isBreak ? DEFAULT_WORK : DEFAULT_BREAK;
         setIsBreak(!isBreak);
         return next;
@@ -108,10 +133,11 @@ export default function FocusDashboard() {
     return () => clearInterval(interval);
   }, [isRunning, isBreak]);
 
-  // stop logging whenever timer pauses
+  // Whenever timer pauses, stop extension tracking
   useEffect(() => {
     if (!isRunning) {
       window.postMessage({ command: "stopFocus" }, "*");
+      setExtActive(false);
     }
   }, [isRunning]);
 
@@ -119,8 +145,8 @@ export default function FocusDashboard() {
     setSecondsLeft(DEFAULT_WORK);
     setIsBreak(false);
     setIsRunning(false);
-
     window.postMessage({ command: "stopFocus" }, "*");
+    setExtActive(false);
   }
 
   function formatTime(sec: number) {
@@ -134,7 +160,25 @@ export default function FocusDashboard() {
   // ---------------------------------------------------------
   return (
     <main className="p-6 min-h-screen bg-gray-50">
-      <h1 className="text-2xl font-bold mb-6">🧘 Focus Dashboard</h1>
+      <div className="flex justify-between items-center mb-6">
+        <h1 className="text-2xl font-bold">🧘 Focus Dashboard</h1>
+
+        <span
+          className={`px-3 py-1 rounded-full text-sm font-semibold ${
+            extConnected
+              ? extActive
+                ? "bg-green-200 text-green-700"
+                : "bg-yellow-200 text-yellow-700"
+              : "bg-red-200 text-red-700"
+          }`}
+        >
+          {extConnected
+            ? extActive
+              ? "Extension Active"
+              : "Extension Idle"
+            : "Extension Not Connected"}
+        </span>
+      </div>
 
       {/* TIMER */}
       <section className="bg-white p-6 rounded-xl shadow-md mb-8">
@@ -143,7 +187,7 @@ export default function FocusDashboard() {
         <div className="text-center mb-4">
           <p className="text-5xl font-bold">{formatTime(secondsLeft)}</p>
           <p className="text-gray-500 mt-1">
-            {isBreak ? "Break" : "Work Session"}
+            {isBreak ? "Break Session" : "Work Session"}
           </p>
         </div>
 
@@ -224,5 +268,4 @@ export default function FocusDashboard() {
     </main>
   );
 }
-
 
