@@ -3,18 +3,19 @@ import { cookies } from "next/headers";
 import { createClient } from "@supabase/supabase-js";
 
 export async function GET() {
-  const cookieStore = cookies();
+  // Await cookies()
+  const cookieStore = await cookies();
+  const token = cookieStore.get("sb-access-token")?.value || "";
+
   const supabase = createClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL || "",
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || "",
     {
       global: {
         headers: {
-          Authorization: `Bearer ${cookieStore.get(
-            "sb-access-token"
-          )?.value || ""}`,
-        }
-      }
+          Authorization: `Bearer ${token}`,
+        },
+      },
     }
   );
 
@@ -26,3 +27,4 @@ export async function GET() {
 
   return NextResponse.json({ user: data.user });
 }
+
