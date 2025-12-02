@@ -6,7 +6,19 @@ export interface AIInsight {
   encouragement: string;
 }
 
-export async function analyzeCheckin(checkinData: any): Promise<AIInsight> {
+export interface CheckinRecord {
+  mood_score?: number | null;
+  urge_to_contact?: number | null;
+  sleep_quality?: number | null;
+  trigger_summary?: string | null;
+  small_win?: string | null;
+  free_text?: string | null;
+  // add other fields you actually read, or a catch-all:
+  [key: string]: unknown;
+}
+
+
+export async function analyzeCheckin(checkinData: CheckinRecord): Promise<AIInsight> {
   console.log('🧠 Analyzing checkin:', checkinData);
   
   // 🆕 REAL GROQ (if key exists)
