@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { createClient } from '@supabase/supabase-js';
+import { createClient} from '@supabase/supabase-js';
+import type { User } from '@supabase/supabase-js';
 
 const supabaseAdmin = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -16,8 +17,10 @@ export async function POST(req: NextRequest) {
       
       // Find user by email using admin API
       const { data: users } = await supabaseAdmin.auth.admin.listUsers();
-      const targetUser = users?.users.find((u: any) => u.email === email);
-      
+      const targetUser = users?.users.find((u: User) => u.email === email);
+      //const targetUser = users?.users.find((u: User) => u.email === email); 
+
+    
       if (targetUser?.id) {
         const { error } = await supabaseAdmin
           .from('program_enrollments')
@@ -39,4 +42,5 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: 'Internal error' }, { status: 500 });
   }
 }
+
 
