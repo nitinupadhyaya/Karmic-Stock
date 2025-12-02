@@ -110,7 +110,7 @@ function Header({
           </Link>
           
           <Link href="/focus-dashboard" 
-            className=""px-4 py-2 text-sm font-semibold text-white transition duration-300 ease-in-out rounded-lg shadow-md bg-gradient-to-r from-orange-600 to-amber-600 hover:from-amber-600 hover:to-orange-600 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:ring-opacity-75">
+            className="px-4 py-2 text-sm font-semibold text-white transition duration-300 ease-in-out rounded-lg shadow-md bg-gradient-to-r from-orange-600 to-amber-600 hover:from-amber-600 hover:to-orange-600 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:ring-opacity-75">
              Focus-Dashboard (Beta)
           </Link>
         </div>
