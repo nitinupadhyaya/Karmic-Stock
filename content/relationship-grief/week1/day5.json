@@ -1,0 +1,36 @@
+{
+  "day": 5,
+  "title": "Mental Detox: Reframe Thoughts",
+  "lesson": "Challenge negative thoughts and reframe them. The Gita teaches equanimity in the face of mental fluctuations.",
+  "checkinQuestions": [
+    {
+      "label": "Negative thoughts frequency (1-10)",
+      "key": "negative_thoughts_freq",
+      "type": "scale",
+      "min": 1,
+      "max": 10
+    },
+    {
+      "label": "Reframing technique used",
+      "key": "reframe_technique",
+      "type": "text"
+    },
+    {
+      "label": "Most common negative thought",
+      "key": "most_common_neg_thought",
+      "type": "text"
+    },
+    {
+      "label": "New empowering thought",
+      "key": "new_empowering_thought",
+      "type": "text"
+    },
+    {
+      "label": "Mood after reframing (1-10)",
+      "key": "post_reframe_mood",
+      "type": "scale",
+      "min": 1,
+      "max": 10
+    }
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "day": 7,
+  "title": "Integration: Reflect and Prepare",
+  "lesson": "You have completed your first week. Reflect on what helped and prepare for week 2’s new challenges.",
+  "checkinQuestions": [
+    {
+      "label": "Overall mood this week (1-10)",
+      "key": "weekly_mood",
+      "type": "scale",
+      "min": 1,
+      "max": 10
+    },
+    {
+      "label": "Biggest win this week",
+      "key": "biggest_win",
+      "type": "text"
+    },
+    {
+      "label": "Challenge you overcame",
+      "key": "major_challenge",
+      "type": "text"
+    },
+    {
+      "label": "What helped you most",
+      "key": "top_support",
+      "type": "text"
+    },
+    {
+      "label": "What are you ready for next week?",
+      "key": "next_week_mindset",
+      "type": "text"
+    }
+  ]
+}

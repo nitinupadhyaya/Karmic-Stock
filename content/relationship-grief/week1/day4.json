@@ -1,0 +1,38 @@
+{
+  "day": 4,
+  "title": "Physical Reset: Recharge the Body",
+  "lesson": "Physical activity helps reset your nervous system. Go for a walk or do light stretching. The body calms the mind.",
+  "checkinQuestions": [
+    {
+      "label": "Energy level today (1-10)",
+      "key": "energy_level",
+      "type": "scale",
+      "min": 1,
+      "max": 10
+    },
+    {
+      "label": "Hours of sleep last night",
+      "key": "sleep_quality",
+      "type": "scale",
+      "min": 1,
+      "max": 10
+    },
+    {
+      "label": "What physical activity did you do?",
+      "key": "physical_activity",
+      "type": "text"
+    },
+    {
+      "label": "One body sensation noticed",
+      "key": "body_sensation",
+      "type": "text"
+    },
+    {
+      "label": "Mood after activity (1-10)",
+      "key": "post_activity_mood",
+      "type": "scale",
+      "min": 1,
+      "max": 10
+    }
+  ]
+}
