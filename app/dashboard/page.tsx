@@ -25,10 +25,10 @@ const supabase = createClient(
 );
 
 export default function Dashboard() {
-  const [user, setUser] = useState<any>(null);
+  const [user, setUser] = useState<User | null>(null);
+  const [formData, setFormData] = useState<FormDataState>({});
   const [displayName, setDisplayName] = useState('User');
   const [dayContent, setDayContent] = useState<DayContent | null>(null);
-  const [formData, setFormData] = useState<Record<string, any>>({});
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [checkinsCompleted, setCheckinsCompleted] = useState(0);
