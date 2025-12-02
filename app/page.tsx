@@ -57,8 +57,8 @@ export default function Home() {
           transition={{ duration: 1, delay: 0.3 }}
           className="text-lg md:text-xl text-gray-600 max-w-2xl"
         >
-          Track, balance, and grow your emotional wealth just like a portfolio.
-          Build stronger bonds with Self, Others, and with the Divine.
+          Our self-help mobdules fuse Indian knowledge systems with modern psychology for emotional healing.
+          We help you build stronger bonds with the self, others, and with the divine.
         </motion.p>
         <motion.div
           initial={{ opacity: 0, y: 30 }}
@@ -73,17 +73,20 @@ export default function Home() {
             </Button>
             */}
             <Button onClick={handleBhakti}
-              className="bg-teal-600 text-white rounded-xl px-6 py-3 hover:bg-teal-700">
-              Enter Bhakti Loop 🕉️
+              className="bg-amber-600 text-white rounded-xl px-6 py-3 hover:bg-teal-700">
+              Breakup grief healing module
             </Button>
+          {/*
           <Link href="/blog">
             <Button variant="outline" className="rounded-xl px-6 py-3 border-teal-600 text-teal-600 hover:bg-teal-100">
               Read Our Blogs
             </Button>
           </Link>
-          <Link href="/focus-dashboard" className="mt-4 inline-block bg-blue-600 text-white px-6 py-3 rounded-lg shadow-md hover:bg-blue-700 transition">
+          
+          <Link href="/focus-dashboard" className="mt-4 inline-block bg-amber-600 text-white px-6 py-3 rounded-lg shadow-md hover:bg-blue-700 transition">
   🔍        Try Focus Dashboard (Beta)
           </Link>
+          */}
         </motion.div>
         {/* Hero SVG illustration unchanged */}
       </section>
@@ -199,7 +202,7 @@ export default function Home() {
           variants={stepVariants}
           className="text-3xl md:text-4xl font-bold text-center text-gray-700 mb-12"
         >
-          Your Journey: Step by Step
+          Break Grief Module: Your 8 Weeks Journey
         </motion.h2>
 
         {/* Step 1 */}
@@ -210,9 +213,9 @@ export default function Home() {
           variants={stepVariants}
           className="p-8 bg-white rounded-xl shadow-lg border text-center"
         >
-          <h3 className="text-2xl font-semibold text-teal-700 mb-4">Step 1: Choose A Habit</h3>
+          <h3 className="text-2xl font-semibold text-teal-700 mb-4">Weeks 1-2: Stabilize</h3>
           <p className="max-w-md mx-auto text-gray-600">
-            Track your chosen habit for 6 days to start building momentum toward emotional wealth.
+            Manage acute emotional overwhelm. Grounding from Indian wisdom systems.
           </p>
           <div className="mt-6">
             <ChevronDownIcon className="mx-auto h-8 w-8 text-teal-500 animate-bounce" />
@@ -227,9 +230,9 @@ export default function Home() {
           variants={stepVariants}
           className="p-8 bg-white rounded-xl shadow-lg border text-center"
         >
-          <h3 className="text-2xl font-semibold text-teal-700 mb-4">Step 2: Unlock New Habits</h3>
+          <h3 className="text-2xl font-semibold text-teal-700 mb-4">Weeks 3-4: Narrative & Acceptance</h3>
           <p className="max-w-md mx-auto text-gray-600">
-            As you progress and complete habits, new ones unlock, giving you more growth choices.
+            Process your breakup story realistically. Distinguish fantasy from reality using ancient Indian relationship wisdom.
           </p>
           <div className="mt-6">
             <ChevronDownIcon className="mx-auto h-8 w-8 text-teal-500 animate-bounce" />
@@ -244,9 +247,9 @@ export default function Home() {
           variants={stepVariants}
           className="p-8 bg-white rounded-xl shadow-lg border text-center"
         >
-          <h3 className="text-2xl font-semibold text-teal-700 mb-4">Step 3: Reflect on Daily Verse</h3>
+          <h3 className="text-2xl font-semibold text-teal-700 mb-4">Weeks 5-6: Attachment Release</h3>
           <p className="max-w-md mx-auto text-gray-600">
-            Take a moment to reflect on a verse each day to earn bonus credits towards your habits.
+            Break emotional loops. Trigger mapping + cognitive reframing rooted in Indian knowledge of non-attachment.
           </p>
           <div className="mt-6">
             <ChevronDownIcon className="mx-auto h-8 w-8 text-teal-500 animate-bounce" />
@@ -261,9 +264,23 @@ export default function Home() {
           variants={stepVariants}
           className="p-8 bg-white rounded-xl shadow-lg border text-center"
         >
-          <h3 className="text-2xl font-semibold text-teal-700 mb-4">Step 4: View Your Portfolio</h3>
+          <h3 className="text-2xl font-semibold text-teal-700 mb-4">Weeks 7-8: Self Reclamation</h3>
           <p className="max-w-md mx-auto text-gray-600">
-            Watch your habit stocks grow in your personalized emotional portfolio dashboard.
+            Rebuild identity apart from the relationship. Dharma discovery + values clarification from ancient wisdom.
+          </p>
+        </motion.div>
+
+        {/* Step 5 */}
+        <motion.div
+          initial="hidden"
+          whileInView="visible"
+          viewport={{ once: true, amount: 0.5 }}
+          variants={stepVariants}
+          className="p-8 bg-white rounded-xl shadow-lg border text-center"
+        >
+          <h3 className="text-2xl font-semibold text-teal-700 mb-4">Weeks 8+: Forward Direction</h3>
+          <p className="max-w-md mx-auto text-gray-600">
+            90-day life plan + healthy boundaries. Fusion of Indian wisdom systems + modern psychology for lasting clarity.
           </p>
         </motion.div>
       </section>
