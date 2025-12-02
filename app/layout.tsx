@@ -97,6 +97,18 @@ function Header({
               Login
             </Link>
           )}
+           <Link href="/blog" className="px-4 py-2 bg-teal-600 text-white rounded-md hover:bg-teal-700 transition">
+             Blogs
+             {/* 
+            <Button variant="outline" className="rounded-xl px-6 py-3 border-teal-600 text-teal-600 hover:bg-teal-100">
+              Blogs
+            </Button>
+            */}
+          </Link>
+          
+          <Link href="/focus-dashboard" className="px-4 py-2 bg-teal-600 text-white rounded-md hover:bg-teal-700 transition" >
+  🔍        Focus-Dashboard (Beta)
+          </Link>
         </div>
       </div>
     </header>
