@@ -57,7 +57,7 @@ export default function Home() {
           transition={{ duration: 1, delay: 0.3 }}
           className="text-lg md:text-xl text-gray-600 max-w-2xl"
         >
-          Our self-help mobdules fuse Indian knowledge systems with modern psychology for emotional healing.
+          Our self-help modules fuse Indian knowledge systems with Psychology for emotional healing.
           We help you build stronger bonds with the self, others, and with the divine.
         </motion.p>
         <motion.div
@@ -313,12 +313,11 @@ export default function Home() {
           <div>
             <h2 className="text-3xl font-bold mb-4 text-gray-600">Your Emotional Portfolio</h2>
             <p className="text-gray-600 mb-6">
-              View your Credit, Debit, and Emotional Balance at a glance.
-              Understand which relationships energize you and which drain you.
+              8-week structured path fusing ancient Indian knowledge systems with modern psychology. From heartbreak's attachment pain to emotional freedom and life clarity.
             </p>
             <Link href="/auth">
               <Button className="bg-teal-600 text-white rounded-xl px-6 py-3 hover:bg-teal-700">
-                Start Tracking
+                Start Free Trial Now
               </Button>
             </Link>
           </div>
