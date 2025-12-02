@@ -18,6 +18,7 @@ import { useState, useEffect, useRef } from "react";
 import { supabase } from "@/lib/supabaseClient";
 import "next-pwa/register";
 import { ThemeProvider, useTheme } from "next-themes";
+import { motion } from "framer-motion";
 
 const inter = Inter({ subsets: ["latin"] });
 
