@@ -2,9 +2,14 @@
 
 import { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
-import { createClient } from '@supabase/supabase-js';
+import { createClient, type User } from '@supabase/supabase-js';
 import Link from 'next/link';
 import { AIInsight } from '@/lib/ai-insights';
+
+// 🟢 ADD THIS FormDataState INTERFACE
+interface FormDataState {
+  [key: string]: string | number | null | undefined;
+}
 
 interface DayContent {
   day: number;
