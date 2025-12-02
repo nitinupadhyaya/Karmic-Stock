@@ -12,6 +12,7 @@
   },
   "dependencies": {
      "@ai-sdk/groq": "^2.0.32",
+    "ai": "^5.0.104",
     "@heroicons/react": "^2.2.0",
     "@radix-ui/react-slot": "^1.2.4",
     "@radix-ui/react-tabs": "^1.1.13",
