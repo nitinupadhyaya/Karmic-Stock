@@ -228,68 +228,60 @@ export default function RootLayout({
           </main>
 
           {/* 🌷 Footer */}
-          <footer className="w-full bg-white/70 dark:bg-gradient-to-r dark:from-[#0a0a0a]/90 dark:to-[#1a1a1a]/90 backdrop-blur-md border-t border-gray-200/40 dark:border-gray-700/40 transition-colors duration-700">
-            <div className="max-w-6xl mx-auto px-6 py-10 grid grid-cols-1 md:grid-cols-2 gap-8">
-              <div>
-                <h2 className="text-xl font-bold text-gray-700 dark:text-gray-200 mb-2">
-                  The Relationships Lab
-                </h2>
-                <p className="text-sm mb-4 text-gray-600 dark:text-gray-400">
-                  Building stronger emotional bonds, one nudge at a time.
-                </p>
-                <p className="text-sm text-gray-600 dark:text-gray-400 mb-4">
-                  WhatsApp Us: +919540964715
-                </p>
-                <div className="flex space-x-4">
-                  <a
-                    href="https://www.youtube.com/@TheRelationshipsLabs"
-                    target="_blank"
-                    className="text-gray-600 dark:text-gray-400 hover:text-teal-400 transition"
-                  >
-                    <Youtube className="w-5 h-5" />
-                  </a>
-                  <a
-                    href="https://www.linkedin.com/company/therelationshipslab/"
-                    target="_blank"
-                    className="text-gray-600 dark:text-gray-400 hover:text-teal-400 transition"
-                  >
-                    <Linkedin className="w-5 h-5" />
-                  </a>
-                  <a
-                    href="https://www.facebook.com/TheRelationshipsLab"
-                    target="_blank"
-                    className="text-gray-600 dark:text-gray-400 hover:text-teal-400 transition"
-                  >
-                    <Facebook className="w-5 h-5" />
-                  </a>
+          <footer className="mt-24 pt-16 pb-12 border-t border-amber-100/50 dark:border-slate-800/50 bg-white/60 dark:bg-slate-900/40 backdrop-blur-xl">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+              <div className="grid md:grid-cols-2 gap-12 lg:gap-16 items-start">
+                <motion.div 
+                  initial={{ opacity: 0, y: 20 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  className="space-y-4"
+                >
+                  <h2 className="text-3xl lg:text-4xl font-serif bg-gradient-to-r from-amber-600 via-orange-500 to-rose-500 bg-clip-text text-transparent font-bold tracking-tight">
+                    The Relationships Lab
+                  </h2>
+                  <p className="text-lg text-slate-600 dark:text-slate-300 max-w-md leading-relaxed">
+                    Building stronger emotional bonds, one intentional step at a time.
+                  </p>
+                  <p className="text-sm text-slate-500 dark:text-slate-400 font-medium">
+                    📱 WhatsApp: <a href="https://wa.me/919540964715" className="hover:text-amber-500 transition-colors font-semibold">+91 95409 64715</a>
+                  </p>
+                </motion.div>
+                
+                <div className="grid grid-cols-2 gap-8 text-sm md:text-base">
+                  <motion.div initial={{ opacity: 0, x: -20 }} whileInView={{ opacity: 1, x: 0 }} className="space-y-4">
+                    <h3 className="font-semibold text-slate-900 dark:text-slate-100 text-lg">Learn</h3>
+                    <div className="space-y-2">
+                      <a href="/about" className="block hover:text-amber-500 transition-colors font-medium">About</a>
+                      <a href="/programs" className="block hover:text-amber-500 transition-colors font-medium">Programs</a>
+                    </div>
+                  </motion.div>
+                  <motion.div initial={{ opacity: 0, x: 20 }} whileInView={{ opacity: 1, x: 0 }} className="space-y-4">
+                    <h3 className="font-semibold text-slate-900 dark:text-slate-100 text-lg">Connect</h3>
+                    <div className="space-y-2">
+                      <a href="/privacy" className="block hover:text-amber-500 transition-colors font-medium">Privacy</a>
+                      <a href="/terms" className="block hover:text-amber-500 transition-colors font-medium">Terms</a>
+                      <a href="https://wa.me/919540964715" className="block hover:text-amber-500 transition-colors font-medium">Contact</a>
+                    </div>
+                  </motion.div>
                 </div>
               </div>
-
-              <div className="grid grid-cols-2 gap-4 text-sm">
-                <div className="space-y-2 text-gray-600 dark:text-gray-400">
-                  <a href="/about" className="hover:text-teal-500 block">
-                    About Us
+              
+              <div className="border-t border-slate-200/50 dark:border-slate-700/50 mt-12 pt-8 text-center">
+                <div className="flex justify-center space-x-8 mb-6">
+                  <a href="https://www.youtube.com/@TheRelationshipsLabs" target="_blank" className="group p-3 rounded-2xl bg-slate-100/50 dark:bg-slate-800/50 hover:bg-amber-100 dark:hover:bg-amber-900/20 backdrop-blur-sm shadow-sm hover:shadow-md transition-all duration-300 hover:scale-110" rel="noopener noreferrer">
+                    <Youtube className="w-6 h-6 text-slate-600 dark:text-slate-400 group-hover:text-amber-500 transition-colors" />
                   </a>
-                  <a href="/careers" className="hover:text-teal-500 block">
-                    Careers
+                  <a href="https://www.linkedin.com/company/therelationshipslab/" target="_blank" className="group p-3 rounded-2xl bg-slate-100/50 dark:bg-slate-800/50 hover:bg-amber-100 dark:hover:bg-amber-900/20 backdrop-blur-sm shadow-sm hover:shadow-md transition-all duration-300 hover:scale-110" rel="noopener noreferrer">
+                    <Linkedin className="w-6 h-6 text-slate-600 dark:text-slate-400 group-hover:text-amber-500 transition-colors" />
                   </a>
-                  <a href="/privacy" className="hover:text-teal-500 block">
-                    Privacy Policy
-                  </a>
-                </div>
-                <div className="space-y-2 text-gray-600 dark:text-gray-400">
-                  <a href="/terms" className="hover:text-teal-500 block">
-                    Terms of Service
-                  </a>
-                  <a href="/contact" className="hover:text-teal-500 block">
-                    Contact
+                  <a href="https://www.facebook.com/TheRelationshipsLab" target="_blank" className="group p-3 rounded-2xl bg-slate-100/50 dark:bg-slate-800/50 hover:bg-amber-100 dark:hover:bg-amber-900/20 backdrop-blur-sm shadow-sm hover:shadow-md transition-all duration-300 hover:scale-110" rel="noopener noreferrer">
+                    <Facebook className="w-6 h-6 text-slate-600 dark:text-slate-400 group-hover:text-amber-500 transition-colors" />
                   </a>
                 </div>
+                <p className="text-xs text-slate-500 dark:text-slate-400">
+                  © {new Date().getFullYear()} The Relationships Lab. All rights reserved.
+                </p>
               </div>
-            </div>
-
-            <div className="border-t border-gray-200/40 dark:border-gray-700/40 py-4 text-center text-xs text-gray-500 dark:text-gray-400">
-              © {new Date().getFullYear()} The Relationships Lab · All rights reserved.
             </div>
           </footer>
         </ThemeProvider>
