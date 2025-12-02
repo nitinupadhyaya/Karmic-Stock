@@ -221,12 +221,12 @@ export default function Home() {
           variants={stepVariants}
           className="p-8 bg-white rounded-xl shadow-lg border text-center"
         >
-          <h3 className="text-2xl font-semibold text-teal-700 mb-4">Weeks 1-2: Stabilize</h3>
+          <h3 className="text-2xl font-semibold text-amber-600 mb-4">Weeks 1-2: Stabilize</h3>
           <p className="max-w-md mx-auto text-gray-600">
             Manage acute emotional overwhelm. Grounding from Indian wisdom systems.
           </p>
           <div className="mt-6">
-            <ChevronDownIcon className="mx-auto h-8 w-8 text-teal-500 animate-bounce" />
+            <ChevronDownIcon className="mx-auto h-8 w-8 text-amber-600 animate-bounce" />
           </div>
         </motion.div>
 
@@ -238,12 +238,12 @@ export default function Home() {
           variants={stepVariants}
           className="p-8 bg-white rounded-xl shadow-lg border text-center"
         >
-          <h3 className="text-2xl font-semibold text-teal-700 mb-4">Weeks 3-4: Narrative & Acceptance</h3>
+          <h3 className="text-2xl font-semibold text-amber-600 mb-4">Weeks 3-4: Narrative & Acceptance</h3>
           <p className="max-w-md mx-auto text-gray-600">
             Process your breakup story realistically. Distinguish fantasy from reality using ancient Indian relationship wisdom.
           </p>
           <div className="mt-6">
-            <ChevronDownIcon className="mx-auto h-8 w-8 text-teal-500 animate-bounce" />
+            <ChevronDownIcon className="mx-auto h-8 w-8 text-amber-600 animate-bounce" />
           </div>
         </motion.div>
 
@@ -255,12 +255,12 @@ export default function Home() {
           variants={stepVariants}
           className="p-8 bg-white rounded-xl shadow-lg border text-center"
         >
-          <h3 className="text-2xl font-semibold text-teal-700 mb-4">Weeks 5-6: Attachment Release</h3>
+          <h3 className="text-2xl font-semibold text-amber-600 mb-4">Weeks 5-6: Attachment Release</h3>
           <p className="max-w-md mx-auto text-gray-600">
             Break emotional loops. Trigger mapping + cognitive reframing rooted in Indian knowledge of non-attachment.
           </p>
           <div className="mt-6">
-            <ChevronDownIcon className="mx-auto h-8 w-8 text-teal-500 animate-bounce" />
+            <ChevronDownIcon className="mx-auto h-8 w-8 text-amber-600 animate-bounce" />
           </div>
         </motion.div>
 
@@ -272,10 +272,13 @@ export default function Home() {
           variants={stepVariants}
           className="p-8 bg-white rounded-xl shadow-lg border text-center"
         >
-          <h3 className="text-2xl font-semibold text-teal-700 mb-4">Weeks 7-8: Self Reclamation</h3>
+          <h3 className="text-2xl font-semibold text-amber-600 mb-4">Weeks 7-8: Self Reclamation</h3>
           <p className="max-w-md mx-auto text-gray-600">
             Rebuild identity apart from the relationship. Dharma discovery + values clarification from ancient wisdom.
           </p>
+          <div className="mt-6">
+            <ChevronDownIcon className="mx-auto h-8 w-8 text-amber-600 animate-bounce" />
+          </div>
         </motion.div>
 
         {/* Step 5 */}
@@ -286,7 +289,7 @@ export default function Home() {
           variants={stepVariants}
           className="p-8 bg-white rounded-xl shadow-lg border text-center"
         >
-          <h3 className="text-2xl font-semibold text-teal-700 mb-4">Weeks 8+: Forward Direction</h3>
+          <h3 className="text-2xl font-semibold text-amber-600 mb-4">Weeks 8+: Forward Direction</h3>
           <p className="max-w-md mx-auto text-gray-600">
             90-day life plan + healthy boundaries. Fusion of Indian wisdom systems + modern psychology for lasting clarity.
           </p>
