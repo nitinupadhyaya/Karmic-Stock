@@ -72,10 +72,18 @@ export default function Home() {
               Start Tracking
             </Button>
             */}
+           <Link
+              href="/auth"
+              className="px-6 py-3 bg-amber-500 hover:bg-amber-600 text-white font-medium rounded-xl shadow-lg hover:shadow-xl transition-all duration-300"
+            >
+              Start 8-Week Program ₹999
+            </Link>
+          {/*
             <Button onClick={handleBhakti}
-              className="bg-amber-600 text-white rounded-xl px-6 py-3 hover:bg-teal-700">
+              className="bg-amber-600 text-white rounded-xl px-6 py-3 hover:bg-amber-700">
               Breakup grief healing module
             </Button>
+          */}  
           {/*
           <Link href="/blog">
             <Button variant="outline" className="rounded-xl px-6 py-3 border-teal-600 text-teal-600 hover:bg-teal-100">
