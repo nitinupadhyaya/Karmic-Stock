@@ -52,7 +52,7 @@ function Header({
       <div className="max-w-6xl mx-auto flex items-center justify-between">
         <Link href="/">
           <Image
-            src="/Heart.png"
+            src="/RelationshipsLabLogo.png"
             alt="The Relationships Lab"
             width={150}
             height={150}
@@ -90,14 +90,16 @@ function Header({
               </button>
             </div>
           ) : (
+            
             <Link
               href="/auth"
-              className="px-4 py-2 bg-teal-600 text-white rounded-md hover:bg-teal-700 transition"
+              className="px-6 py-3 bg-amber-500 hover:bg-amber-600 text-white font-medium rounded-xl shadow-lg hover:shadow-xl transition-all duration-300"
             >
-              Login
+              Login / Start ₹999
             </Link>
           )}
-           <Link href="/blog" className="px-4 py-2 bg-teal-600 text-white rounded-md hover:bg-teal-700 transition">
+           <Link href="/blog" 
+             className="px-6 py-3 bg-amber-500 hover:bg-amber-600 text-white font-medium rounded-xl shadow-lg hover:shadow-xl transition-all duration-300">
              Blogs
              {/* 
             <Button variant="outline" className="rounded-xl px-6 py-3 border-teal-600 text-teal-600 hover:bg-teal-100">
@@ -106,7 +108,8 @@ function Header({
             */}
           </Link>
           
-          <Link href="/focus-dashboard" className="px-4 py-2 bg-teal-600 text-white rounded-md hover:bg-teal-700 transition" >
+          <Link href="/focus-dashboard" 
+            className="px-6 py-3 bg-amber-500 hover:bg-amber-600 text-white font-medium rounded-xl shadow-lg hover:shadow-xl transition-all duration-300">
   🔍        Focus-Dashboard (Beta)
           </Link>
         </div>
