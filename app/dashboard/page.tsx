@@ -345,7 +345,7 @@ export default function Dashboard() {
                   <div className="grid lg:grid-cols-2 gap-8">
                     <div className="bg-gradient-to-b from-amber-500/10 p-8 rounded-2xl border border-amber-200/50">
                       <h4 className="text-xl font-semibold text-gray-900 mb-4 tracking-tight">📖 Gita Wisdom</h4>
-                      <p className="text-lg text-gray-800 italic">"{aiInsight.gita_insight}"</p>
+                      <p className="text-lg text-gray-800 italic">{aiInsight.gita_insight}</p>
                     </div>
                     <div>
                       <div className="bg-gradient-to-b from-emerald-500/10 p-6 rounded-2xl border border-emerald-200/50 mb-4">
