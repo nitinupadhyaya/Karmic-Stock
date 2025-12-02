@@ -1,1187 +1,381 @@
-"use client";
+'use client';
 
-import React from "react";
-import { useEffect, useRef, useState } from "react";
-import { supabase } from "@/lib/supabaseClient";
-import { motion } from "framer-motion";
-import { Chart as ChartJS, ArcElement, Tooltip, Legend, ChartOptions } from "chart.js";
-import { Pie } from "react-chartjs-2";
-import type { Database } from "@/types/supabase";
+import { useState, useEffect } from 'react';
+import { motion } from 'framer-motion';
+import { createClient } from '@supabase/supabase-js';
+import Link from 'next/link';
+import { AIInsight } from '@/lib/ai-insights';
 
-ChartJS.register(ArcElement, Tooltip, Legend);
-
-// ========================
-// Types from Supabase schema
-// ========================
-type Habit = Database["public"]["Tables"]["habits"]["Row"];
-type UserHabitRow = Database["public"]["Tables"]["user_habits"]["Row"];
-type DailyEntryRow = Database["public"]["Tables"]["daily_entries"]["Row"];
-type DailyEntryInsert = Database["public"]["Tables"]["daily_entries"]["Insert"];
-type Verse = Database["public"]["Tables"]["verses"]["Row"];
-type UserStockRow = Database["public"]["Tables"]["user_stocks"]["Row"];
-type Blog = Database["public"]["Tables"]["blogs"]["Row"];
-
-//const [dailyEntries, setDailyEntries] = useState<DailyEntryRow[]>([]);
-
-
-type UserStockWithJoin = UserStockRow & {
-  user_habits?: {
-    id?: string;
-    user_id?: string;
-    habit_id?: string;
-    stage?: number;
-    start_date?: string;
-    end_date?: string | null;
-    is_active?: boolean | null;
-    shares_allocated?: number | null;
-    created_at?: string | null;
-    habits?: {
-      name?: string | null;
-    } | null; // <-- single object, not array
-  } | null; // <-- single object, not array
-};
-
-{/*
-type UserStockWithJoin = UserStockRow & {
-  user_habits?: {
-    id?: string;
-    user_id?: string;
-    habit_id?: string;
-    stage?: number;
-    start_date?: string;
-    end_date?: string | null;
-    is_active?: boolean | null;
-    shares_allocated?: number | null;
-    created_at?: string | null;
-    habits?: {
-      name?: string | null;
-    }[] | null;
-  }[] | null;
-};
-*/}
-
-type UserHabitWithHabit = UserHabitRow & {
-  habits?: Habit | null;
-};
-
-// ========================
-// Demo Stocks
-// ========================
-const demoStocks = [
-  { id: "1", habit_name: "Meditation", quantity: 18, color: "#3B82F6" },
-  { id: "2", habit_name: "Journaling", quantity: 18, color: "#F59E0B" },
-  { id: "3", habit_name: "Reading", quantity: 18, color: "#10B981" },
-];
-const demoPieData = {
-  labels: demoStocks.map((s) => s.habit_name),
-  datasets: [{ data: demoStocks.map((s) => s.quantity), backgroundColor: demoStocks.map((s) => s.color) }],
-};
-const pieOptions: ChartOptions<"pie"> = { responsive: true, plugins: { legend: { position: "bottom" } } };
-
-// Helper: get current date ISO string
-const todayISO = () => new Date().toISOString().split("T")[0];
-
-// Helper: get days difference (int)
-const dateDiffDays = (start: string, end: string) =>
-  Math.floor((new Date(end).getTime() - new Date(start).getTime()) / (1000 * 60 * 60 * 24));
-
-function hasEntryTime(
-  e: DailyEntryRow | Record<string, unknown>
-): e is DailyEntryRow & { entry_time: string } {
-  return (
-    "entry_time" in e &&
-    typeof (e as Record<string, unknown>)["entry_time"] === "string"
-  );
+interface DayContent {
+  day: number;
+  title: string;
+  lesson: string;
+  checkinQuestions: Array<{
+    label: string;
+    key: string;
+    type: string;
+    min?: number;
+    max?: number;
+  }>;
 }
 
-// Safe getters for unknown/raw objects returned by supabase .select with nested joins
-function getString(v: unknown): string | null {
-  return typeof v === "string" ? v : null;
-}
-function getNumber(v: unknown): number | null {
-  return typeof v === "number" ? v : null;
-}
+const supabase = createClient(
+  process.env.NEXT_PUBLIC_SUPABASE_URL!,
+  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
+);
 
-// Helper: habit completed or locked?
-const isHabitCompleted = (habit: UserHabitWithHabit | null): boolean => {
-  if (!habit) return true; // no habit means no logging allowed
-  const daysDone = dateDiffDays(habit.start_date, todayISO()) + 1;
-  return daysDone > 6 || habit.is_active === false;
-};
+export default function Dashboard() {
+  const [user, setUser] = useState<any>(null);
+  const [displayName, setDisplayName] = useState('User');
+  const [dayContent, setDayContent] = useState<DayContent | null>(null);
+  const [formData, setFormData] = useState<Record<string, any>>({});
+  const [loading, setLoading] = useState(true);
+  const [submitting, setSubmitting] = useState(false);
+  const [checkinsCompleted, setCheckinsCompleted] = useState(0);
+  const [isTrialActive, setIsTrialActive] = useState(true);
+  const [trialDaysLeft, setTrialDaysLeft] = useState(7);
+  const [isPaidUser, setIsPaidUser] = useState(false);
+  const [aiInsight, setAiInsight] = useState<AIInsight | null>(null);
+  const [generatingInsight, setGeneratingInsight] = useState(false);
+  const [currentWeek, setCurrentWeek] = useState(1);
+  const [currentDay, setCurrentDay] = useState(1);
+  const [totalCheckins, setTotalCheckins] = useState(0);
 
-// Add completed habit as stock
-const addCompletedHabitToStocks = async (completedHabit: UserHabitWithHabit) => {
-  const { data: userAuth } = await supabase.auth.getUser();
-  const userId = userAuth?.user?.id ?? null;
-  if (!userId) return;
+  // 🟢 1. INITIALIZE USER + TRIAL (runs once)
+  useEffect(() => {
+    const init = async () => {
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session?.user) {
+        window.location.href = '/';
+        return;
+      }
 
-  const { data: sums, error: sumsError } = await supabase
-    .from("daily_entries")
-    .select("sum_credits:sum(credits), sum_debits:sum(debits)")
-    .eq("user_id", userId)
-    .eq("user_habit_id", completedHabit.id)
-    .gte("log_date", completedHabit.start_date!)
-    .lte("log_date", completedHabit.end_date! || todayISO())
-    .single();
+      setUser(session.user);
+      setDisplayName(session.user.user_metadata?.full_name || 
+                     (session.user.email?.split('@')[0] || 'User')
+                       .replace(/[^a-zA-Z]/g, ' ')
+                       .split(' ')
+                       .map(w => w.charAt(0).toUpperCase() + w.slice(1))
+                       .join(' ') || 'User');
 
-  if (sumsError) {
-    console.error("Error fetching credits/debits sums:", sumsError);
-    return;
-  }
+      // Trial system
+      await supabase.from('program_enrollments').upsert({
+        user_id: session.user.id,
+        program_code: 'relationship_grief_v1',
+        pricing_tier: 'trial',
+        trial_started_at: new Date().toISOString(),
+        enrolled_at: new Date().toISOString()
+      });
 
-  const totalCredits = typeof sums?.sum_credits === "number" ? sums.sum_credits : 0;
-  const totalDebits = typeof sums?.sum_debits === "number" ? sums.sum_debits : 0;
-  const netValue = Math.max(totalCredits - totalDebits, 0);
-  const quantity = 108;
-
-  try {
-    const { error: insertError } = await supabase.from("user_stocks").insert([
-      {
-        user_id: userId,
-        user_habit_id: completedHabit.id,
-        quantity,
-        stock_value: netValue,
-        awarded_at: new Date().toISOString(),
-      },
-    ]);
-    if (insertError && insertError.code !== "23505") {
-      // Ignore unique violation errors but log others
-      console.error("Failed to insert completed habit as stock:", insertError);
-    } else {
-      console.log("Inserted completed habit stock with dynamic value:", netValue);
-    }
-  } catch (err) {
-    console.error("Insert error:", err);
-  }
-};
-
-// Updated auto-complete function for elapsed habits
-const autoCompleteElapsedHabits = async (userId: string) => {
-  const sixDaysAgo = new Date(Date.now() - 6 * 24 * 60 * 60 * 1000)
-    .toISOString()
-    .split("T")[0];
-
-  // Fetch active habits started before or on sixDaysAgo
-  const { data: habits, error } = await supabase
-    .from("user_habits")
-    .select("id, start_date, is_active")
-    .eq("user_id", userId)
-    .eq("is_active", true)
-    .lte("start_date", sixDaysAgo);
-
-  if (error) {
-    console.error("Error auto-completing habits:", error);
-    return;
-  }
-  if (!habits || habits.length === 0) return;
-
-  for (const habit of habits) {
-    // Mark habit complete
-    const { error: updateError } = await supabase
-      .from("user_habits")
-      .update({ is_active: false, end_date: new Date().toISOString() })
-      .eq("id", habit.id);
-
-    if (updateError) {
-      console.error(`Error completing habit ${habit.id}:`, updateError);
-      continue;
-    }
-
-    // Calculate credits/debits sums for the habit
-    const { data: sums, error: sumsError } = await supabase
-      .from("daily_entries")
-      .select("sum_credits:sum(credits), sum_debits:sum(debits)")
-      .eq("user_id", userId)
-      .eq("user_habit_id", habit.id)
-      .gte("log_date", habit.start_date!)
-      .lte("log_date", new Date().toISOString())
-      .single();
-
-    if (sumsError) {
-      console.error(`Error fetching credit/debit sums for habit ${habit.id}:`, sumsError);
-      continue;
-    }
-
-    const totalCredits = typeof sums?.sum_credits === "number" ? sums.sum_credits : 0;
-    const totalDebits = typeof sums?.sum_debits === "number" ? sums.sum_debits : 0;
-    const netValue = Math.max(totalCredits - totalDebits, 0);
-    const quantity = 108; // Or your business logic for quantity
-
-    // Insert corresponding stock immediately
-    const { error: insertError } = await supabase.from("user_stocks").insert([
-      {
-        user_id: userId,
-        user_habit_id: habit.id,
-        quantity,
-        stock_value: netValue,
-        awarded_at: new Date().toISOString(),
-      },
-    ]);
-
-    if (insertError && insertError.code !== "23505") {
-      console.error(`Failed to insert stock for habit ${habit.id}:`, insertError);
-    } else {
-      console.log(`Inserted stock for completed habit ${habit.id} with value ${netValue}`);
-    }
-  }
-};
-
-const syncCompletedHabitsToStocks = async () => {
-  const { data: userData } = await supabase.auth.getUser();
-  const userId = userData?.user?.id ?? null;
-  if (!userId) return;
-
-  // 1. Fetch completed habits with non-null end_date and inactive status
-  const { data: completedHabits, error: habitsError } = await supabase
-    .from("user_habits")
-    .select("id, start_date, end_date, is_active")
-    .eq("user_id", userId)
-    .not("end_date", "is", null)  // end_date IS NOT NULL
-    .eq("is_active", false);
-
-  if (habitsError) {
-    console.error("Error fetching completed habits for sync:", habitsError);
-    return;
-  }
-  if (!completedHabits || completedHabits.length === 0) return; // Nothing to sync
-
-  // 2. Fetch existing stocks to check which habits already have stocks
-
-  const { data: stocksData, error: stocksError } = await supabase
-    .from('user_stocks')
-    .select(`
-      id,
-      user_id,
-      user_habit_id,
-      quantity,
-      stock_value,
-      awarded_at,
-      user_habits (
-      habits (
-        name
-      )
-    )
-  `)
-    .eq('user_id', userId);
-
-
-  if (stocksError) {
-    console.error("Error fetching stocks for sync:", stocksError);
-    return;
-  }
-  console.log("Stocks data fetched:", stocksData); // Add this line
-  const stockedHabitIds = new Set(stocksData?.map((s) => s.user_habit_id) ?? []);
-
-  // 3. For each completed habit missing a stock, insert one with dynamic stock_value
-  for (const habit of completedHabits) {
-    if (!stockedHabitIds.has(habit.id)) {
-      // Calculate dynamic stock_value from credits and debits for that habit
-      const { data: sums, error: sumsError } = await supabase
-        .from("daily_entries")
-        .select("sum_credits:sum(credits), sum_debits:sum(debits)")
-        .eq("user_id", userId)
-        .eq("user_habit_id", habit.id)
-        .gte("log_date", habit.start_date!)
-        .lte("log_date", habit.end_date! || todayISO())
+      const { data: enrollment } = await supabase
+        .from('program_enrollments')
+        .select('pricing_tier, trial_started_at, trial_completed, paid_upgrade')
+        .eq('user_id', session.user.id)
+        .eq('program_code', 'relationship_grief_v1')
         .single();
 
-      if (sumsError) {
-        console.error(`Error fetching credit/debit sums for habit ${habit.id}:`, sumsError);
-        continue; // skip this habit on error
-      }
-
-      const totalCredits = typeof sums?.sum_credits === "number" ? sums.sum_credits : 0;
-      const totalDebits = typeof sums?.sum_debits === "number" ? sums.sum_debits : 0;
-      const netValue = Math.max(totalCredits - totalDebits, 0);
-      const quantity = 108; // or your preferred fixed quantity
-
-      try {
-        const { error: insertError } = await supabase.from("user_stocks").insert([
-          {
-            user_id: userId,
-            user_habit_id: habit.id,
-            quantity,
-            stock_value: netValue,
-            awarded_at: new Date().toISOString(),
-          },
-        ]);
-
-        if (insertError && insertError.code !== "23505") {
-          // Log anything but unique constraint violation error
-          console.error(`Failed to insert stock for habit ${habit.id}:`, insertError);
-        } else {
-          console.log(`Inserted stock for completed habit ${habit.id} with value ${netValue}`);
-        }
-      } catch (e) {
-        console.error(`Unexpected error inserting stock for habit ${habit.id}:`, e);
-      }
-    }
-  }
-};
-
-
-// Main Component
-export default function DashboardPage() {
-  // Core state
-  const [habits, setHabits] = useState<Habit[]>([]);
-  const [userHabits, setUserHabits] = useState<UserHabitWithHabit[]>([]);
-  const [currentHabit, setCurrentHabit] = useState<UserHabitWithHabit | null>(null);
-
-  const [dailyEntries, setDailyEntries] = useState<DailyEntryRow[]>([]);
-  const [, setDailyEntry] = useState<DailyEntryRow | null>(null);
-  const [note, setNote] = useState<string>("");
-  const [mood, setMood] = useState<string | null>(null);
-
-  const [selectedHabitId, setSelectedHabitId] = useState<string | null>(null);
-
-  const [showModal, setShowModal] = useState(false);
-  const [verse, setVerse] = useState<Verse | null>(null);
-  const [timerSec, setTimerSec] = useState<number>(360);
-  const [canClaim, setCanClaim] = useState(false);
-  const timerRef = useRef<number | null>(null);
-
-  const [stocks, setStocks] = useState<UserStockWithJoin[]>([]);
-  const [totalValue, setTotalValue] = useState<number>(0);
-
-  const [todayCredits, setTodayCredits] = useState<number>(0);
-  const [todayDebits, setTodayDebits] = useState<number>(0);
-
-  const recalcTodayTotals = (entries: DailyEntryRow[], habitId?: string | null) => {
-    const today = todayISO();
-    const filtered = entries.filter((e) => e.log_date === today && (!habitId || e.user_habit_id === habitId));
-    const creditsSum = filtered.reduce((s, e) => s + (e.credits ?? 0), 0);
-    const debitsSum = filtered.reduce((s, e) => s + (e.debits ?? 0), 0);
-    setTodayCredits(creditsSum);
-    setTodayDebits(debitsSum);
-  };
-
-
-  useEffect(() => {
-    const initialize = async () => {
-      const { data: userData } = await supabase.auth.getUser();
-      const userId = userData?.user?.id;
-      if (!userId) return;
-      await autoCompleteElapsedHabits(userId);
-      await syncCompletedHabitsToStocks();
-      await fetchPortfolio();
-      await fetchUserHabits();
-    };
-    initialize();
-  }, []);
-
-
-  // Fetch habits
-  useEffect(() => {
-    supabase
-      .from("habits")
-      .select("*")
-      .order("stage")
-      .then((res) => {
-        if (!res.error && res.data) setHabits(res.data as Habit[]);
-        if (res.error) console.error("Error fetching habits:", res.error);
-      });
-  }, []);
-
-  // Fetch user habits
-  const fetchUserHabits = async () => {
-    const { data: userData } = await supabase.auth.getUser();
-    const userId = userData?.user?.id;
-    if (!userId) return;
-
-    const { data, error } = await supabase
-      .from("user_habits")
-      .select("*, habits(*)")
-      .eq("user_id", userId)
-      .order("start_date", { ascending: false });
-
-    if (error) {
-      console.error("Error fetching user_habits:", error);
-      return;
-    }
-    if (data) {
-      const typedData = data as UserHabitWithHabit[];
-      setUserHabits(typedData);
-
-      const active = typedData.find((uh) => uh.is_active !== false);
-      if (active) {
-        setCurrentHabit(active);
-        setSelectedHabitId(active.habit_id);
-      } else {
-        setCurrentHabit(null);
-        setSelectedHabitId(null);
-      }
-    }
-  };
-
-  // Fetch stocks portfolio
-
-  const fetchPortfolio = async () => {
-  const { data: userData } = await supabase.auth.getUser();
-  const userId = userData?.user?.id ?? null;
-  if (!userId) return;
-
-  const { data: stocksData, error } = await supabase
-    .from("user_stocks")
-    .select("id, user_id, user_habit_id, quantity, stock_value, awarded_at, user_habits(id,habit_id,stage,start_date,end_date,is_active,shares_allocated,created_at,habits (id,name))")
-    .eq("user_id", userId);
-
-  if (error) {
-    console.error("Error fetching stocks:", error);
-    return;
-  }
-
-  if (stocksData) {
-  const mappedData: UserStockWithJoin[] = (stocksData as UserStockWithJoin[]).map((raw) => {
-  //const mappedData: UserStockWithJoin[] = (stocksData as any[]).map((raw) => {
-  // Supabase returns user_habits and habits as objects for single/unique relations
-  let userHabits = null;
-  if (raw["user_habits"]) {
-    const uh = raw["user_habits"];
-    let habits = null;
-    if (uh["habits"]) {
-  const h = uh["habits"];
-  habits = { name: typeof h["name"] === "string" ? h["name"] : null };
-  }
-
-  userHabits = {
-  id: typeof uh["id"] === "string" ? uh["id"] : null,
-  user_id: typeof uh["user_id"] === "string" ? uh["user_id"] : null,
-  habit_id: typeof uh["habit_id"] === "string" ? uh["habit_id"] : null,
-  stage: typeof uh["stage"] === "number" ? uh["stage"] : null,
-  start_date: typeof uh["start_date"] === "string" ? uh["start_date"] : null,
-  end_date: typeof uh["end_date"] === "string" ? uh["end_date"] : null,
-  is_active: typeof uh["is_active"] === "boolean" ? uh["is_active"] : null,
-  shares_allocated: typeof uh["shares_allocated"] === "number" ? uh["shares_allocated"] : null,
-  created_at: typeof uh["created_at"] === "string" ? uh["created_at"] : null,
-  habits,
-  };
-
-  }
-
-  return {
-    id: typeof raw["id"] === "string" ? raw["id"] : "",
-    user_id: typeof raw["user_id"] === "string" ? raw["user_id"] : "",
-    user_habit_id: typeof raw["user_habit_id"] === "string" ? raw["user_habit_id"] : null,
-    quantity: typeof raw["quantity"] === "number" ? raw["quantity"] : 0,
-    stock_value: typeof raw["stock_value"] === "number" ? raw["stock_value"] : 0,
-    awarded_at: typeof raw["awarded_at"] === "string" ? raw["awarded_at"] : null,
-    user_habits: userHabits,
-  } as UserStockWithJoin;
-  });
-
-    setStocks(mappedData);
-    const total = mappedData.reduce((sum, stock) => sum + (stock.quantity ?? 0) * (stock.stock_value ?? 0), 0);
-    setTotalValue(total);
-  }
-};
-
-  useEffect(() => {
-   
-    fetchPortfolio();
-  }, []);
-
-  // Fetch verse & set
-  useEffect(() => {
-    const fetchVerse = async () => {
-      const { data, error } = await supabase.from("verses").select("*").limit(1).single();
-      if (error) {
-        console.error("Error fetching verse:", error);
-        return;
-      }
-      setVerse(data as Verse);
-    };
-    fetchVerse();
-  }, []);
-
-  {/*
-  useEffect(() => {
-    const fetchVerse = async () => {
-    const { data, error } = await supabase
-      .from("blogs")
-      .select("*")
-      .eq("category", "Devotional Psychology")
-      .order("created_at", { ascending: false })
-      .limit(1);
-  if (error) {
-        console.error("Error fetching verse:", error);
-        return;
-      }
-      setVerse(data as Blog);
-    };
-    fetchVerse();
-  }, []);
-  */}
-
-  // Fetch daily entries, filtered later by habit/day
-  useEffect(() => {
-    const fetchEntries = async () => {
-      const { data: userData } = await supabase.auth.getUser();
-      const userId = userData?.user?.id;
-      if (!userId) return;
-
-      const { data, error } = await supabase
-        .from("daily_entries")
-        .select("*")
-        .eq("user_id", userId)
-        .order("entry_time", { ascending: false });
-
-      if (error) {
-        console.error("Error fetching daily entries:", error);
-        return;
-      }
-
-      if (data) {
-        const typed = data as DailyEntryRow[];
-        setDailyEntries(typed);
-        recalcTodayTotals(typed, currentHabit?.id ?? null);
-      }
-    };
-    fetchEntries();
-  }, [currentHabit]);
-
-  // --- HANDLE NOTE SAVE ---
-  const handleSaveNote = async (isCredit: boolean) => {
-    if (!note.trim()) return alert("Please enter a note.");
-    if (!currentHabit) return alert("No active habit selected");
-    if (isHabitCompleted(currentHabit)) {
-      alert("This habit stage is complete! Select a new habit to continue.");
-      return;
-    }
-
-    const { data: userData } = await supabase.auth.getUser();
-    const userId = userData?.user?.id;
-    if (!userId) return alert("User not logged in.");
-
-    const payload: DailyEntryInsert = {
-      user_id: userId,
-      log_date: todayISO(),
-      note: note.trim(),
-      credits: isCredit ? 1 : 0,
-      debits: isCredit ? 0 : 1,
-      user_habit_id: currentHabit?.id ?? null,
-      habit_id: currentHabit?.habit_id ?? null,
-    };
-
-    const { data, error } = await supabase.from("daily_entries").insert([payload]).select().single();
-    if (error || !data) {
-      console.error("Insert note error:", error);
-      return alert("❌ Could not save note. Try again.");
-    }
-
-    setDailyEntries((prev) => [data as DailyEntryRow, ...prev]);
-    recalcTodayTotals([data as DailyEntryRow, ...dailyEntries], currentHabit?.id ?? null);
-    setNote("");
-
-    try {
-      const email = userData?.user?.email ?? null;
-      if (email) {
-        await sendLogEmail(userId, email);
-      }
-    } catch (err) {
-      console.error("Error triggering note digest email:", err);
-    }
-  };
-
-  // --- SAVE DAILY LOG (reflection + note) ---
-  const saveDailyLog = async () => {
-    if (!currentHabit) return alert("No habit selected");
-    if (!note.trim()) return alert("Please write a reflection before saving.");
-    if (note.length > 1000) return alert("Reflection too long. Max 1000 chars.");
-
-    if (isHabitCompleted(currentHabit)) {
-      alert("This habit stage is complete! Select a new habit to continue.");
-      return;
-    }
-
-    try {
-      const { data: userAuth } = await supabase.auth.getUser();
-      const userId = userAuth?.user?.id ?? null;
-      const email = userAuth?.user?.email ?? null;
-      if (!userId || !email) return alert("User not logged in.");
-
-      const reflectionCredits = canClaim ? 6 : 0;
-
-      const payload: DailyEntryInsert = {
-        user_id: userId,
-        user_habit_id: currentHabit!.id,
-        habit_id: currentHabit!.habit_id,
-        log_date: todayISO(),
-        note: note.trim(),
-        credits: reflectionCredits,
-        debits: 0,
-        mood: mood ?? null,
-        reflected: canClaim ? true : false,
-        verse_id: verse?.id ?? null,
-      };
-
-      const { data, error } = await supabase.from("daily_entries").insert([payload]).select().single();
-      if (error || !data) {
-        console.error("Failed saving log (insert):", error);
-        return alert("❌ Could not save log. Please try again.");
-      }
-
-      setDailyEntry(data as DailyEntryRow);
-      setDailyEntries((prev) => [data as DailyEntryRow, ...prev]);
-      recalcTodayTotals([data as DailyEntryRow, ...dailyEntries], currentHabit?.id ?? null);
-      setNote(data.note ?? "");
-      alert("✅ Daily log saved successfully!");
-
-      if (reflectionCredits > 0) {
-        await sendLogEmail(userId, email);
-      }
-
-      // Habit completion check & handling
-      const daysDone = dateDiffDays(currentHabit!.start_date, todayISO()) + 1;
-      if (daysDone >= 6) {
-        alert(`🎉 Stage ${currentHabit!.stage} completed! Next stage unlocked.`);
-
-        await supabase
-        .from("user_habits")
-        .update({ is_active: false, end_date: todayISO() })
-        .eq("id", currentHabit!.id);
-
-        await addCompletedHabitToStocks(currentHabit!);
-        console.log("Completed habit stock added, fetching updated portfolio...");
-
-        await fetchPortfolio();
-
-        setCurrentHabit(null);
-        setSelectedHabitId(null);
-      }
-    } catch (err) {
-      console.error(err);
-      alert("❌ Error saving daily log.");
-    }
-  };
-
-  // --- Send daily email ---
-  const sendLogEmail = async (userId: string, email: string) => {
-    const sixDaysAgo = new Date(Date.now() - 5 * 24 * 60 * 60 * 1000).toISOString().split("T")[0];
-    const { data: notes } = await supabase
-      .from("daily_entries")
-      .select("log_date, note")
-      .eq("user_id", userId)
-      .gte("log_date", sixDaysAgo)
-      .order("log_date", { ascending: true });
-
-    if (!notes || notes.length === 0) return;
-
-    await fetch("/api/sendDailyEmail", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ email, notes }),
-    });
-  };
-
-  // --- Log Mood ---
-  const logMood = async (emoji: string) => {
-    if (!currentHabit) return;
-    if (isHabitCompleted(currentHabit)) {
-      alert("This habit stage is complete! Select a new habit to continue.");
-      return;
-    }
-
-    const { data: userData } = await supabase.auth.getUser();
-    const userId = userData?.user?.id;
-    if (!userId) return;
-
-    const { data } = await supabase
-      .from("daily_entries")
-      .insert([
-        {
-          user_id: userId,
-          log_date: todayISO(),
-          note: null,
-          credits: 0,
-          debits: 0,
-          mood: emoji,
-          user_habit_id: currentHabit.id,
-          habit_id: currentHabit.habit_id,
-        },
-      ])
-      .select()
-      .single();
-
-    if (data) setDailyEntries((prev) => [data as DailyEntryRow, ...prev]);
-    setMood(emoji);
-    recalcTodayTotals([...(data ? [data as DailyEntryRow] : []), ...dailyEntries], currentHabit?.id ?? null);
-  };
-
-  // --- Lock Habit (select habit) ---
-  const lockHabit = async (habit: Habit) => {
-    if (currentHabit) {
-      const daysPassed = dateDiffDays(currentHabit.start_date, todayISO());
-      if (daysPassed < 6) {
-        alert(`⏳ Finish your current habit first. ${6 - daysPassed} days left.`);
-        return;
-      }
-    }
-
-    const { data: userResult, error: userError } = await supabase.auth.getUser();
-    if (userError || !userResult?.user?.id) {
-      console.error("Auth error:", userError);
-      alert("⚠ Please log in first.");
-      return;
-    }
-
-    const userId = userResult.user.id;
-
-    const { data, error } = await supabase
-      .from("user_habits")
-      .insert([
-        {
-          user_id: userId,
-          habit_id: habit.id,
-          stage: habit.stage,
-          start_date: todayISO(),
-          is_active: true,
-        },
-      ])
-      .select("*, habits(*)")
-      .single();
-
-    if (error) {
-      console.error("Supabase insert error:", error);
-      alert(`❌ Could not select habit. ${error.message}`);
-      return;
-    }
-
-    if (data) {
-      setCurrentHabit(data as UserHabitRow);
-      setSelectedHabitId(habit.id);
-      setUserHabits((prev) => [data as UserHabitWithHabit, ...prev]);
-      alert(`✔ Habit chosen: ${habit.name}`);
-    }
-  };
-
-  // --- Add credit/debit with guard ---
-  const addCreditForCurrentHabit = async (noteText: string | null = null, amount = 1) => {
-    if (!currentHabit) return alert("No active habit selected");
-    if (isHabitCompleted(currentHabit)) {
-      alert("This habit stage is complete! Select a new habit to continue.");
-      return;
-    }
-    const { data: userData } = await supabase.auth.getUser();
-    const userId = userData?.user?.id;
-    if (!userId) return alert("Please log in");
-
-    const payload: DailyEntryInsert = {
-      user_id: userId,
-      log_date: todayISO(),
-      note: noteText ?? null,
-      credits: amount,
-      debits: 0,
-      user_habit_id: currentHabit.id,
-      habit_id: currentHabit.habit_id,
-    };
-
-    const { data, error } = await supabase.from("daily_entries").insert([payload]).select().single();
-    if (error || !data) {
-      console.error("Error inserting credit:", error);
-      return alert("Could not save credit");
-    }
-
-    setDailyEntries((prev) => [data as DailyEntryRow, ...prev]);
-    recalcTodayTotals([data as DailyEntryRow, ...dailyEntries], currentHabit?.id ?? null);
-
-    try {
-      const email = userData?.user?.email ?? null;
-      if (email) await sendLogEmail(userId, email);
-    } catch (err) {
-      console.error("Error sending digest after credit:", err);
-    }
-  };
-
-  const addDebitForCurrentHabit = async (noteText: string | null = null, amount = 1) => {
-    if (!currentHabit) return alert("No active habit selected");
-    if (isHabitCompleted(currentHabit)) {
-      alert("This habit stage is complete! Select a new habit to continue.");
-      return;
-    }
-    const { data: userData } = await supabase.auth.getUser();
-    const userId = userData?.user?.id;
-    if (!userId) return alert("Please log in");
-
-    const payload: DailyEntryInsert = {
-      user_id: userId,
-      log_date: todayISO(),
-      note: noteText ?? null,
-      credits: 0,
-      debits: amount,
-      user_habit_id: currentHabit.id,
-      habit_id: currentHabit.habit_id,
-    };
-
-    const { data, error } = await supabase.from("daily_entries").insert([payload]).select().single();
-    if (error || !data) {
-      console.error("Error inserting debit:", error);
-      return alert("Could not save debit");
-    }
-
-    setDailyEntries((prev) => [data as DailyEntryRow, ...prev]);
-    recalcTodayTotals([data as DailyEntryRow, ...dailyEntries], currentHabit?.id ?? null);
-
-    try {
-      const email = userData?.user?.email ?? null;
-      if (email) await sendLogEmail(userId, email);
-    } catch (err) {
-      console.error("Error sending digest after debit:", err);
-    }
-  };
-
-  // --- Claim reflection credits guard ---
-  const claimReflectionCredits = async () => {
-    if (!currentHabit) return alert("No active habit");
-    if (isHabitCompleted(currentHabit)) {
-      alert("This habit stage is complete! Select a new habit to continue.");
-      return;
-    }
-    const additionalCredits = 6;
-    const { data: userData } = await supabase.auth.getUser();
-    const userId = userData?.user?.id;
-    const email = userData?.user?.email ?? null;
-    if (!userId) return alert("Please log in");
-
-    const payload: DailyEntryInsert = {
-      user_id: userId,
-      log_date: todayISO(),
-      note: `Reflection: ${verse?.text?.slice(0, 120) ?? ""}`,
-      credits: additionalCredits,
-      debits: 0,
-      user_habit_id: currentHabit.id,
-      habit_id: currentHabit.habit_id,
-      reflected: true,
-      verse_id: verse?.id ?? null,
-    };
-
-    const { data, error } = await supabase.from("daily_entries").insert([payload]).select().single();
-    if (error || !data) {
-      console.error("Error inserting reflection credits:", error);
-      return alert("Could not award reflection credits");
-    }
-
-    setDailyEntries((prev) => [data as DailyEntryRow, ...prev]);
-    recalcTodayTotals([data as DailyEntryRow, ...dailyEntries], currentHabit?.id ?? null);
-
-    setShowModal(false);
-    setCanClaim(false);
-
-    try {
-      if (email) await sendLogEmail(userId, email);
-    } catch (err) {
-      console.error("Error sending digest after reflection:", err);
-    }
-
-    alert(`✅ +${additionalCredits} credits awarded for reflection`);
-  };
-
-  // --- Unlock stage calculation ---
-
-  const unlockedStage = (() => {
-    if (userHabits.length === 0) return 1;
-
-    // Count how many habits completed in each stage
-    const stageCounts: Record<number, number> = {};
-
-    userHabits.forEach(h => {
-      if (isHabitCompleted(h)) {
-      stageCounts[h.stage] = (stageCounts[h.stage] ?? 0) + 1;
-      }
-    });
-
-    // Find highest unlocked stage: stages where >=6 habits completed + 1
-    const sortedStages = Object.keys(stageCounts).map(Number).sort((a, b) => a - b);
-
-    let maxStage = 1;
-    for (const stage of sortedStages) {
-      if (stageCounts[stage] >= 6) {
-        maxStage = Math.max(maxStage, stage + 1);
-      }
-      }
-    return maxStage;
-    })();
-
-// --- PieChart data ---
-  const hasValidStocks = stocks.length > 0 && stocks.some(s => (s.quantity ?? 0) > 0 && (s.stock_value ?? 0) > 0);
-
-  const pieData = stocks.length === 0
-  ? demoPieData
-  : {
-      labels: stocks.map(stock => {
-        return stock.user_habits?.habits?.name ?? "Unknown Habit";
-
-      }),
-      datasets: [
-        {
-          data: stocks.map(stock => (stock.quantity ?? 0) * (stock.stock_value ?? 0)),
-          backgroundColor: stocks.map((_, idx) => demoStocks[idx % demoStocks.length].color),
-        },
-      ],
-    };
-
-
-
-
-  // --- Render ---
-  return (
-    <main className="p-6 bg-gradient-to-b from-slate-50 to-slate-100 min-h-screen">
-      {/* Portfolio */}
-      <section className="bg-white p-6 rounded-xl shadow mb-8">
-        <h2 className="text-xl font-bold mb-4">📊 Habit Stock Portfolio</h2>
+      if (enrollment) {
+        const trialStart = enrollment.trial_started_at;
+        const daysPassed = trialStart ? 
+          (new Date().getTime() - new Date(trialStart).getTime()) / (1000 * 60 * 60 * 24) : 0;
         
-        <Pie key={`${stocks.length}-${totalValue}`} data={pieData} options={pieOptions} />
+        const trialExpired = daysPassed > 7;
+        setIsTrialActive(!trialExpired && !enrollment.paid_upgrade);
+        setTrialDaysLeft(trialExpired ? 0 : Math.max(0, 7 - Math.floor(daysPassed)));
+        setIsPaidUser(!!enrollment.paid_upgrade);
 
-        <p className="mt-2 text-right font-semibold text-teal-600">Total Value: ₹{totalValue}</p>
-      </section>
+        if (trialExpired && !enrollment.trial_completed) {
+          await supabase.from('program_enrollments').update({ trial_completed: true })
+            .eq('user_id', session.user.id).eq('program_code', 'relationship_grief_v1');
+        }
+      }
 
-      {/* Mood */}
-      <section className="bg-white p-6 rounded-xl shadow mb-8 text-center">
-        <h2 className="text-lg font-semibold mb-4">How do you feel?</h2>
-        <div className="flex justify-center gap-4">
-          {["😃", "🙂", "😐", "😔", "😭"].map((m) => (
-            <button
-              key={m}
-              onClick={() => logMood(m)}
-              className={`text-3xl ${mood === m ? "ring-2 ring-emerald-500" : ""}`}
-            >
-              {m}
-            </button>
-          ))}
-        </div>
-        {mood && <p className="mt-2 text-emerald-600">Mood logged: {mood}</p>}
-      </section>
+      setLoading(false);
+    };
+    init();
+  }, []);
 
-      {/* Habit Notes and Actions */}
-      {currentHabit && !isHabitCompleted(currentHabit) ? (
-        <section className="bg-white p-6 rounded-xl shadow mb-8">
-          <h2 className="text-lg font-semibold mb-2">
-            Current Habit: <span className="text-emerald-600">{currentHabit.habits?.name}</span>
-          </h2>
-          <p className="text-sm text-gray-600 mb-4">
-            Stage {currentHabit.stage} • Days Completed: {dateDiffDays(currentHabit.start_date, todayISO()) + 1} / 6
-          </p>
+  // 🟢 2. DYNAMIC CONTENT LOADING (runs when day/week changes)
+  useEffect(() => {
+    if (!user || loading) return;
+    
+    const loadContent = async () => {
+      try {
+        const weekPath = `@/content/relationship-grief/week${currentWeek}/day${currentDay}.json`;
+        console.log('🔄 Loading:', weekPath); // DEBUG
+        const content = (await import(weekPath)).default as DayContent;
+        setDayContent(content);
+        setTotalCheckins(content.checkinQuestions.length);
+        console.log('✅ Loaded:', content.title); // DEBUG
+      } catch (e) {
+        console.error(`❌ Content load failed for week${currentWeek}/day${currentDay}:`, e);
+        try {
+          const fallback = (await import(`@/content/relationship-grief/week1/day1.json`)).default as DayContent;
+          setDayContent(fallback);
+          setTotalCheckins(fallback.checkinQuestions.length);
+        } catch {
+          setDayContent(null);
+          setTotalCheckins(5);
+        }
+      }
+    };
+    loadContent();
+  }, [currentWeek, currentDay, user, loading]);
 
-          <textarea
-            value={note}
-            onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) => setNote(e.target.value)}
-            placeholder="Write your reflection or short note..."
-            className="w-full border rounded p-2 mb-4"
-          />
+  // Loading states
+  if (loading) {
+    return <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-amber-50 via-orange-50 to-amber-100">
+      <motion.div animate={{ rotate: 360 }} transition={{ duration: 1, repeat: Infinity, ease: "linear" }} 
+        className="w-16 h-16 border-4 border-amber-200 border-t-amber-500 rounded-full" />
+    </div>;
+  }
 
-          <div className="flex gap-4 mb-4">
-            <button className="px-4 py-2 bg-emerald-500 text-white rounded" onClick={() => handleSaveNote(true)}>
-              + Credit
-            </button>
-            <button className="px-4 py-2 bg-red-500 text-white rounded" onClick={() => handleSaveNote(false)}>
-              + Debit
-            </button>
-          </div>
+  if (!user || !dayContent) {
+    return <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-amber-50 via-orange-50 to-amber-100">
+      <div className="text-center p-8">
+        <h2 className="text-2xl font-bold text-gray-800 mb-4">Loading your program...</h2>
+        <p className="text-gray-600">Please wait while we prepare your personalized journey.</p>
+      </div>
+    </div>;
+  }
 
-          <p className="mb-4 text-sm text-slate-500">
-            Todays totals — Credits: <strong>{todayCredits}</strong> | Debits: <strong>{todayDebits}</strong>
-          </p>
+  // 🟢 3. DYNAMIC FORM SUBMIT (uses current day/week)
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setSubmitting(true);
+    
+    console.log('🔥 SAVING for Week', currentWeek, 'Day', currentDay, formData);
 
-          <ul className="space-y-2">
-          {Array.isArray(dailyEntries) &&
-          dailyEntries
-          .filter(
-          (entry): entry is DailyEntryRow =>
-          entry !== null && entry.user_habit_id === currentHabit?.id
-          )
-          .slice(0, 6)
-          .map((entry: DailyEntryRow) => {
-          const timeStr =
-          hasEntryTime(entry) && entry.entry_time
-            ? entry.entry_time
-            : String(entry["created_at"] ?? ""); // 👈 use bracket access instead of dot
+    try {
+      const { error: checkinError, data: savedCheckin } = await supabase
+        .from('daily_checkins')
+        .upsert({
+          user_id: user.id,
+          program_code: 'relationship_grief_v1',
+          week: currentWeek,        // 🆕 DYNAMIC
+          day_number: currentDay,   // 🆕 DYNAMIC
+          ...formData,              // 🆕 ALL form fields
+        });
 
-          return (
-          <li
-            key={entry.id}
-            className="p-3 border rounded bg-gray-50 flex justify-between"
-          >
-            <div>
-              <p className="text-sm text-gray-800">
-                {entry.note ?? "(Mood / empty note)"}
-              </p>
-              <p className="text-xs text-gray-500">
-                {timeStr ? new Date(timeStr).toLocaleString() : ""}
-              </p>
+      console.log('📊 SAVED:', { checkinError, savedCheckin });
+
+      if (checkinError) {
+        console.error('❌ ERROR:', checkinError);
+        alert(`❌ Save failed: ${checkinError.message}`);
+        setSubmitting(false);
+        return;
+      }
+
+      setSubmitting(false);
+      alert('✅ Check-in saved perfectly!');
+      setFormData({});
+
+      // Reload progress for current week
+      const { data: newProgress } = await supabase
+        .from('weekly_progress')
+        .select('checkins_completed')
+        .eq('user_id', user.id)
+        .eq('week', currentWeek)
+        .single();
+      setCheckinsCompleted(newProgress?.checkins_completed || 0);
+
+      // AI for premium
+      if (isPaidUser && savedCheckin?.[0]) {
+        setGeneratingInsight(true);
+        try {
+          const { analyzeCheckin } = await import('@/lib/ai-insights');
+          const insight = await analyzeCheckin(savedCheckin[0]);
+          setAiInsight(insight);
+        } catch (e) {
+          console.error('AI failed:', e);
+        }
+        setGeneratingInsight(false);
+      }
+    } catch (error) {
+      console.error('💥 ERROR:', error);
+      alert('💥 Check console');
+      setSubmitting(false);
+    }
+  };
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-amber-50 via-orange-50 to-amber-100 py-12">
+      <div className="max-w-4xl mx-auto space-y-12 px-6">
+        {/* Welcome */}
+        <motion.div initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} className="bg-white/95 backdrop-blur-xl rounded-3xl p-12 shadow-2xl border border-amber-100/50">
+          <div className="text-center">
+            <h1 className="text-4xl md:text-5xl font-light text-gray-900 mb-4 tracking-tight">
+              Welcome back, <span className="font-bold bg-gradient-to-r from-amber-600 to-amber-700 bg-clip-text text-transparent">{displayName}</span>!
+            </h1>
+
+            {/* 🆕 DYNAMIC DAY NAVIGATION */}
+            <div className="flex items-center justify-center gap-4 mb-8">
+              <button 
+                onClick={() => setCurrentDay(Math.max(1, currentDay-1))}
+                disabled={currentDay === 1}
+                className="px-6 py-3 bg-amber-100 hover:bg-amber-200 disabled:opacity-50 text-lg font-bold rounded-xl shadow-md transition-all"
+              >
+                ← Previous
+              </button>
+              
+              <div className="text-3xl font-bold bg-gradient-to-r from-amber-600 to-amber-700 bg-clip-text text-transparent drop-shadow-lg">
+                Week {currentWeek} • Day {currentDay}
+              </div>
+              
+              <button 
+                onClick={() => setCurrentDay(currentDay+1)}
+                className="px-6 py-3 bg-amber-100 hover:bg-amber-200 text-lg font-bold rounded-xl shadow-md transition-all"
+              >
+                Next →
+              </button>
             </div>
-            <span
-              className={`font-semibold ${
-                (entry.credits ?? 0) > 0
-                  ? "text-green-600"
-                  : (entry.debits ?? 0) > 0
-                  ? "text-red-600"
-                  : ""
-              }`}
-            >
-              {(entry.credits ?? 0) > 0
-                ? `+${entry.credits}`
-                : (entry.debits ?? 0) > 0
-                ? `-${entry.debits}`
-                : ""}
-            </span>
-          </li>
-        );
-      })}
-    </ul>
 
-
-
-        </section>
-      ) : (
-        currentHabit && (
-          <section className="bg-white p-6 rounded-xl shadow mb-8 text-center text-gray-600">
-            <p>This habit is complete. Please select a new habit to continue logging.</p>
-          </section>
-        )
-      )}
-
-      {/* Remaining UI unchanged (verse modal, reflection trigger, stages, etc.) */}
-
-      {/* Verse Reflection Modal */}
-      {showModal && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-          <motion.div
-            initial={{ opacity: 0, scale: 0.95 }}
-            animate={{ opacity: 1, scale: 1 }}
-            exit={{ opacity: 0, scale: 0.9 }}
-            transition={{ duration: 0.3 }}
-            className="bg-white max-w-lg w-full rounded-2xl p-6 shadow-xl relative"
-          >
-            <h3 className="text-2xl font-bold mb-3 text-slate-800 flex items-center">🌿 Reflection Verse</h3>
-            <div className="mb-6">
-              <p className="italic text-sm text-gray-500 mb-2">Today&apos;s Verse</p>
-              <motion.div className="text-gray-700 leading-relaxed">
-                {verse?.original_verse || "Loading..."}
+            <div className="text-xl text-gray-600 mb-8">
+              Check-ins: <span className="font-bold text-amber-600">{checkinsCompleted}/{totalCheckins}</span>
+            </div>
+            
+            {/* Trial Status - CLEANED UP */}
+            {isTrialActive ? (
+              <motion.div initial={{ scale: 0.9, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="bg-gradient-to-r from-emerald-500 to-emerald-600 text-white p-6 rounded-2xl mb-8 shadow-xl">
+                <div className="flex items-center justify-center gap-4">
+                  <span className="text-2xl">🎁</span>
+                  <div><div className="text-xl font-bold">Trial Active!</div><div className="text-lg">{trialDaysLeft} days left</div></div>
+                </div>
               </motion.div>
-              <motion.div className="text-gray-700 leading-relaxed">
-                {verse?.text}
+            ) : !isPaidUser ? (
+              <motion.div initial={{ scale: 0.9, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="bg-gradient-to-r from-amber-500 to-amber-600 text-white p-6 rounded-2xl mb-8 border-l-8 border-yellow-300 shadow-xl">
+                <div className="flex items-center justify-between">
+                  <div><h3 className="text-xl font-bold">⚠️ Trial Ended</h3><p>Unlock AI Coach + Full Program</p></div>
+                  <a href="https://rzp.io/l/ecyMsOfAA4" target="_blank" rel="noopener noreferrer" className="bg-white text-amber-700 px-6 py-3 font-bold rounded-xl shadow-lg">Upgrade ₹999</a>
+                </div>
               </motion.div>
-              <motion.div className="text-gray-700 leading-relaxed italics">
-                <p>Source-</p>{verse?.source}
+            ) : (
+              <motion.div initial={{ scale: 0.9, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="bg-gradient-to-r from-amber-500 to-amber-600 text-white p-6 rounded-2xl mb-8 shadow-xl">
+                <div className="flex items-center justify-center gap-4">
+                  <span className="text-2xl">👑</span>
+                  <div className="text-center"><div className="text-xl font-bold">Premium + AI Coach</div></div>
+                </div>
               </motion.div>
-              {verse?.meaning && (
-                <motion.div className="text-sm text-purple-700 mt-3 border-l-4 border-purple-300 pl-3 italic">
-                  {verse.meaning}
-                </motion.div>
+            )}
+
+            {/* Buttons */}
+            <div className="inline-flex gap-4 flex-col sm:flex-row justify-center">
+              {!isPaidUser && (
+                <a href="https://rzp.io/l/ecyMsOfAA4" target="_blank" rel="noopener noreferrer" className="group relative px-8 py-4 bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-lg font-bold text-white rounded-2xl shadow-2xl hover:shadow-3xl transform hover:-translate-y-1 transition-all duration-300 overflow-hidden">
+                  <span className="relative z-10">{isTrialActive ? '💎 Upgrade Full Program' : '💳 Unlock AI Coach'}<br className="sm:hidden" /><span className="text-sm">₹999 Lifetime</span></span>
+                  <div className="absolute inset-0 bg-white/30 blur opacity-0 group-hover:opacity-100 transition-all duration-300" />
+                </a>
               )}
+              <Link href="/" className="px-8 py-4 border-2 border-amber-300 text-lg font-semibold text-amber-700 bg-white/90 backdrop-blur-xl rounded-2xl hover:bg-amber-50 shadow-xl hover:shadow-2xl transition-all duration-300">← Back to Home</Link>
             </div>
+          </div>
+        </motion.div>
 
-            <div className="flex items-center justify-between mb-4">
-              <p className="text-sm text-gray-500">
-                Time Remaining:{" "}
-                <span className="font-semibold text-slate-800">
-                  {Math.floor(timerSec / 60)}:{String(timerSec % 60).padStart(2, "0")}
-                </span>
-              </p>
-              <p className="text-xs text-emerald-600">Stay present for 6 minutes 🌸</p>
-            </div>
+        {/* Lesson */}
+        <motion.div initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }} className="bg-white/95 backdrop-blur-xl rounded-3xl p-10 shadow-2xl border border-amber-100/50">
+          <h2 className="text-3xl font-bold text-gray-900 mb-8 flex items-center gap-3 tracking-tight">📖 {dayContent.title}</h2>
+          <p className="text-xl text-gray-700 leading-relaxed max-w-3xl">{dayContent.lesson}</p>
+        </motion.div>
 
-            <div className="flex justify-end gap-3">
-              <button
-                onClick={() => {
-                  setShowModal(false);
-                  if (timerRef.current) {
-                    window.clearInterval(timerRef.current);
-                    timerRef.current = null;
-                  }
-                }}
-                className="px-4 py-2 rounded-lg bg-gray-200 hover:bg-gray-300"
-              >
-                Close
-              </button>
-              <button
-                disabled={!canClaim}
-                onClick={claimReflectionCredits}
-                className={`px-4 py-2 rounded-lg font-semibold shadow ${
-                  canClaim ? "bg-emerald-600 hover:bg-emerald-700 text-white" : "bg-gray-400 text-white cursor-not-allowed"
-                }`}
-              >
-                {canClaim ? "✅ Claim +6 Credits" : "⏳ Reflecting..."}
-              </button>
-            </div>
-          </motion.div>
-        </div>
-      )}
-
-      {/* Verse Reflection Trigger */}
-      <section className="bg-white p-6 rounded-xl shadow mb-8 text-center">
-        <h2 className="text-lg font-semibold mb-3">🌿 Daily Reflection</h2>
-        <button
-          onClick={() => {
-            setShowModal(true);
-            setTimerSec(360);
-            setCanClaim(false);
-            if (timerRef.current) window.clearInterval(timerRef.current);
-            timerRef.current = window.setInterval(() => {
-              setTimerSec((prev) => {
-                if (prev <= 1) {
-                  if (timerRef.current) {
-                    window.clearInterval(timerRef.current);
-                    timerRef.current = null;
-                  }
-                  setCanClaim(true);
-                  return 0;
-                }
-                return prev - 1;
-              });
-            }, 1000);
-          }}
-          className="px-6 py-2 rounded-lg bg-indigo-600 text-white hover:bg-indigo-700"
-        >
-          Start 6-Minute Reflection
-        </button>
-      </section>
-
-
-      {/* Stages */}
-      {[1, 2, 3].map((stage, idx) => {
-        const isUnlocked = stage <= unlockedStage;
-        return (
-          <motion.div
-            key={stage}
-            initial={{ opacity: 0, x: idx % 2 === 0 ? -50 : 50 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.6 }}
-            className={`mb-6 p-6 rounded-xl shadow ${isUnlocked ? "bg-gradient-to-r from-indigo-100 via-purple-100 to-pink-100" : "bg-slate-100 opacity-60"}`}
-          >
-            <h3 className="font-bold text-lg mb-4">
-              Stage {stage} {isUnlocked ? "" : "🔒"}
-            </h3>
-            <div className="grid sm:grid-cols-2 gap-4">
-              {habits
-                .filter((h) => h.stage === stage)
-                .map((habit) => {
-                  const userHabit = userHabits.find((uh) => uh.habit_id === habit.id && uh.is_active !== false);
-                  const daysDone = userHabit ? dateDiffDays(userHabit.start_date, todayISO()) + 1 : 0;
-                  const locked = userHabit && (daysDone > 6 || userHabit.is_active === false);
-                  return (
-                    <div
-                      key={habit.id}
-                      onClick={() => !locked && isUnlocked && lockHabit(habit)}
-                      className={`p-4 rounded-lg border ${
-                        isUnlocked
-                          ? locked
-                            ? "cursor-not-allowed opacity-50"
-                            : "cursor-pointer hover:bg-emerald-50"
-                          : "cursor-not-allowed opacity-60"
-                      }`}
-                    >
-                      <p className="font-medium">{habit.name}</p>
-                      <p className="text-sm text-slate-500">{habit.description}</p>
-                      {selectedHabitId === habit.id && <p className="text-xs text-emerald-600">✔ Selected</p>}
-                      {locked && <p className="text-xs text-red-500">Locked / Completed</p>}
+        {/* Check-in Form */}
+        <motion.div initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }} className="bg-white/95 backdrop-blur-xl rounded-3xl p-10 shadow-2xl border border-amber-100/50">
+          <h2 className="text-3xl font-bold text-gray-900 mb-12 text-center tracking-tight">📊 Daily Check-in</h2>
+          
+          <form onSubmit={handleSubmit} className="space-y-8">
+            {dayContent.checkinQuestions.map((q, index) => (
+              <motion.div key={q.key} initial={{ opacity: 0, x: -30 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.1 * index }} className="space-y-4 p-8 bg-gradient-to-r from-amber-50/50 to-orange-50/50 rounded-2xl border border-amber-200/50">
+                <label className="block text-xl font-semibold text-gray-900">{q.label}</label>
+                {q.type === 'scale' ? (
+                  <div className="space-y-4">
+                    <input 
+                      type="range" 
+                      min={q.min || 0} 
+                      max={q.max || 10} 
+                      value={formData[q.key] || ''} 
+                      onChange={(e) => setFormData({...formData, [q.key]: +e.target.value})}
+                      className="w-full h-3 accent-amber-500 bg-gray-300 rounded-full shadow-lg" 
+                    />
+                    <div className="flex justify-between text-lg font-bold text-amber-600">
+                      <span>{q.min || 0}</span>
+                      <span>{formData[q.key] || 0}</span>
+                      <span>{q.max || 10}</span>
                     </div>
-                  );
-                })}
-            </div>
-          </motion.div>
-        );
-      })}
-    </main>
+                  </div>
+                ) : (
+                  <textarea 
+                    value={formData[q.key] || ''} 
+                    onChange={(e) => setFormData({...formData, [q.key]: e.target.value})}
+                    className="w-full p-6 text-lg border-2 border-gray-200 rounded-2xl focus:ring-4 focus:ring-amber-200 focus:border-amber-400 resize-vertical min-h-[120px] shadow-lg" 
+                    placeholder="Share your thoughts..."
+                  />
+                )}
+              </motion.div>
+            ))}
+            
+            <motion.button 
+              whileHover={{ scale: 1.02 }} 
+              whileTap={{ scale: 0.98 }} 
+              type="submit" 
+              disabled={submitting} 
+              className="w-full bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-white text-xl font-bold py-8 px-12 rounded-3xl shadow-3xl hover:shadow-4xl disabled:opacity-50 transition-all duration-300"
+            >
+              {submitting ? '🎯 Saving...' : '✅ Save Check-in'}
+            </motion.button>
+          </form>
+
+          {/* AI Panel - Premium Only */}
+          {isPaidUser && (
+            <motion.div initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} className="mt-12 bg-white/95 backdrop-blur-xl rounded-3xl p-12 shadow-2xl border border-amber-100/50 relative overflow-hidden">
+              <div className="absolute inset-0 bg-gradient-to-r from-amber-500/5 to-orange-500/5" />
+              <div className="relative z-10">
+                <div className="flex items-center gap-4 mb-8">
+                  <div className="w-16 h-16 bg-gradient-to-r from-amber-500 to-amber-600 rounded-2xl flex items-center justify-center text-white text-2xl font-bold shadow-2xl">🤖</div>
+                  <div>
+                    <h3 className="text-3xl font-bold text-gray-900 mb-1 tracking-tight">Your AI Wisdom Coach</h3>
+                    <p className="text-xl text-amber-700 font-semibold">Gita + Psychology</p>
+                  </div>
+                </div>
+
+                {generatingInsight ? (
+                  <div className="text-center py-12">
+                    <div className="w-20 h-20 border-4 border-amber-200 border-t-amber-500 rounded-full mx-auto mb-4 animate-spin" />
+                    <p className="text-xl text-gray-600">Analyzing with ancient wisdom...</p>
+                  </div>
+                ) : aiInsight ? (
+                  <div className="grid lg:grid-cols-2 gap-8">
+                    <div className="bg-gradient-to-b from-amber-500/10 p-8 rounded-2xl border border-amber-200/50">
+                      <h4 className="text-xl font-semibold text-gray-900 mb-4 tracking-tight">📖 Gita Wisdom</h4>
+                      <p className="text-lg text-gray-800 italic">"{aiInsight.gita_insight}"</p>
+                    </div>
+                    <div>
+                      <div className="bg-gradient-to-b from-emerald-500/10 p-6 rounded-2xl border border-emerald-200/50 mb-4">
+                        <h5 className="font-semibold text-gray-900 mb-2">🧠 Psychology</h5>
+                        <p className="text-lg text-gray-800">{aiInsight.psychology_nudge}</p>
+                      </div>
+                      <div className="bg-gradient-to-b from-blue-500/10 p-6 rounded-2xl border border-blue-200/50 mb-4">
+                        <h5 className="font-semibold text-gray-900 mb-2">🎯 Tomorrow</h5>
+                        <p className="text-lg font-semibold text-blue-900">{aiInsight.actionable_step}</p>
+                      </div>
+                      <div className="bg-gradient-to-r from-amber-500/20 p-6 rounded-2xl text-center">
+                        <p className="text-xl font-bold text-gray-900 bg-gradient-to-r from-amber-600 to-amber-700 bg-clip-text text-transparent">{aiInsight.encouragement}</p>
+                      </div>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="text-center py-16 border-2 border-dashed border-amber-300 rounded-3xl p-12 cursor-pointer hover:border-amber-400 transition-all">
+                    <div className="text-6xl mb-6 hover:scale-110 transition-transform">✨</div>
+                    <h4 className="text-2xl font-bold text-gray-700 mb-4">Complete check-in</h4>
+                    <p className="text-lg text-amber-600 font-semibold">Unlock your personalized wisdom</p>
+                  </div>
+                )}
+              </div>
+            </motion.div>
+          )}
+        </motion.div>
+      </div>
+    </div>
   );
 }
+
+export const dynamic = 'force-dynamic';
 
