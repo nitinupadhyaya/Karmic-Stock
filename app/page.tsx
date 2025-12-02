@@ -392,8 +392,7 @@ export default function Home() {
             </Link>
           </div>
               <p className="mt-6 text-sm opacity-90 max-w-lg mx-auto leading-relaxed">
-                * We offer supportive guidance and are not a substitute for clinical therapy. </br>
-                  For serious concerns please seek professional help or directly message us.
+                * We offer supportive guidance and are not a substitute for clinical therapy.
               </p>
             </motion.div>
           </div>
