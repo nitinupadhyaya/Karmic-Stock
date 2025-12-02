@@ -350,6 +350,47 @@ export default function Home() {
         </div>
       </section>
 
+       {/* CTA Section */}
+        <section id="join" className="py-20 px-6 md:px-12 bg-gradient-to-r from-amber-500 to-amber-600 text-white">
+          <div className="max-w-3xl mx-auto text-center">
+            <motion.h2 
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              className="text-3xl md:text-4xl font-light mb-6"
+            >
+              Ready for Relief?
+            </motion.h2>
+            <motion.p 
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.2 }}
+              className="text-lg mb-10 max-w-xl mx-auto leading-relaxed"
+            >
+              8-week program. Lifetime access. Money-back guarantee if not satisfied after Week 2.
+            </motion.p>
+            <motion.div 
+              initial={{ opacity: 0, scale: 0.9 }}
+              whileInView={{ opacity: 1, scale: 1 }}
+              transition={{ delay: 0.4 }}
+            >
+                  
+              <div className="bg-white/20 backdrop-blur-sm rounded-xl p-8 max-w-sm mx-auto">
+            <Link
+              href="/auth"
+              className="px-6 py-3 bg-amber-500 hover:bg-amber-600 text-white font-medium rounded-xl shadow-lg hover:shadow-xl transition-all duration-300"
+            >
+              Pay ₹999 → Start Today
+                
+            </Link>
+          </div>
+              <p className="mt-6 text-sm opacity-90 max-w-lg mx-auto leading-relaxed">
+                * We offer supportive guidance and are not a substitute for clinical therapy. </br>
+                  For serious concerns please seek professional help or directly message us.
+              </p>
+            </motion.div>
+          </div>
+        </section>
+
     </main>
   );
 }
