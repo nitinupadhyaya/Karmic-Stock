@@ -1,0 +1,74 @@
+<svg width="200" height="200" viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- Background Glow -->
+  <defs>
+    <radialGradient id="glowBg" cx="50%" cy="50%" r="60%">
+      <stop offset="0%" stop-color="#FCD34D" stop-opacity="0.4"/>
+      <stop offset="70%" stop-color="#F59E0B" stop-opacity="0.2"/>
+      <stop offset="100%" stop-color="#D97706" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  
+  <!-- Main Background Circle -->
+  <circle cx="100" cy="100" r="85" fill="url(#glowBg)" opacity="0.6"/>
+  
+  <!-- Outer Golden Ring -->
+  <circle cx="100" cy="100" r="78" stroke="#FCD34D" stroke-width="4" stroke-linecap="round" fill="none" stroke-linejoin="round"/>
+  <circle cx="100" cy="100" r="78" stroke="#F59E0B" stroke-width="2" stroke-linecap="round" fill="none" opacity="0.8"/>
+  
+  <!-- Inner Rose Ring -->
+  <circle cx="100" cy="100" r="58" stroke="#EC4899" stroke-width="3" stroke-linecap="round" fill="none" stroke-linejoin="round"/>
+  <circle cx="100" cy="100" r="58" stroke="#F472B6" stroke-width="1.5" stroke-linecap="round" fill="none" opacity="0.9"/>
+  
+  <!-- Premium RL Monogram -->
+  <g filter="url(#textGlow)">
+    <!-- Main Badge -->
+    <circle cx="100" cy="100" r="38" fill="url(#badgeGradient)"/>
+    
+    <!-- RL Text - Ultra Bold -->
+    <text x="100" y="95" text-anchor="middle" font-family="'Playfair Display', serif" font-weight="900" font-size="48" fill="#1F2937" letter-spacing="-0.5">R</text>
+    <text x="100" y="108" text-anchor="middle" font-family="'Playfair Display', serif" font-weight="900" font-size="48" fill="#1F2937" letter-spacing="1">L</text>
+    
+    <!-- Subtle Inner Glow -->
+    <circle cx="100" cy="100" r="42" fill="url(#innerGlow)" opacity="0.4"/>
+  </g>
+  
+  <!-- Luxury Sparkles -->
+  <g opacity="0.9">
+    <circle cx="35" cy="45" r="3.5" fill="#FCD34D">
+      <animate attributeName="opacity" values="0.9;1;0.9" dur="2s" repeatCount="indefinite"/>
+      <animateTransform attributeName="transform" type="scale" values="1;1.2;1" dur="2s" repeatCount="indefinite"/>
+    </circle>
+    <circle cx="165" cy="55" r="3" fill="#EC4899">
+      <animate attributeName="opacity" values="0.8;1;0.8" dur="2.3s" repeatCount="indefinite"/>
+      <animateTransform attributeName="transform" type="scale" values="1;1.15;1" dur="2.3s" repeatCount="indefinite"/>
+    </circle>
+    <circle cx="75" cy="165" r="2.5" fill="#F59E0B">
+      <animate attributeName="opacity" values="0.7;1;0.7" dur="1.8s" repeatCount="indefinite"/>
+    </circle>
+  </g>
+  
+  <!-- Subtle Outer Ring Accent -->
+  <circle cx="100" cy="100" r="92" stroke="#FCD34D" stroke-width="1" fill="none" opacity="0.3"/>
+  
+  <!-- Gradients & Filters -->
+  <defs>
+    <!-- Badge Gradient -->
+    <radialGradient id="badgeGradient" cx="45%" cy="45%" r="65%">
+      <stop offset="0%" stop-color="#FCD34D"/>
+      <stop offset="50%" stop-color="#F59E0B"/>
+      <stop offset="100%" stop-color="#D97706"/>
+    </radialGradient>
+    
+    <!-- Inner Glow -->
+    <radialGradient id="innerGlow" cx="50%" cy="50%" r="55%">
+      <stop offset="0%" stop-color="#FCD34D" stop-opacity="0.6"/>
+      <stop offset="100%" stop-color="#FCD34D" stop-opacity="0"/>
+    </radialGradient>
+    
+    <!-- Text Glow Filter -->
+    <filter id="textGlow" x="-40%" y="-40%" width="180%" height="180%">
+      <feDropShadow dx="0" dy="2" stdDeviation="2" flood-color="#F59E0B" flood-opacity="0.4"/>
+      <feDropShadow dx="0" dy="1" stdDeviation="1" flood-color="#FCD34D" flood-opacity="0.6"/>
+    </filter>
+  </defs>
+</svg>
