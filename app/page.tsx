@@ -182,7 +182,7 @@ export default function Home() {
                   <div className="pt-4 lg:pt-6 border-t-2 border-amber-100/50">
                     <div className="bg-gradient-to-r from-slate-100/70 to-slate-200/50 p-4 lg:p-5 xl:p-6 rounded-2xl lg:rounded-3xl backdrop-blur-xl border border-slate-200/50 shadow-inner">
                       <p className="text-xs md:text-sm lg:text-base text-slate-700 italic text-center leading-relaxed font-serif mb-2.5 lg:mb-3">
-                        "Week 1 was pure magic. The AI insights felt like having a therapist who actually understands Indian psychology plus modern science."
+                        Week 1 was pure magic. The AI insights felt like having a therapist who actually understands Indian psychology plus modern science.
                       </p>
                       <p className="text-center text-[11px] md:text-xs lg:text-sm font-semibold text-slate-600 tracking-wide uppercase">
                         Priya S. • Software Engineer • Week 1 Complete
@@ -266,7 +266,7 @@ export default function Home() {
                   Gita Non-Attachment
                 </h3>
                 <p className="text-lg text-slate-600 mb-6 leading-relaxed">
-                  "Perform action without attachment" (Gita 2.47). Daily wisdom helps you reframe pain and reduce obsessive thinking.
+                  Perform action without attachment- (Gita 2.47). Daily wisdom helps you reframe pain and reduce obsessive thinking.
                 </p>
                 <div className="text-amber-700 font-bold text-sm uppercase tracking-wider">
                   Used by most users daily
