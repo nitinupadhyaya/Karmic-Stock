@@ -19,10 +19,45 @@ interface DayContent {
   }>;
 }
 
+
+
 const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
   process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
 );
+
+type FormValue = string | number | undefined;
+type FormData = Record<string, FormValue>;
+
+
+// Explicit loader so Next/Vercel bundle all JSON files
+async function loadDayContent(week: number, day: number): Promise<DayContent> {
+  switch (`${week}-${day}`) {
+    // WEEK 1
+    case '1-1':
+      return (await import('@/content/relationship-grief/week1/day1.json')).default;
+    case '1-2':
+      return (await import('@/content/relationship-grief/week1/day2.json')).default;
+    case '1-3':
+      return (await import('@/content/relationship-grief/week1/day3.json')).default;
+    case '1-4':
+      return (await import('@/content/relationship-grief/week1/day4.json')).default;
+    case '1-5':
+      return (await import('@/content/relationship-grief/week1/day5.json')).default;
+    case '1-6':
+      return (await import('@/content/relationship-grief/week1/day6.json')).default;
+    case '1-7':
+      return (await import('@/content/relationship-grief/week1/day7.json')).default;
+
+    // WEEK 2
+    case '2-1':
+      return (await import('@/content/relationship-grief/week2/day1.json')).default;
+
+    // FALLBACK
+    default:
+      return (await import('@/content/relationship-grief/week1/day1.json')).default;
+  }
+}
 
 export default function Dashboard() {
   const [user, setUser] = useState<User | null>(null);    
@@ -47,6 +82,8 @@ export default function Dashboard() {
   const [currentWeek, setCurrentWeek] = useState(1);
   const [currentDay, setCurrentDay] = useState(1);
   const [totalCheckins, setTotalCheckins] = useState(0);
+
+  
 
   // INITIALIZE USER + TRIAL
   useEffect(() => {
@@ -108,19 +145,22 @@ export default function Dashboard() {
     init();
   }, []);
 
-  // DYNAMIC CONTENT LOADING
+  // DYNAMIC CONTENT LOADING (Vercel-safe)
   useEffect(() => {
     if (!user || loading) return;
 
-    const loadContent = async () => {
+    const load = async () => {
       try {
-        const weekPath = `@/content/relationship-grief/week${currentWeek}/day${currentDay}.json`;
-        const content = (await import(weekPath)).default as DayContent;
+        const content = await loadDayContent(currentWeek, currentDay);
         setDayContent(content);
         setTotalCheckins(content.checkinQuestions.length);
       } catch (e) {
+        console.error(
+          `Content load failed for week${currentWeek}/day${currentDay}:`,
+          e
+        );
         try {
-          const fallback = (await import('@/content/relationship-grief/week1/day1.json')).default as DayContent;
+          const fallback = await loadDayContent(1, 1);
           setDayContent(fallback);
           setTotalCheckins(fallback.checkinQuestions.length);
         } catch {
@@ -129,7 +169,8 @@ export default function Dashboard() {
         }
       }
     };
-    loadContent();
+
+    void load();
   }, [currentWeek, currentDay, user, loading]);
 
   if (loading) {
@@ -143,6 +184,7 @@ export default function Dashboard() {
       </div>
     );
   }
+
 
   if (!user || !dayContent) {
     return (
@@ -192,14 +234,23 @@ export default function Dashboard() {
         .single();
       setCheckinsCompleted(newProgress?.checkins_completed || 0);
 
+      // Save last seen day/week so next login resumes here
+      await supabase.from('user_progress').upsert({
+        user_id: user.id,
+        program_code: 'relationship_grief_v1',
+        current_week: currentWeek,
+        current_day: currentDay,
+        updated_at: new Date().toISOString(),
+      });
+
       if (isPaidUser && savedCheckin?.[0]) {
         setGeneratingInsight(true);
         try {
           const { analyzeCheckin } = await import('@/lib/ai-insights');
           const insight = await analyzeCheckin(savedCheckin[0]);
           setAiInsight(insight);
-        } catch (e) {
-          console.error('AI failed:', e);
+        } catch (err) {
+          console.error('AI failed:', err);
         }
         setGeneratingInsight(false);
       }
@@ -207,6 +258,23 @@ export default function Dashboard() {
       console.error(error);
       alert('Something went wrong. Please try again.');
       setSubmitting(false);
+    }
+  };
+
+  // NEXT / PREV handlers (still purely client state; progress save happens on submit)
+  const goPrevDay = () => {
+    setCurrentDay((prev) => Math.max(1, prev - 1));
+  };
+
+  const goNextDay = () => {
+    // simple cap: week1 has 7 days, week2 only day1 right now
+    if (currentWeek === 1 && currentDay < 7) {
+      setCurrentDay((prev) => prev + 1);
+    } else if (currentWeek === 1 && currentDay === 7) {
+      setCurrentWeek(2);
+      setCurrentDay(1);
+    } else {
+      // no further content yet
     }
   };
 
@@ -538,6 +606,5 @@ export default function Dashboard() {
 }
 
 export const dynamic = 'force-dynamic';
-
 
 
