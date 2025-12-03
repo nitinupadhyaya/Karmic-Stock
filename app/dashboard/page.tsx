@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
-import { createClient } from '@supabase/supabase-js';
+import { createClient, type User } from '@supabase/supabase-js';
 import Link from 'next/link';
 import { AIInsight } from '@/lib/ai-insights';
 
@@ -25,10 +25,17 @@ const supabase = createClient(
 );
 
 export default function Dashboard() {
-  const [user, setUser] = useState<any>(null);
+  const [user, setUser] = useState<User | null>(null);    
   const [displayName, setDisplayName] = useState('User');
   const [dayContent, setDayContent] = useState<DayContent | null>(null);
-  const [formData, setFormData] = useState<Record<string, any>>({});
+  //const [formData, setFormData] = useState<Record<string, any>>({});
+  
+  type FormValue = string | number | undefined;
+  type FormData = Record<string, FormValue>;
+
+  const [formData, setFormData] = useState<FormData>({} as FormData);
+ 
+
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [checkinsCompleted, setCheckinsCompleted] = useState(0);
@@ -531,5 +538,6 @@ export default function Dashboard() {
 }
 
 export const dynamic = 'force-dynamic';
+
 
 
