@@ -4,10 +4,21 @@ import { motion } from 'framer-motion';
 import Link from 'next/link';
 import { ArrowRightIcon, CheckCircleIcon } from '@heroicons/react/24/outline';
 
+
+
 export default function Home() {
+  const text = "Invest in Emotions-Blending Indian wisdom with Modern Psychology for your emotional growth";
+  //const text2 = "Blending Indian wisdom with Modern Psychology for your emotional growth";
+
   return (
     <div className="min-h-screen bg-gradient-to-br from-amber-50/80 via-white to-rose-50/30 overflow-x-hidden">
       {/* HERO SECTION */}
+      {/* Trust line   */}
+
+          <p className="text-center text-3xl md:text-5xl font-bold text-amber-600 mb-10 md:mb-14 tracking-tight">
+           {text}
+          </p>
+        
       <section className="min-h-[85vh] lg:min-h-[88vh] max-h-screen relative overflow-hidden">
         {/* Background Elements */}
         <div className="absolute inset-0">
@@ -17,13 +28,8 @@ export default function Home() {
         </div>
 
         <div className="relative max-w-7xl mx-auto px-4 lg:px-6 py-14 lg:py-20 xl:py-24 h-full">
-          {/* Trust line */}
-          <p className="text-center text-3xl md:text-5xl font-bold text-amber-500 mb-10 md:mb-14 tracking-tight">
-            Blending ancient Indian wisdom with modern psychology for grief recovery.
-        </p>
-
-
-          <div className="grid lg:grid-cols-2 items-stretch gap-8 lg:gap-12 h-full">
+          
+          <div className="grid lg:grid-cols-2 items-stretch gap-8 overflow-y-auto lg:gap-12 h-full">
             {/* LEFT: Hero Copy */}
             <motion.div
               initial={{ opacity: 0, x: -60 }}
@@ -34,15 +40,15 @@ export default function Home() {
               <div className="inline-flex items-center px-4 lg:px-5 py-2 lg:py-2.5 rounded-full bg-white/95 backdrop-blur-xl border border-amber-100/50 shadow-xl hover:shadow-2xl transition-all duration-300">
                 <span className="w-2 h-2 lg:w-2.5 lg:h-2.5 bg-gradient-to-r from-emerald-400 to-emerald-500 rounded-full mr-2 lg:mr-3 animate-ping" />
                 <span className="text-xs lg:text-sm font-semibold uppercase tracking-widest text-amber-800 font-serif">
-                  8-Week Heartbreak Recovery Lab • 92% Success Rate
+                  8-Week No Contact Companion
                 </span>
               </div>
 
               <div className="space-y-4 lg:space-y-6">
                 <h1 className="font-serif text-4xl md:text-5xl lg:text-[4.5rem] xl:text-6xl 2xl:text-7xl leading-[0.92] text-slate-900 tracking-tight">
-                  End Breakup Pain
+                  Overcome Breakup Pain
                   <span className="block bg-gradient-to-r from-amber-600 via-orange-500 to-rose-500 bg-clip-text text-transparent font-black -mb-1 lg:-mb-2">
-                    in 56 Days
+                    in just 28 days
                   </span>
                 </h1>
                 <p className="text-lg md:text-xl lg:text-xl xl:text-2xl text-slate-700 font-medium leading-relaxed max-w-xl">
@@ -83,16 +89,18 @@ export default function Home() {
                 <div className="flex flex-wrap items-center gap-3 lg:gap-4 text-xs lg:text-sm text-amber-800 font-semibold">
                   <span className="flex items-center gap-1.5 lg:gap-2">
                     <CheckCircleIcon className="w-4 h-4 lg:w-5 lg:h-5 text-emerald-500" />
-                    12 min/day commitment
+                    12 min daily commitment
                   </span>
                   <span className="flex items-center gap-1.5 lg:gap-2">
                     <CheckCircleIcon className="w-4 h-4 lg:w-5 lg:h-5 text-emerald-500" />
-                    Cancel anytime
+                    Rooted in Indian Knowledge Systems and Psychology
                   </span>
+                  
                   <span className="flex items-center gap-1.5 lg:gap-2">
                     <CheckCircleIcon className="w-4 h-4 lg:w-5 lg:h-5 text-emerald-500" />
-                    92% complete program
+                    From grief to clarity
                   </span>
+                  
                 </div>
               </motion.div>
             </motion.div>
@@ -104,8 +112,8 @@ export default function Home() {
               transition={{ duration: 0.9, delay: 0.2 }}
               className="relative lg:pl-6 w-full h-full flex items-center justify-center lg:justify-start p-4"
             >
-              <div className="group relative bg-white/95 backdrop-blur-3xl border-2 border-amber-100/60 shadow-2xl rounded-3xl lg:rounded-4xl p-6 lg:p-8 xl:p-10 w-full max-w-xs lg:max-w-sm xl:max-w-md mx-auto lg:mx-0 max-h-[78vh] overflow-y-auto hover:shadow-4xl hover:-translate-y-3 transition-all duration-1000">
-                <div className="absolute inset-0 bg-gradient-to-br from-amber-50/60 via-white/80 to-rose-50/40 opacity-0 group-hover:opacity-100 transition-opacity duration-1000" />
+              <div className="group relative bg-white/95 backdrop-blur-3xl border-2 border-amber-100/60 shadow-2xl rounded-3xl lg:rounded-4xl p-6 lg:p-8 xl:p-10 w-full max-w-xs lg:max-w-sm xl:max-w-md mx-auto lg:mx-0 max-h-[78vh] hover:shadow-4xl hover:-translate-y-3 transition-all duration-1000">
+                <div className="absolute inset-0 bg-gradient-to-br from-amber-50/60 via-white/80 to-rose-50/40 opacity-0 overflow-y-auto group-hover:opacity-100 transition-opacity duration-1000" />
 
                 <div className="relative z-20 space-y-6 lg:space-y-7">
                   {/* Header */}
@@ -174,7 +182,7 @@ export default function Home() {
                   <div className="pt-4 lg:pt-6 border-t-2 border-amber-100/50">
                     <div className="bg-gradient-to-r from-slate-100/70 to-slate-200/50 p-4 lg:p-5 xl:p-6 rounded-2xl lg:rounded-3xl backdrop-blur-xl border border-slate-200/50 shadow-inner">
                       <p className="text-xs md:text-sm lg:text-base text-slate-700 italic text-center leading-relaxed font-serif mb-2.5 lg:mb-3">
-                        Week 1 was pure magic. The AI insights felt like having a therapist who actually understands Indian psychology plus modern science.
+                        "Week 1 was pure magic. The AI insights felt like having a therapist who actually understands Indian psychology plus modern science."
                       </p>
                       <p className="text-center text-[11px] md:text-xs lg:text-sm font-semibold text-slate-600 tracking-wide uppercase">
                         Priya S. • Software Engineer • Week 1 Complete
@@ -258,7 +266,7 @@ export default function Home() {
                   Gita Non-Attachment
                 </h3>
                 <p className="text-lg text-slate-600 mb-6 leading-relaxed">
-                  Perform action without attachment- (Gita 2.47). Daily wisdom helps you reframe pain and reduce obsessive thinking.
+                  "Perform action without attachment" (Gita 2.47). Daily wisdom helps you reframe pain and reduce obsessive thinking.
                 </p>
                 <div className="text-amber-700 font-bold text-sm uppercase tracking-wider">
                   Used by most users daily
@@ -402,23 +410,26 @@ export default function Home() {
           </motion.div>
 
 
-            {/* Add More Investors Here */}
+            {/* Add More Investors Here 
             <div className="md:col-span-2 lg:col-span-3 text-center py-12">
               <p className="text-lg text-slate-600 font-medium italic font-serif">
-                More angels joining daily to make healing accessible to everyone.
+                "More angels joining to make healing accessible to everyone."
               </p>
             </div>
+            */}
           </div>
         </div>
       </section>
 
-      {/* Disclaimer Footer */}
+      {/* Disclaimer Footer 
       <footer className="py-12 px-6 text-center text-gray-500 text-sm bg-white/60 border-t border-gray-100">
         <p>
           © {new Date().getFullYear()} The Relationships Lab. Fusion of Indian knowledge systems and modern psychology for emotional healing.
         </p>
       </footer>
+      */}
     </div>
   );
 }
+
 
