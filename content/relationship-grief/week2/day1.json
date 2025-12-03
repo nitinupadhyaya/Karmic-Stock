@@ -2,6 +2,39 @@
   "day": 1,
   "title": "Narrative Rewriting",
   "lesson": "Bhagavad Gita teaches us to see reality beyond illusion. Rewrite your breakup story...",
+  "checkinQuestions": [
+    {
+      "label": "Emotional pain (1-10)",
+      "key": "mood_score",
+      "type": "scale",
+      "min": 1,
+      "max": 10
+    },
+    {
+      "label": "Urge to contact ex (0-10)",
+      "key": "urge_to_contact",
+      "type": "scale",
+      "min": 0,
+      "max": 10
+    },
+    {
+      "label": "Sleep quality (1-10)",
+      "key": "sleep_quality",
+      "type": "scale",
+      "min": 1,
+      "max": 10
+    },
+    {
+      "label": "Hardest trigger today",
+      "key": "trigger_summary",
+      "type": "text"
+    },
+    {
+      "label": "One small win",
+      "key": "small_win",
+      "type": "text"
+    }
+  ],
   "activities": [
     {
       "type": "guided_meditation",
@@ -17,3 +50,5 @@
     "weekly_progress": "Your urge_to_contact dropped 40% this week!"
   }
 }
+
+
