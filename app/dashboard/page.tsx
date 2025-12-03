@@ -5,6 +5,10 @@ import { motion } from 'framer-motion';
 import { createClient, type User } from '@supabase/supabase-js';
 import Link from 'next/link';
 import { AIInsight } from '@/lib/ai-insights';
+import type { Database } from '@/types/supabase';
+
+type DailyCheckinRow = Database['public']['Tables']['daily_checkins']['Row'];
+
 
 interface DayContent {
   day: number;
@@ -140,6 +144,19 @@ export default function Dashboard() {
         }
       }
 
+       // Load last seen week/day
+      const { data: progress } = await supabase
+        .from('user_progress')
+        .select('current_week, current_day')
+        .eq('user_id', session.user.id)
+        .eq('program_code', 'relationship_grief_v1')
+        .maybeSingle();
+
+      if (progress?.current_week && progress?.current_day) {
+        setCurrentWeek(progress.current_week);
+        setCurrentDay(progress.current_day);
+      }
+
       setLoading(false);
     };
     init();
@@ -172,6 +189,30 @@ export default function Dashboard() {
 
     void load();
   }, [currentWeek, currentDay, user, loading]);
+
+  // Load stored AI insight for paid users when week/day changes
+  useEffect(() => {
+    if (!user || loading || !isPaidUser) return;
+
+    const loadInsight = async () => {
+      const { data } = await supabase
+        .from('daily_insights')
+        .select('gita_insight, psychology_nudge, actionable_step, encouragement')
+        .eq('user_id', user.id)
+        .eq('program_code', 'relationship_grief_v1')
+        .eq('week', currentWeek)
+        .eq('day_number', currentDay)
+        .maybeSingle();
+
+      if (data) {
+        setAiInsight(data as AIInsight);
+      } else {
+        setAiInsight(null);
+      }
+    };
+
+    void loadInsight();
+  }, [user, loading, isPaidUser, currentWeek, currentDay]);
 
   if (loading) {
     return (
@@ -207,24 +248,31 @@ export default function Dashboard() {
     setSubmitting(true);
 
     try {
+
       const { error: checkinError, data: savedCheckin } = await supabase
-        .from('daily_checkins')
-        .upsert({
-          user_id: user.id,
-          program_code: 'relationship_grief_v1',
-          week: currentWeek,
-          day_number: currentDay,
-          ...formData,
-        });
+      .from('daily_checkins')
+      .upsert({
+      user_id: user.id,
+      program_code: 'relationship_grief_v1',
+      week: currentWeek,
+      day_number: currentDay,
+      ...formData,
+    })
+    .select('*');
 
-      if (checkinError) {
-        alert(`Save failed: ${checkinError.message}`);
-        setSubmitting(false);
-        return;
-      }
+      
+      const checkinRows = savedCheckin as DailyCheckinRow[] | null;
 
-      setSubmitting(false);
-      setFormData({});
+if (checkinError) {
+  alert(`Save failed: ${checkinError.message}`);
+  setSubmitting(false);
+  return;
+}
+
+setSubmitting(false);
+setFormData({});
+
+
 
       const { data: newProgress } = await supabase
         .from('weekly_progress')
@@ -243,12 +291,33 @@ export default function Dashboard() {
         updated_at: new Date().toISOString(),
       });
 
-      if (isPaidUser && savedCheckin?.[0]) {
+      // AI insights for premium users
+      if (isPaidUser && checkinRows && checkinRows[0]) {
+        const checkinRow = checkinRows[0];
+
         setGeneratingInsight(true);
         try {
           const { analyzeCheckin } = await import('@/lib/ai-insights');
-          const insight = await analyzeCheckin(savedCheckin[0]);
+          const insight = await analyzeCheckin(checkinRow);
           setAiInsight(insight);
+
+          const { error: insightError } = await supabase
+            .from('daily_insights')
+            .upsert({
+              user_id: user.id,
+              program_code: 'relationship_grief_v1',
+              week: currentWeek,
+              day_number: currentDay,
+              checkin_id: checkinRow.id,
+              gita_insight: insight.gita_insight,
+              psychology_nudge: insight.psychology_nudge,
+              actionable_step: insight.actionable_step,
+              encouragement: insight.encouragement,
+            });
+
+          if (insightError) {
+            console.error('Failed to store daily_insights:', insightError);
+          }
         } catch (err) {
           console.error('AI failed:', err);
         }
@@ -606,5 +675,3 @@ export default function Dashboard() {
 }
 
 export const dynamic = 'force-dynamic';
-
-
