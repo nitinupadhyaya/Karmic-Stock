@@ -88,13 +88,14 @@ export default function RootLayout({
               {/* Logo */}
               <Link href="/" className="flex items-center space-x-3 group hover:scale-[1.02] transition-transform duration-300">
                 <Image
-                  src="/RelationshipsLabLogo.svg"
-                  alt="The Relationships Lab"
-                  width={48}
-                  height={48}
-                  className="rounded-xl shadow-lg group-hover:shadow-xl"
-                  priority
+                src="/RelationshipsLabLogo.svg"
+                alt="The Relationships Lab"
+                width={56}  // 🟢 LARGER + CLEARER
+                height={56}
+                className="rounded-2xl shadow-xl group-hover:shadow-2xl"  // 🟢 Better shadows
+                priority
                 />
+
                 <span className="text-xl font-serif bg-gradient-to-r from-amber-600 via-orange-500 to-rose-500 bg-clip-text text-transparent font-bold tracking-tight hidden md:block">
                   Relationships Lab
                 </span>
