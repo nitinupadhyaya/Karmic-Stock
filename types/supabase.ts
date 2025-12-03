@@ -14,45 +14,33 @@ export type Database = {
   }
   public: {
     Tables: {
-      bhaktiverses: {
+      activities: {
         Row: {
-          audio_url: string | null
-          chapter: string | null
+          analysis: string | null
           created_at: string | null
-          id: string
-          interpretation: string | null
-          source: string | null
-          tags: string[] | null
-          trait: string | null
-          translation: string | null
-          verse_number: string | null
-          verse_text: string
+          id: number
+          task_type: string | null
+          title: string | null
+          url: string | null
+          user_id: string | null
         }
         Insert: {
-          audio_url?: string | null
-          chapter?: string | null
+          analysis?: string | null
           created_at?: string | null
-          id?: string
-          interpretation?: string | null
-          source?: string | null
-          tags?: string[] | null
-          trait?: string | null
-          translation?: string | null
-          verse_number?: string | null
-          verse_text: string
+          id?: number
+          task_type?: string | null
+          title?: string | null
+          url?: string | null
+          user_id?: string | null
         }
         Update: {
-          audio_url?: string | null
-          chapter?: string | null
+          analysis?: string | null
           created_at?: string | null
-          id?: string
-          interpretation?: string | null
-          source?: string | null
-          tags?: string[] | null
-          trait?: string | null
-          translation?: string | null
-          verse_number?: string | null
-          verse_text?: string
+          id?: number
+          task_type?: string | null
+          title?: string | null
+          url?: string | null
+          user_id?: string | null
         }
         Relationships: []
       }
@@ -178,146 +166,470 @@ export type Database = {
         }
         Relationships: []
       }
-      daily_entries: {
+      daily_checkins: {
         Row: {
           created_at: string | null
-          credits: number | null
-          debits: number | null
-          entry_time: string
-          habit_id: string | null
+          day_number: number
           id: string
-          log_date: string
-          mood: string | null
-          note: string | null
-          reflected: boolean | null
-          user_habit_id: string | null
-          user_id: string
-          verse_id: string | null
+          mood_score: number | null
+          program_code: string
+          sleep_quality: number | null
+          small_win: string | null
+          submitted_at: string | null
+          trigger_summary: string | null
+          urge_to_contact: number | null
+          user_id: string | null
+          week: number
         }
         Insert: {
           created_at?: string | null
-          credits?: number | null
-          debits?: number | null
-          entry_time?: string
-          habit_id?: string | null
+          day_number: number
           id?: string
-          log_date?: string
-          mood?: string | null
-          note?: string | null
-          reflected?: boolean | null
-          user_habit_id?: string | null
-          user_id: string
-          verse_id?: string | null
+          mood_score?: number | null
+          program_code?: string
+          sleep_quality?: number | null
+          small_win?: string | null
+          submitted_at?: string | null
+          trigger_summary?: string | null
+          urge_to_contact?: number | null
+          user_id?: string | null
+          week: number
         }
         Update: {
           created_at?: string | null
-          credits?: number | null
-          debits?: number | null
-          entry_time?: string
-          habit_id?: string | null
+          day_number?: number
           id?: string
-          log_date?: string
-          mood?: string | null
-          note?: string | null
-          reflected?: boolean | null
-          user_habit_id?: string | null
-          user_id?: string
-          verse_id?: string | null
+          mood_score?: number | null
+          program_code?: string
+          sleep_quality?: number | null
+          small_win?: string | null
+          submitted_at?: string | null
+          trigger_summary?: string | null
+          urge_to_contact?: number | null
+          user_id?: string | null
+          week?: number
+        }
+        Relationships: []
+      }
+      daily_insights: {
+        Row: {
+          actionable_step: string
+          checkin_id: string | null
+          created_at: string
+          day_number: number
+          encouragement: string
+          gita_insight: string
+          id: string
+          program_code: string
+          psychology_nudge: string
+          user_id: string | null
+          week: number
+        }
+        Insert: {
+          actionable_step: string
+          checkin_id?: string | null
+          created_at?: string
+          day_number: number
+          encouragement: string
+          gita_insight: string
+          id?: string
+          program_code?: string
+          psychology_nudge: string
+          user_id?: string | null
+          week: number
+        }
+        Update: {
+          actionable_step?: string
+          checkin_id?: string | null
+          created_at?: string
+          day_number?: number
+          encouragement?: string
+          gita_insight?: string
+          id?: string
+          program_code?: string
+          psychology_nudge?: string
+          user_id?: string | null
+          week?: number
         }
         Relationships: [
           {
-            foreignKeyName: "daily_entries_habit_id_fkey"
-            columns: ["habit_id"]
+            foreignKeyName: "daily_insights_checkin_id_fkey"
+            columns: ["checkin_id"]
             isOneToOne: false
-            referencedRelation: "habits"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "daily_entries_user_habit_id_fkey"
-            columns: ["user_habit_id"]
-            isOneToOne: false
-            referencedRelation: "user_habits"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "daily_entries_verse_id_fkey"
-            columns: ["verse_id"]
-            isOneToOne: false
-            referencedRelation: "verses"
+            referencedRelation: "daily_checkins"
             referencedColumns: ["id"]
           },
         ]
       }
-      habits: {
+      gita_archetypes: {
+        Row: {
+          childhood_drivers: Json | null
+          cognitive_biases: Json | null
+          created_at: string | null
+          growth_plan: Json | null
+          id: string
+          leadership_style: string | null
+          relationship_pattern: string | null
+          shadows: Json | null
+          strengths: Json | null
+          stress_pattern: string | null
+          summary: string | null
+          updated_at: string | null
+          verse_refs: Json | null
+        }
+        Insert: {
+          childhood_drivers?: Json | null
+          cognitive_biases?: Json | null
+          created_at?: string | null
+          growth_plan?: Json | null
+          id: string
+          leadership_style?: string | null
+          relationship_pattern?: string | null
+          shadows?: Json | null
+          strengths?: Json | null
+          stress_pattern?: string | null
+          summary?: string | null
+          updated_at?: string | null
+          verse_refs?: Json | null
+        }
+        Update: {
+          childhood_drivers?: Json | null
+          cognitive_biases?: Json | null
+          created_at?: string | null
+          growth_plan?: Json | null
+          id?: string
+          leadership_style?: string | null
+          relationship_pattern?: string | null
+          shadows?: Json | null
+          strengths?: Json | null
+          stress_pattern?: string | null
+          summary?: string | null
+          updated_at?: string | null
+          verse_refs?: Json | null
+        }
+        Relationships: []
+      }
+      gita_assessments: {
+        Row: {
+          answers: Json
+          archetype: string | null
+          created_at: string | null
+          id: string
+          routing_metadata: Json | null
+          score_vector: number[] | null
+          updated_at: string | null
+          user_id: string | null
+        }
+        Insert: {
+          answers: Json
+          archetype?: string | null
+          created_at?: string | null
+          id?: string
+          routing_metadata?: Json | null
+          score_vector?: number[] | null
+          updated_at?: string | null
+          user_id?: string | null
+        }
+        Update: {
+          answers?: Json
+          archetype?: string | null
+          created_at?: string | null
+          id?: string
+          routing_metadata?: Json | null
+          score_vector?: number[] | null
+          updated_at?: string | null
+          user_id?: string | null
+        }
+        Relationships: []
+      }
+      gita_problem_areas: {
         Row: {
           created_at: string | null
           description: string | null
           id: string
-          name: string
-          stage: number
-          type: string
+          label: string
         }
         Insert: {
           created_at?: string | null
           description?: string | null
           id?: string
-          name: string
-          stage: number
-          type: string
+          label: string
         }
         Update: {
           created_at?: string | null
           description?: string | null
           id?: string
-          name?: string
-          stage?: number
-          type?: string
+          label?: string
         }
         Relationships: []
       }
-      user_habits: {
+      gita_question_options: {
+        Row: {
+          id: string
+          option_text: string
+          question_id: string | null
+          score_arjuna: number | null
+          score_bhishma: number | null
+          score_draupadi: number | null
+          score_duryodhana: number | null
+          score_karna: number | null
+          score_krishna: number | null
+          score_yudhishthira: number | null
+        }
+        Insert: {
+          id?: string
+          option_text: string
+          question_id?: string | null
+          score_arjuna?: number | null
+          score_bhishma?: number | null
+          score_draupadi?: number | null
+          score_duryodhana?: number | null
+          score_karna?: number | null
+          score_krishna?: number | null
+          score_yudhishthira?: number | null
+        }
+        Update: {
+          id?: string
+          option_text?: string
+          question_id?: string | null
+          score_arjuna?: number | null
+          score_bhishma?: number | null
+          score_draupadi?: number | null
+          score_duryodhana?: number | null
+          score_karna?: number | null
+          score_krishna?: number | null
+          score_yudhishthira?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "gita_question_options_question_id_fkey"
+            columns: ["question_id"]
+            isOneToOne: false
+            referencedRelation: "gita_questions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      gita_questions: {
         Row: {
           created_at: string | null
-          end_date: string | null
-          habit_id: string | null
           id: string
-          is_active: boolean | null
-          shares_allocated: number | null
-          stage: number
-          start_date: string
-          user_id: string | null
+          question_text: string
+          trait_key: string
+          weight: number | null
         }
         Insert: {
           created_at?: string | null
-          end_date?: string | null
-          habit_id?: string | null
           id?: string
-          is_active?: boolean | null
-          shares_allocated?: number | null
-          stage: number
-          start_date?: string
-          user_id?: string | null
+          question_text: string
+          trait_key: string
+          weight?: number | null
         }
         Update: {
           created_at?: string | null
-          end_date?: string | null
-          habit_id?: string | null
+          id?: string
+          question_text?: string
+          trait_key?: string
+          weight?: number | null
+        }
+        Relationships: []
+      }
+      program_enrollments: {
+        Row: {
+          current_week: number | null
+          id: string
+          is_active: boolean | null
+          paid_upgrade: boolean | null
+          pricing_tier: string | null
+          program_code: string
+          razorpay_payment_id: string | null
+          started_at: string | null
+          trial_completed: boolean | null
+          trial_started_at: string | null
+          user_id: string | null
+        }
+        Insert: {
+          current_week?: number | null
           id?: string
           is_active?: boolean | null
-          shares_allocated?: number | null
-          stage?: number
-          start_date?: string
+          paid_upgrade?: boolean | null
+          pricing_tier?: string | null
+          program_code?: string
+          razorpay_payment_id?: string | null
+          started_at?: string | null
+          trial_completed?: boolean | null
+          trial_started_at?: string | null
+          user_id?: string | null
+        }
+        Update: {
+          current_week?: number | null
+          id?: string
+          is_active?: boolean | null
+          paid_upgrade?: boolean | null
+          pricing_tier?: string | null
+          program_code?: string
+          razorpay_payment_id?: string | null
+          started_at?: string | null
+          trial_completed?: boolean | null
+          trial_started_at?: string | null
+          user_id?: string | null
+        }
+        Relationships: []
+      }
+      reflections: {
+        Row: {
+          content: string | null
+          created_at: string | null
+          day_number: number | null
+          id: string
+          program_code: string
+          title: string | null
+          user_id: string | null
+          week: number
+        }
+        Insert: {
+          content?: string | null
+          created_at?: string | null
+          day_number?: number | null
+          id?: string
+          program_code?: string
+          title?: string | null
+          user_id?: string | null
+          week: number
+        }
+        Update: {
+          content?: string | null
+          created_at?: string | null
+          day_number?: number | null
+          id?: string
+          program_code?: string
+          title?: string | null
+          user_id?: string | null
+          week?: number
+        }
+        Relationships: []
+      }
+      user_archetypes: {
+        Row: {
+          archetype_id: string
+          created_at: string | null
+          user_id: string
+        }
+        Insert: {
+          archetype_id: string
+          created_at?: string | null
+          user_id: string
+        }
+        Update: {
+          archetype_id?: string
+          created_at?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
+      user_growth_plans: {
+        Row: {
+          archetype_id: string | null
+          created_at: string | null
+          id: string
+          plan: Json
+          problem_area_id: string | null
+          progress: Json | null
+          user_id: string | null
+        }
+        Insert: {
+          archetype_id?: string | null
+          created_at?: string | null
+          id?: string
+          plan: Json
+          problem_area_id?: string | null
+          progress?: Json | null
+          user_id?: string | null
+        }
+        Update: {
+          archetype_id?: string | null
+          created_at?: string | null
+          id?: string
+          plan?: Json
+          problem_area_id?: string | null
+          progress?: Json | null
           user_id?: string | null
         }
         Relationships: [
           {
-            foreignKeyName: "user_habits_habit_id_fkey"
-            columns: ["habit_id"]
+            foreignKeyName: "user_growth_plans_archetype_id_fkey"
+            columns: ["archetype_id"]
             isOneToOne: false
-            referencedRelation: "habits"
+            referencedRelation: "gita_archetypes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "user_growth_plans_problem_area_id_fkey"
+            columns: ["problem_area_id"]
+            isOneToOne: false
+            referencedRelation: "gita_problem_areas"
             referencedColumns: ["id"]
           },
         ]
+      }
+      user_problem_areas: {
+        Row: {
+          created_at: string | null
+          id: string
+          notes: string | null
+          problem_area_id: string | null
+          user_id: string | null
+        }
+        Insert: {
+          created_at?: string | null
+          id?: string
+          notes?: string | null
+          problem_area_id?: string | null
+          user_id?: string | null
+        }
+        Update: {
+          created_at?: string | null
+          id?: string
+          notes?: string | null
+          problem_area_id?: string | null
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "user_problem_areas_problem_area_id_fkey"
+            columns: ["problem_area_id"]
+            isOneToOne: false
+            referencedRelation: "gita_problem_areas"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      user_progress: {
+        Row: {
+          current_day: number
+          current_week: number
+          id: string
+          program_code: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          current_day?: number
+          current_week?: number
+          id?: string
+          program_code?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          current_day?: number
+          current_week?: number
+          id?: string
+          program_code?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
       }
       user_sessions: {
         Row: {
@@ -357,116 +669,9 @@ export type Database = {
           },
         ]
       }
-      user_stocks: {
-        Row: {
-          awarded_at: string | null
-          id: string
-          quantity: number
-          stock_value: number
-          user_habit_id: string | null
-          user_id: string
-        }
-        Insert: {
-          awarded_at?: string | null
-          id?: string
-          quantity?: number
-          stock_value: number
-          user_habit_id?: string | null
-          user_id: string
-        }
-        Update: {
-          awarded_at?: string | null
-          id?: string
-          quantity?: number
-          stock_value?: number
-          user_habit_id?: string | null
-          user_id?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "user_stocks_user_habit_id_fkey"
-            columns: ["user_habit_id"]
-            isOneToOne: true
-            referencedRelation: "user_habits"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      user_traits: {
-        Row: {
-          chant_count: number | null
-          distraction_count: number | null
-          id: string
-          last_active: string | null
-          last_verse_id: string | null
-          progress_score: number | null
-          trait: string
-          user_id: string | null
-        }
-        Insert: {
-          chant_count?: number | null
-          distraction_count?: number | null
-          id?: string
-          last_active?: string | null
-          last_verse_id?: string | null
-          progress_score?: number | null
-          trait: string
-          user_id?: string | null
-        }
-        Update: {
-          chant_count?: number | null
-          distraction_count?: number | null
-          id?: string
-          last_active?: string | null
-          last_verse_id?: string | null
-          progress_score?: number | null
-          trait?: string
-          user_id?: string | null
-        }
-        Relationships: [
-          {
-            foreignKeyName: "user_traits_last_verse_id_fkey"
-            columns: ["last_verse_id"]
-            isOneToOne: false
-            referencedRelation: "bhaktiverses"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      user_verse_activity: {
-        Row: {
-          action: string
-          created_at: string | null
-          id: string
-          user_id: string | null
-          verse_id: string | null
-        }
-        Insert: {
-          action: string
-          created_at?: string | null
-          id?: string
-          user_id?: string | null
-          verse_id?: string | null
-        }
-        Update: {
-          action?: string
-          created_at?: string | null
-          id?: string
-          user_id?: string | null
-          verse_id?: string | null
-        }
-        Relationships: [
-          {
-            foreignKeyName: "user_verse_activity_verse_id_fkey"
-            columns: ["verse_id"]
-            isOneToOne: false
-            referencedRelation: "bhaktiverses"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
       verses: {
         Row: {
+          audio_url: string | null
           created_at: string | null
           id: string
           meaning: string | null
@@ -475,6 +680,7 @@ export type Database = {
           text: string
         }
         Insert: {
+          audio_url?: string | null
           created_at?: string | null
           id?: string
           meaning?: string | null
@@ -483,6 +689,7 @@ export type Database = {
           text: string
         }
         Update: {
+          audio_url?: string | null
           created_at?: string | null
           id?: string
           meaning?: string | null
@@ -492,12 +699,54 @@ export type Database = {
         }
         Relationships: []
       }
+      weekly_progress: {
+        Row: {
+          avg_mood: number | null
+          checkins_completed: number | null
+          created_at: string | null
+          id: string
+          min_required_checkins: number | null
+          program_code: string
+          stage: string | null
+          updated_at: string | null
+          user_id: string | null
+          week: number
+        }
+        Insert: {
+          avg_mood?: number | null
+          checkins_completed?: number | null
+          created_at?: string | null
+          id?: string
+          min_required_checkins?: number | null
+          program_code?: string
+          stage?: string | null
+          updated_at?: string | null
+          user_id?: string | null
+          week: number
+        }
+        Update: {
+          avg_mood?: number | null
+          checkins_completed?: number | null
+          created_at?: string | null
+          id?: string
+          min_required_checkins?: number | null
+          program_code?: string
+          stage?: string | null
+          updated_at?: string | null
+          user_id?: string | null
+          week?: number
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      increment_checkin_count: {
+        Args: { p_user_id: string; p_week: number }
+        Returns: undefined
+      }
     }
     Enums: {
       [_ in never]: never
