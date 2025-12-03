@@ -170,7 +170,7 @@ export default function RootLayout({
                     The Relationships Lab
                   </h2>
                   <p className="text-lg text-slate-600 dark:text-slate-300 max-w-md leading-relaxed">
-                    Science-backed relationship recovery. Track urges, build habits, heal heartbreak.
+                    Science and Indian Knowledge Systems backed relationship recovery. Track urges, build habits, heal heartbreak.
                   </p>
                   <p className="text-base font-medium text-slate-700 dark:text-slate-300">
                     📱 WhatsApp: <a href="https://wa.me/919540964715" className="hover:text-amber-500 font-bold transition-colors">+91 95409 64715</a>
@@ -183,6 +183,7 @@ export default function RootLayout({
                     <div className="space-y-2">
                       <Link href="/about" className="block hover:text-amber-500 transition-colors font-medium">About</Link>
                       <Link href="/programs" className="block hover:text-amber-500 transition-colors font-medium">Programs</Link>
+                      <Link href="/blog" className="block hover:text-amber-500 transition-colors font-medium">Blogs</Link>
                     </div>
                   </div>
                   <div className="space-y-4">
