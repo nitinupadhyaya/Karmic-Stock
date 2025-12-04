@@ -47,7 +47,7 @@ export default function AboutPage() {
           </h2>
 
           <p className="text-base md:text-lg text-slate-700 leading-relaxed">
-            In today's world, people are taught how to build careers, earn money, stay productive, 
+            In today&apos;s world, people are taught how to build careers, earn money, stay productive, 
             and compete — but almost no one is taught <strong>how to feel</strong>, 
             <strong> how to heal</strong>, or <strong>how to build healthy relationships</strong>.
             <br /><br />
@@ -81,10 +81,9 @@ export default function AboutPage() {
           </h3>
           <p className="text-base md:text-lg text-slate-700 leading-relaxed space-y-4">
             The Relationships Lab was born from two journeys that met with a shared purpose. 
-            <strong>Gurleen Khokhar</strong> comes from psychology 
-            and spiritual healing — understanding the laws of the inner world.
             <strong> Nitin Upadhyaya</strong> comes from engineering and physics — teaching, researching, 
-            and exploring the laws of the external world. 
+            and exploring the laws of the external world. <strong>Gurleen Khokhar</strong> comes from psychology 
+            and spiritual healing — understanding the laws of the inner world.
             <br /><br />
             Both of us have lived through complex relationships, difficult emotional seasons, and moments of 
             rebuilding life from the ground up. These experiences shaped our empathy — and our commitment to 
@@ -115,8 +114,8 @@ export default function AboutPage() {
             >
               <Sparkles className="mx-auto w-8 h-8 text-amber-600" />
               <p className="text-sm text-slate-700">
-                We met when Nitin stayed as a guest at Gurleen’s Airbnb — and a long conversation 
-                on psychology became the first seed of collaboration.
+                We met when Nitin stayed as a guest at Gurleen&apos;s Airbnb — and a long conversation 
+                on psychology and her podcast DeepTalks became the first seed of collaboration.
               </p>
             </motion.div>
 
