@@ -3,7 +3,62 @@
 import { motion } from 'framer-motion';
 import Link from 'next/link';
 import { ArrowRightIcon, CheckCircleIcon } from '@heroicons/react/24/outline';
+import { Heart, Sparkles, BrainCircuit, Layers, Anchor, Shield, Flame, Sunrise } from 'lucide-react';
+import { ArrowRight } from "lucide-react";
 
+const weeks14 = [
+{
+title: "Week 1 — Stabilisation",
+focus: "Grounding the stormy mind, emotional first aid, breakup neuroscience.",
+icon: Anchor,
+gradient: "from-rose-100 to-rose-200",
+},
+{
+title: "Week 2 — Healthy Detachment",
+focus: "Vairagya + rumination control, cognitive reframing.",
+icon: Shield,
+gradient: "from-amber-100 to-amber-200",
+},
+{
+title: "Week 3 — Identity Repair",
+focus: "Healing ego wounds, rebuilding self-worth, attachment triggers.",
+icon: Sunrise,
+gradient: "from-emerald-100 to-emerald-200",
+},
+{
+title: "Week 4 — Emotional Release",
+focus: "Letting go, acceptance, grief processing and closure rituals.",
+icon: Flame,
+gradient: "from-indigo-100 to-indigo-200",
+}
+];
+
+const weeks48 = [
+{
+title: "Week 5 — Relationship With Self",
+focus: "Self-compassion, loneliness healing, nervous system safety.",
+icon: Heart,
+gradient: "from-purple-100 to-purple-200",
+},
+{
+title: "Week 6 — Relational Wisdom",
+focus: "Attachment styles, conflict wisdom, guna dynamics.",
+icon: Sparkles,
+gradient: "from-sky-100 to-sky-200",
+},
+{
+title: "Week 7 — Rewriting Patterns",
+focus: "Schema healing, boundaries, new behavioural templates.",
+icon: BrainCircuit,
+gradient: "from-pink-100 to-pink-200",
+},
+{
+title: "Week 8 — Integration",
+focus: "Spiritual grounding, resilience planning, sthitaprajna mind.",
+icon: Layers,
+gradient: "from-lime-100 to-lime-200",
+}
+];
 
 
 export default function Home() {
@@ -182,7 +237,7 @@ export default function Home() {
                   <div className="pt-4 lg:pt-6 border-t-2 border-amber-100/50">
                     <div className="bg-gradient-to-r from-slate-100/70 to-slate-200/50 p-4 lg:p-5 xl:p-6 rounded-2xl lg:rounded-3xl backdrop-blur-xl border border-slate-200/50 shadow-inner">
                       <p className="text-xs md:text-sm lg:text-base text-slate-700 italic text-center leading-relaxed font-serif mb-2.5 lg:mb-3">
-                        Week 1 was pure magic. The AI insights felt like having a therapist who actually understands Indian psychology plus modern science.
+                        "Week 1 was pure magic. The AI insights felt like having a therapist who actually understands Indian psychology plus modern science."
                       </p>
                       <p className="text-center text-[11px] md:text-xs lg:text-sm font-semibold text-slate-600 tracking-wide uppercase">
                         Priya S. • Software Engineer • Week 1 Complete
@@ -196,8 +251,80 @@ export default function Home() {
         </div>
       </section>
 
-      {/* SCIENCE SECTION */}
-      {/* ...rest of your file unchanged ... */}
+    <section className="w-full py-20 bg-white" id="healing-program">
+<div className="max-w-5xl mx-auto px-6 text-center">
+<h2 className="font-serif text-3xl md:text-4xl font-bold text-slate-900 mb-4">
+The 8-Week Heartbreak Healing Program
+</h2>
+<p className="text-slate-600 text-lg md:text-xl max-w-2xl mx-auto mb-12">
+A structured, science-backed & wisdom-rooted path to emotional freedom.
+</p>
+
+<div className="grid grid-cols-1 md:grid-cols-4 gap-6">
+  {weeks14.map((week, index) => {
+    const Icon = week.icon;
+
+    return (
+      <motion.div
+        key={index}
+        whileHover={{ scale: 1.03 }}
+        transition={{ type: "spring", stiffness: 200 }}
+        className={`p-6 rounded-3xl bg-gradient-to-br ${week.gradient}
+                   border border-white/40 text-center space-y-3 shadow-sm`}
+      >
+        <Icon className="mx-auto w-8 h-8 text-amber-700" />
+
+        <h3 className="font-semibold text-amber-800 mb-1 text-lg">
+          {week.title}
+        </h3>
+
+        <p className="text-slate-700 text-sm leading-relaxed">
+          {week.focus}
+        </p>
+      </motion.div>
+    );
+  })}
+</div>
+
+<div className="grid grid-cols-1 md:grid-cols-4 gap-6">
+  {weeks48.map((week, index) => {
+    const Icon = week.icon;
+
+    return (
+      <motion.div
+        key={index}
+        whileHover={{ scale: 1.03 }}
+        transition={{ type: "spring", stiffness: 200 }}
+        className={`p-6 rounded-3xl bg-gradient-to-br ${week.gradient}
+                   border border-white/40 text-center space-y-3 shadow-sm`}
+      >
+        <Icon className="mx-auto w-8 h-8 text-amber-700" />
+
+        <h3 className="font-semibold text-amber-800 mb-1 text-lg">
+          {week.title}
+        </h3>
+
+        <p className="text-slate-700 text-sm leading-relaxed">
+          {week.focus}
+        </p>
+      </motion.div>
+    );
+  })}
+</div>
+
+<div className="mt-12 flex flex-col items-center gap-4">
+<a
+href="/auth"
+className="px-6 py-3 rounded-full bg-amber-600 text-white font-medium hover:bg-amber-700 transition flex items-center gap-2"
+>
+Start Free 1‑Week Trial <ArrowRight size={18} />
+</a>
+<p className="text-slate-500 text-sm">
+Unlock the entire 8‑week program with premium access.
+</p>
+</div>
+</div>
+</section>
 
 
       {/* SCIENCE SECTION */}
@@ -266,7 +393,7 @@ export default function Home() {
                   Gita Non-Attachment
                 </h3>
                 <p className="text-lg text-slate-600 mb-6 leading-relaxed">
-                  Perform action without attachment- (Gita 2.47). Daily wisdom helps you reframe pain and reduce obsessive thinking.
+                  "Perform action without attachment" (Gita 2.47). Daily wisdom helps you reframe pain and reduce obsessive thinking.
                 </p>
                 <div className="text-amber-700 font-bold text-sm uppercase tracking-wider">
                   Used by most users daily
@@ -340,7 +467,7 @@ export default function Home() {
               Powered by Visionaries
             </h3>
             <p className="text-xl lg:text-2xl text-slate-700 font-medium leading-relaxed max-w-3xl mx-auto">
-              Grateful to these angel investors fueling the mission to heal heartbreak through AI + ancient wisdom.
+              Grateful to these angel investors fueling for fueling our mission.
             </p>
           </motion.div>
 
@@ -410,24 +537,22 @@ export default function Home() {
           </motion.div>
 
 
-            {/* Add More Investors Here 
+            {/* Add More Investors Here */}
             <div className="md:col-span-2 lg:col-span-3 text-center py-12">
               <p className="text-lg text-slate-600 font-medium italic font-serif">
-                "More angels joining to make healing accessible to everyone."
+                "More angels joining daily to make healing accessible to everyone."
               </p>
             </div>
-            */}
           </div>
         </div>
       </section>
 
-      {/* Disclaimer Footer 
+      {/* Disclaimer Footer */}
       <footer className="py-12 px-6 text-center text-gray-500 text-sm bg-white/60 border-t border-gray-100">
         <p>
           © {new Date().getFullYear()} The Relationships Lab. Fusion of Indian knowledge systems and modern psychology for emotional healing.
         </p>
       </footer>
-      */}
     </div>
   );
 }
