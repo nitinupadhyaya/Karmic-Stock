@@ -81,9 +81,10 @@ export default function AboutPage() {
           </h3>
           <p className="text-base md:text-lg text-slate-700 leading-relaxed space-y-4">
             The Relationships Lab was born from two journeys that met with a shared purpose. 
-            <strong> Nitin Upadhyaya</strong> comes from engineering and physics — teaching, researching, 
-            and exploring the laws of the external world. <strong>Gurleen Khokhar</strong> comes from psychology 
+            <strong>Gurleen Khokhar</strong> comes from psychology 
             and spiritual healing — understanding the laws of the inner world.
+            <strong> Nitin Upadhyaya</strong> comes from engineering and physics — teaching, researching, 
+            and exploring the laws of the external world. 
             <br /><br />
             Both of us have lived through complex relationships, difficult emotional seasons, and moments of 
             rebuilding life from the ground up. These experiences shaped our empathy — and our commitment to 
