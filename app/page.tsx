@@ -467,7 +467,7 @@ Unlock the entire 8‑week program with premium access.
               Powered by Visionaries
             </h3>
             <p className="text-xl lg:text-2xl text-slate-700 font-medium leading-relaxed max-w-3xl mx-auto">
-              Grateful to these angel investors fueling for fueling our mission.
+              Grateful to these angel investors for fueling our mission.
             </p>
           </motion.div>
 
@@ -514,8 +514,7 @@ Unlock the entire 8‑week program with premium access.
               </div>
             </motion.div>
 
-            {/* Investor 3 */}
-            {/* Investor 3 - FIXED */}
+            {/* Investor 3
             <motion.div
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
@@ -531,11 +530,10 @@ Unlock the entire 8‑week program with premium access.
             <h4 className="text-2xl font-serif font-bold text-slate-900 mb-3 group-hover:text-rose-700">
             Gurleen Khokhar
             </h4>
-            {/*<p className="text-rose-700 font-bold text-lg mb-4">₹2L</p>*/}
             <p className="text-sm text-slate-600 font-medium">Psychologist and Spiritual Healer</p>
             </div>
           </motion.div>
-
+          */}
 
             {/* Add More Investors Here 
             <div className="md:col-span-2 lg:col-span-3 text-center py-12">
