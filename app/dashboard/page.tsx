@@ -7,6 +7,7 @@ import Link from 'next/link';
 import { AIInsight } from '@/lib/ai-insights';
 import type { Database } from '@/types/supabase';
 
+
 type DailyCheckinRow = Database['public']['Tables']['daily_checkins']['Row'];
 
 
@@ -292,7 +293,8 @@ setFormData({});
       });
 
       // AI insights for premium users
-      if (isPaidUser && checkinRows && checkinRows[0]) {
+      
+      if ((isPaidUser || (currentWeek === 1 && currentDay === 7)) && checkinRows && checkinRows[0]) {
         const checkinRow = checkinRows[0];
 
         setGeneratingInsight(true);
@@ -300,7 +302,8 @@ setFormData({});
           const { analyzeCheckin } = await import('@/lib/ai-insights');
           const insight = await analyzeCheckin(checkinRow);
           setAiInsight(insight);
-
+          
+          if (isPaidUser) {
           const { error: insightError } = await supabase
             .from('daily_insights')
             .upsert({
@@ -318,6 +321,7 @@ setFormData({});
           if (insightError) {
             console.error('Failed to store daily_insights:', insightError);
           }
+         }  
         } catch (err) {
           console.error('AI failed:', err);
         }
@@ -327,7 +331,9 @@ setFormData({});
       console.error(error);
       alert('Something went wrong. Please try again.');
       setSubmitting(false);
-    }
+    }finally {
+    setGeneratingInsight(false);
+  }
   };
 
   // NEXT / PREV handlers (still purely client state; progress save happens on submit)
@@ -336,16 +342,27 @@ setFormData({});
   };
 
   const goNextDay = () => {
-    // simple cap: week1 has 7 days, week2 only day1 right now
-    if (currentWeek === 1 && currentDay < 7) {
-      setCurrentDay((prev) => prev + 1);
-    } else if (currentWeek === 1 && currentDay === 7) {
+  // If trial user and trial is over, do nothing
+  if (!isPaidUser && !isTrialActive) {
+    return;
+  }
+
+  // trial or paid logic for week/day
+  if (currentWeek === 1 && currentDay < 7) {
+    setCurrentDay((prev) => prev + 1);
+  } else if (currentWeek === 1 && currentDay === 7) {
+    // if paid, allow moving to week 2, if trial, stop here
+    if (isPaidUser) {
       setCurrentWeek(2);
       setCurrentDay(1);
-    } else {
-      // no further content yet
     }
-  };
+    // if not paid, don't advance
+  } else {
+    // optionally extend for later weeks
+  }
+};
+
+  
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-amber-50/80 via-white to-rose-50/40 py-12">
@@ -395,8 +412,10 @@ setFormData({});
 
               <div className="flex items-center justify-center gap-3 md:gap-6">
                 <button
-                  onClick={() => setCurrentDay(Math.max(1, currentDay - 1))}
-                  disabled={currentDay === 1}
+                  onClick={goPrevDay}
+                  disabled={currentWeek === 1 && currentDay === 1}
+                  //onClick={() => setCurrentDay(Math.max(1, currentDay - 1))}
+                  //disabled={currentDay === 1}
                   className="px-4 md:px-5 py-2 md:py-2.5 bg-white/90 border border-amber-100 rounded-2xl text-sm md:text-base font-semibold text-amber-800 shadow-sm hover:shadow-md hover:bg-amber-50 disabled:opacity-40 disabled:cursor-not-allowed transition-all"
                 >
                   ← Previous
@@ -407,7 +426,11 @@ setFormData({});
                 </div>
 
                 <button
-                  onClick={() => setCurrentDay(currentDay + 1)}
+                  //onClick={() => setCurrentDay(currentDay + 1)}
+                  onClick={goNextDay}
+                  disabled={
+                    !isPaidUser && !isTrialActive // trial ended => block
+                  }
                   className="px-4 md:px-5 py-2 md:py-2.5 bg-white/90 border border-amber-100 rounded-2xl text-sm md:text-base font-semibold text-amber-800 shadow-sm hover:shadow-md hover:bg-amber-50 transition-all"
                 >
                   Next →
@@ -509,6 +532,53 @@ setFormData({});
             </div>
           </div>
         </motion.div>
+
+        {!isPaidUser && !isTrialActive && currentWeek === 1 && currentDay === 7 && (
+  <motion.div
+    initial={{ opacity: 0, y: 20 }}
+    animate={{ opacity: 1, y: 0 }}
+    className="bg-white/95 rounded-3xl p-6 lg:p-8 shadow-[0_18px_60px_rgba(15,23,42,0.12)] border border-amber-200/80"
+  >
+    <h2 className="text-2xl md:text-3xl font-serif font-bold text-slate-900 mb-3">
+      Your 7‑day Recovery Lab trial has ended
+    </h2>
+    <p className="text-base md:text-lg text-slate-700 mb-4">
+      You’ve completed Week 1. To keep your streak and unlock the full 4‑week program, AI Wisdom Coach, and deeper practices, upgrade once and keep access for life.
+    </p>
+    <a
+      href="https://rzp.io/l/ecyMsOfAA4"
+      target="_blank"
+      rel="noopener noreferrer"
+      className="inline-flex items-center justify-center px-6 py-3 bg-gradient-to-r from-amber-500 via-orange-500 to-rose-500 text-white font-semibold rounded-2xl shadow-lg hover:shadow-xl hover:from-amber-600 hover:via-orange-600 hover:to-rose-600 transition-all"
+    >
+      Upgrade now · ₹999 lifetime
+    </a>
+  </motion.div>
+)}
+ 
+ {!isPaidUser && !isTrialActive && currentWeek === 1 && currentDay === 7 && aiInsight && (
+  <motion.div
+    initial={{ opacity: 0, y: 20 }}
+    animate={{ opacity: 1, y: 0 }}
+    className="mt-6 bg-white/95 rounded-3xl p-6 lg:p-8 shadow-[0_18px_60px_rgba(15,23,42,0.12)] border border-amber-200/80"
+  >
+    <h3 className="text-xl md:text-2xl font-serif font-bold text-slate-900 mb-2">
+      Your Week‑1 healing snapshot
+    </h3>
+    <p className="text-sm md:text-base text-slate-700 mb-4">
+      Here’s a one‑time reflection on your first 7 days. Upgrade to keep getting personalized AI insights every day.
+    </p>
+    <div className="space-y-3">
+      <p className="text-base md:text-lg text-slate-800">
+        {aiInsight.psychology_nudge}
+      </p>
+      <p className="text-base md:text-lg font-semibold text-amber-800">
+        Tomorrow’s focus: {aiInsight.actionable_step}
+      </p>
+    </div>
+  </motion.div>
+)}
+
 
         {/* Lesson */}
         <motion.div
@@ -675,3 +745,4 @@ setFormData({});
 }
 
 export const dynamic = 'force-dynamic';
+
