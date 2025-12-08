@@ -1,24 +1,14 @@
-import withPWAInit from "next-pwa";
-
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   async rewrites() {
     return [
       {
         source: '/api/focus/:path*',
-        destination: 'http://therelationshipslab.com/api/:path*', // only works locally
+        destination: 'http://therelationshipslab.com/api/:path*',
       },
     ];
   },
 };
 
-// ✅ Proper ESM syntax for next-pwa
-const withPWA = withPWAInit({
-  dest: "public",
-  register: true,
-  skipWaiting: true,
-});
-
-// ✅ Export with ESM export
-export default withPWA(nextConfig);
+export default nextConfig;
 
