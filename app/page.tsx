@@ -5,6 +5,8 @@ import Link from 'next/link';
 import { ArrowRightIcon, CheckCircleIcon } from '@heroicons/react/24/outline';
 import { Heart, Sparkles, BrainCircuit, Layers, Anchor, Shield, Flame, Sunrise } from 'lucide-react';
 import { ArrowRight } from "lucide-react";
+//import HeroAnimation from './components/HeroAnimation';
+
 
 const weeks14 = [
 {
@@ -69,6 +71,7 @@ export default function Home() {
     <div className="min-h-screen bg-gradient-to-br from-amber-50/80 via-white to-rose-50/30 overflow-x-hidden">
       {/* HERO SECTION */}
       {/* Trust line   */}
+         
 
           <p className="text-center text-3xl md:text-5xl font-bold text-amber-600 mb-10 md:mb-14 tracking-tight">
            {text}
@@ -83,6 +86,7 @@ export default function Home() {
         </div>
 
         <div className="relative max-w-7xl mx-auto px-4 lg:px-6 py-14 lg:py-20 xl:py-24 h-full">
+          
           
           <div className="grid lg:grid-cols-2 items-stretch gap-8 overflow-y-auto lg:gap-12 h-full">
             {/* LEFT: Hero Copy */}
@@ -514,7 +518,7 @@ Unlock the entire 8‑week program with premium access.
               </div>
             </motion.div>
 
-            {/* Investor 3
+            {/* Investor 3 */}
             <motion.div
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
@@ -533,7 +537,7 @@ Unlock the entire 8‑week program with premium access.
             <p className="text-sm text-slate-600 font-medium">Psychologist and Spiritual Healer</p>
             </div>
           </motion.div>
-          */}
+        
 
             {/* Add More Investors Here 
             <div className="md:col-span-2 lg:col-span-3 text-center py-12">
@@ -556,5 +560,4 @@ Unlock the entire 8‑week program with premium access.
     </div>
   );
 }
-
 
