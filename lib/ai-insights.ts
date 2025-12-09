@@ -1,3 +1,8 @@
+import type { Database } from '@/types/supabase';
+
+export type DailyCheckinRow =
+  Database['public']['Tables']['daily_checkins']['Row']; 
+
 export interface AIInsight {
   gita_insight: string;
   psychology_nudge: string;
@@ -5,7 +10,9 @@ export interface AIInsight {
   encouragement: string;
 }
 
-export async function analyzeCheckin(checkinData: any): Promise<AIInsight> {
+export async function analyzeCheckin(
+  checkinData: DailyCheckinRow
+): Promise<AIInsight> {
   console.log('🧠 Analyzing checkin:', checkinData);
 
   const mood = checkinData.mood_score ?? 5;
@@ -14,7 +21,6 @@ export async function analyzeCheckin(checkinData: any): Promise<AIInsight> {
   const trigger = (checkinData.trigger_summary || '').slice(0, 200);
   const win = (checkinData.small_win || '').slice(0, 200);
 
-  // Real Groq if key exists
   if (process.env.GROQ_API_KEY) {
     try {
       const { generateText } = await import('ai');
@@ -52,7 +58,6 @@ Give ONLY compact JSON:
     }
   }
 
-  // Fixed fallback (no Groq)
   return {
     gita_insight:
       mood > 6
