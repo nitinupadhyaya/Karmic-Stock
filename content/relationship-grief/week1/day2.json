@@ -1,0 +1,38 @@
+{
+  "day": 2,
+  "title": "Contain The Storm",
+  "lesson": "Yesterday you measured the pain. Today: build containment. Gita 2.70: 'One who is not disturbed by waves attains peace.' Practice: 5min timer when urge hits. Watch it rise + fall.",
+  "checkinQuestions": [
+    {
+      "label": "Pain level today (1-10)",
+      "key": "mood_score",
+      "type": "scale",
+      "min": 1,
+      "max": 10
+    },
+    {
+      "label": "Urge to contact (0-10)", 
+      "key": "urge_to_contact",
+      "type": "scale",
+      "min": 0,
+      "max": 10
+    },
+    {
+      "label": "Sleep last night (1-10)",
+      "key": "sleep_quality",
+      "type": "scale",
+      "min": 1,
+      "max": 10
+    },
+    {
+      "label": "Did you use 5min timer?",
+      "key": "timer_used",
+      "type": "text"
+    },
+    {
+      "label": "One moment of containment",
+      "key": "containment_moment",
+      "type": "text"
+    }
+  ]
+}
