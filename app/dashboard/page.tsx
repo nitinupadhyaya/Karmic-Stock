@@ -2,7 +2,12 @@
 
 import { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
-import { createClient, type User } from '@supabase/supabase-js';
+//import { createClient, type User } from '@supabase/supabase-js';
+//import { createServerClient } from '@/lib/supabase/serverClient';
+import { browserClient } from "@/lib/supabase/browserClient";
+
+import type {User } from '@supabase/supabase-js';
+
 import Link from 'next/link';
 import { AIInsight } from '@/lib/ai-insights';
 import type { Database } from '@/types/supabase';
@@ -26,10 +31,8 @@ interface DayContent {
 
 
 
-const supabase = createClient(
-  process.env.NEXT_PUBLIC_SUPABASE_URL!,
-  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
-);
+const supabase = browserClient;
+
 
 type FormValue = string | number | undefined;
 type FormData = Record<string, FormValue>;

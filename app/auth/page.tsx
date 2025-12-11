@@ -1,14 +1,19 @@
 'use client';
 
 import { useState } from "react";
-import { createClient } from '@supabase/supabase-js';  // ✅ CORRECT import
+//import { createClient } from '@supabase/supabase-js';  // ✅ CORRECT import
+//import { createServerClient } from '@/lib/supabase/serverClient';
+import { browserClient } from "@/lib/supabase/browserClient";
+
+
 import { useRouter } from "next/navigation";
 
 export default function AuthPage() {
-  const supabase = createClient(  // ✅ createClient, NOT createBrowserClient
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
-  );
+  const supabase = browserClient;
+  // ✅ createClient, NOT createBrowserClient
+  //  process.env.NEXT_PUBLIC_SUPABASE_URL!,
+  //  process.env.SUPABASE_ANON_KEY!
+  //);
   
   const router = useRouter();
   const [email, setEmail] = useState("");
@@ -109,3 +114,5 @@ export default function AuthPage() {
     </main>
   );
 }
+
+export const dynamic = 'force-dynamic';
