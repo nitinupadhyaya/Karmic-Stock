@@ -76,6 +76,51 @@ export default function Home() {
           <p className="text-center text-3xl md:text-5xl font-bold text-amber-600 mb-10 md:mb-14 tracking-tight">
            {text}
           </p>
+<motion.div
+  initial={{ opacity: 0, x: -60 }}
+  animate={{ opacity: 1, x: 60 }}
+  transition={{ duration: 0.8 }}
+  className="flex flex-col items-center justify-center text-center space-y-4"
+>
+  {/* Beautiful Pink Box with Heart Pulse */}
+  <div className="inline-flex items-center px-5 py-3 rounded-full bg-white/90 backdrop-blur-xl border border-pink-200/60 shadow-xl hover:shadow-2xl transition-all duration-300">
+    
+    {/* Animated Heart Ping */}
+    <div className="flex justify-center mb-3">
+      <span className="text-4xl animate-pulse">💔</span>
+    </div>
+    {/*
+    <span className="relative flex h-3 w-3">
+      <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-pink-400 opacity-75"></span>
+      <span className="relative inline-flex rounded-full h-3 w-3 bg-rose-500"></span>
+    </span> */}
+
+    <span className="ml-3 text-2x lg:text-sm font-semibold uppercase tracking-widest text-rose-700 font-serif">
+      Heartbreak Relief • 7-Day Reset
+    </span>
+  </div>
+
+  {/* Emotional Appeal Text */}
+  <p className="text-sm lg:text-base text-rose-700 font-medium max-w-md leading-relaxed">
+    If your heart feels heavy right now, you don’t have to go through it alone.  
+    This gentle 7-Day Emotional Reset Kit gives you calm, clarity, and support — starting today.
+  </p>
+
+  {/* Huge CTA Button */}
+  <Link
+    href="https://rzp.io/r/HQp3jYiz"
+    target="_blank"
+    rel="noopener noreferrer"
+  >
+    <button className="px-8 py-4 rounded-2xl bg-gradient-to-r from-rose-500 via-pink-500 to-red-500 text-white text-xl font-semibold shadow-xl hover:shadow-2xl hover:scale-105 active:scale-95 transition-all duration-300">
+      ❤️ Buy the 7-Day Emotional Reset Kit – Only ₹199
+    </button>
+  </Link>
+</motion.div>
+
+
+  
+
         
       <section className="min-h-[85vh] lg:min-h-[88vh] max-h-screen relative overflow-hidden">
         {/* Background Elements */}
