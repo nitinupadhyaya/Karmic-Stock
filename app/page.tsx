@@ -113,9 +113,13 @@ export default function Home() {
     rel="noopener noreferrer"
   >
     <button className="px-8 py-4 rounded-2xl bg-gradient-to-r from-rose-500 via-pink-500 to-red-500 text-white text-xl font-semibold shadow-xl hover:shadow-2xl hover:scale-105 active:scale-95 transition-all duration-300">
-      ❤️ Buy the 7-Day Emotional Reset Kit – Only ₹199
+      ❤️ Buy the 7-Day Emotional Recovery Prescription – Only ₹1,199
     </button>
   </Link>
+   <p className="text-sm text-pink-700/80 font-medium mt-2 text-center">
+      Prescription- An instructional PDF with audio healing links sent instantly after payment.
+    </p>
+
 </motion.div>
 
 
@@ -498,6 +502,49 @@ Unlock the entire 8‑week program with premium access.
           </motion.div>
         </div>
       </section>
+
+      {/* Explain This For Me – Gentle CTA */}
+<section className="py-24 px-6 lg:px-12 bg-gradient-to-b from-white via-rose-50/30 to-white">
+  <div className="max-w-4xl mx-auto text-center">
+    
+    <motion.div
+      initial={{ opacity: 0, y: 30 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true }}
+      className="inline-flex items-center bg-white/90 backdrop-blur-xl border border-rose-200/50 shadow-xl px-6 py-3 rounded-full mb-8"
+    >
+      <span className="text-sm font-semibold tracking-widest text-rose-700 font-serif uppercase">
+        Quiet Support • Difficult Conversations
+      </span>
+    </motion.div>
+
+    <h3 className="font-serif text-3xl md:text-4xl lg:text-5xl text-slate-900 font-black tracking-tight mb-6">
+      Need help explaining something
+      <span className="block text-rose-600">to a parent, boss, or family?</span>
+    </h3>
+
+    <p className="text-lg md:text-xl text-slate-600 max-w-2xl mx-auto leading-relaxed mb-8">
+      Sometimes clarity is not about emotions —
+      it’s about finding the right words.
+      <br />
+      This service helps you express difficult truths
+      calmly, respectfully, and without damage.
+    </p>
+
+    <p className="text-sm text-slate-500 max-w-xl mx-auto mb-10">
+      This is wording support only — not counseling, therapy, or advice.
+    </p>
+
+    <Link
+      href="/explain-this-for-me"
+      className="inline-flex items-center gap-3 px-10 py-5 bg-gradient-to-r from-rose-500 to-pink-500 hover:from-rose-600 hover:to-pink-600 text-white text-lg font-bold rounded-3xl shadow-2xl hover:shadow-3xl hover:scale-[1.03] transition-all duration-500 font-serif"
+    >
+      Explain this for me @ 199 only
+      <ArrowRight className="w-5 h-5" />
+    </Link>
+  </div>
+</section>
+
 
       {/* ANGEL INVESTORS SECTION */}
       <section className="py-20 lg:py-24 px-6 lg:px-12 bg-gradient-to-r from-emerald-50/50 via-white/80 to-amber-50/30">
