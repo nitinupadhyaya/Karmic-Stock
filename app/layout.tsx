@@ -18,9 +18,37 @@ const playfair = Playfair_Display({
 });
 
 export const metadata = {
-  title: "Relationships Lab",
-  description: "Science-backed relationship recovery.",
+  title: {
+    default: 'The Relationships Lab – Emotional clarity & communication support',
+    template: '%s | The Relationships Lab',
+  },
+  description:
+    'Science-backed emotional clarity tools rooted in psychology and Indian wisdom. Breakup healing, communication clarity, and grounded emotional support.',
+  keywords: [
+    'breakup recovery',
+    'emotional clarity',
+    'relationship healing',
+    'CBT tools',
+    'Indian psychology',
+    'communication clarity',
+  ],
+  openGraph: {
+    title: 'The Relationships Lab',
+    description:
+      'Calm, structured emotional support grounded in psychology and Indian wisdom.',
+    url: 'https://www.therelationshipslab.com',
+    siteName: 'The Relationships Lab',
+    images: [
+      {
+        url: '/og-image.png',
+        width: 1200,
+        height: 630,
+      },
+    ],
+    type: 'website',
+  },
 };
+
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

@@ -1,0 +1,288 @@
+/* Import your website fonts */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Merriweather:wght@400;700&display=swap');
+
+@page {
+  size: A4;
+  margin: 0;
+  padding: 0;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+}
+
+.pdf-root {
+  width: 210mm;
+  min-height: 297mm;
+  font-family: 'Merriweather', 'Georgia', serif;
+  color: #1a202c;
+  background: #fffbf5;
+  padding: 0;
+  margin: 0;
+}
+
+/* ====== COVER PAGE ====== */
+.cover {
+  width: 210mm;
+  min-height: 297mm;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 30mm 25mm;
+  background: linear-gradient(135deg, #fffbf5 0%, #fef5e8 100%);
+  page-break-after: always;
+}
+
+.cover h1 {
+  font-size: 48px;
+  font-weight: 700;
+  line-height: 1.1;
+  color: #1a202c;
+  letter-spacing: -0.02em;
+  margin-bottom: 16px;
+  margin-top: 60px;
+}
+
+.cover .subtitle {
+  font-size: 18px;
+  color: #64748b;
+  font-weight: 300;
+  letter-spacing: 0.02em;
+  margin-bottom: 48px;
+}
+
+.cover .prepared {
+  margin-bottom: 80px;
+}
+
+.cover .label {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: #94a3b8;
+  margin-bottom: 8px;
+}
+
+.cover .name {
+  font-size: 28px;
+  font-weight: 700;
+  color: #ea580c;
+  letter-spacing: -0.01em;
+}
+
+.cover .cover-note {
+  font-size: 14px;
+  line-height: 1.7;
+  color: #475569;
+  margin-bottom: 48px;
+  max-width: 90%;
+}
+
+.cover .footer-note {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #94a3b8;
+  margin-top: auto;
+}
+
+/* ====== SECTION PAGES ====== */
+section {
+  width: 210mm;
+  min-height: 297mm;
+  padding: 25mm;
+  page-break-after: always;
+  display: flex;
+  flex-direction: column;
+}
+
+section:last-child {
+  page-break-after: auto;
+}
+
+section h2 {
+  font-size: 32px;
+  font-weight: 700;
+  color: #1a202c;
+  letter-spacing: -0.01em;
+  margin-bottom: 20px;
+  margin-top: 0;
+  line-height: 1.2;
+  border-bottom: 3px solid #ea580c;
+  padding-bottom: 12px;
+}
+
+section h3 {
+  font-size: 14px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: #ea580c;
+  margin-top: 24px;
+  margin-bottom: 12px;
+}
+
+section p {
+  font-size: 13px;
+  line-height: 1.8;
+  color: #2d3748;
+  margin-bottom: 12px;
+  font-weight: 400;
+}
+
+section ul {
+  list-style: none;
+  padding: 0;
+  margin: 16px 0;
+}
+
+section li {
+  font-size: 13px;
+  line-height: 1.8;
+  color: #2d3748;
+  margin-bottom: 10px;
+  padding-left: 20px;
+  position: relative;
+}
+
+section li::before {
+  content: '▸';
+  position: absolute;
+  left: 0;
+  color: #ea580c;
+  font-weight: bold;
+}
+
+section li strong {
+  font-weight: 700;
+  color: #1a202c;
+}
+
+/* ====== DAILY PROTOCOL ====== */
+.protocol-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 14px;
+  margin: 18px 0;
+}
+
+.protocol-box {
+  background: #f8fafc;
+  border-left: 4px solid #ea580c;
+  padding: 12px 14px;
+  border-radius: 2px;
+}
+
+.protocol-box strong {
+  color: #ea580c;
+  font-weight: 700;
+}
+
+.protocol-box p {
+  font-size: 12px;
+  line-height: 1.7;
+  color: #2d3748;
+  margin: 0;
+}
+
+/* ====== WISDOM QUOTE ====== */
+.wisdom {
+  font-style: italic;
+  font-size: 13px;
+  line-height: 1.8;
+  color: #475569;
+  border-left: 3px solid #f59e0b;
+  padding-left: 16px;
+  margin: 20px 0;
+  background: #fefce8;
+  padding: 12px 14px;
+  border-radius: 2px;
+}
+
+/* ====== FLOW DIAGRAM ====== */
+.flow {
+  list-style: none;
+  padding: 0;
+  margin: 20px 0;
+}
+
+.flow li {
+  display: flex;
+  align-items: center;
+  margin-bottom: 12px;
+  font-size: 13px;
+  color: #2d3748;
+  line-height: 1.6;
+}
+
+.flow .dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #ea580c;
+  margin-right: 12px;
+  flex-shrink: 0;
+}
+
+/* ====== PAGE BREAK ====== */
+.page-break {
+  page-break-before: always;
+  display: none;
+}
+
+/* ====== FOOTER NOTE ====== */
+.footer-note {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #cbd5e1;
+  margin-top: 24px;
+}
+
+/* ====== LOGO (if added) ====== */
+.logo {
+  max-width: 80px;
+  margin-bottom: 40px;
+}
+
+/* ====== PRINT MEDIA ====== */
+
+
+/* Hide website header and footer during PDF generation */
+@media print {
+  header,
+  footer,
+  nav,
+  [data-testid="header"],
+  [data-testid="footer"],
+  .header,
+  .footer,
+  .navbar,
+  .navigation {
+    display: none !important;
+  }
+
+  html, body {
+    background: white;
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  .pdf-root {
+    margin: 0;
+    padding: 0;
+    background: white;
+  }
+}
+

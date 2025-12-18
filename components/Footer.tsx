@@ -27,8 +27,9 @@ export default function Footer() {
                     <h3 className="font-semibold text-slate-900 dark:text-slate-100 text-lg font-serif">Discover</h3>
                     <div className="space-y-2">
                       <Link href="/about" className="block hover:text-amber-500 transition-colors font-medium">About</Link>
-                      <Link href="/programs" className="block hover:text-amber-500 transition-colors font-medium">Programs</Link>
+                      <Link href="/Investors" className="block hover:text-amber-500 transition-colors font-medium">Investors</Link>
                       <Link href="/blog" className="block hover:text-amber-500 transition-colors font-medium">Blogs</Link>
+                      <Link href="/coming-soon" className="block hover:text-amber-500 transition-colors font-medium">Coming Soon</Link>
                     </div>
                   </div>
                   <div className="space-y-4">
