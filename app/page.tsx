@@ -163,7 +163,7 @@ export default function Home() {
 
           <Link
             href="/prescription/preview"
-            target="_blank"
+            //target="_blank"
             className="inline-flex items-center justify-center w-full
                        px-6 py-4 rounded-2xl bg-gradient-to-r
                        from-rose-500 to-pink-500 text-white
@@ -247,7 +247,7 @@ export default function Home() {
   </div>
 
   <div>
-    <h3 className="font-serif text-2xl text-slate-900 mb-4">
+    <h3 className="font-serif text-2xl text-amber-700 mb-4">
       Who this is not for
     </h3>
     <ul className="space-y-2 text-slate-600">
@@ -298,7 +298,7 @@ export default function Home() {
     A science-grounded approach to emotional clarity
   </h2>
 
-  <p>
+  <p className="text-center text-sm" >
     The Relationships Lab combines principles from cognitive psychology,
     nervous system regulation, and Indian contemplative traditions
     to help people process emotional pain without overwhelm.
