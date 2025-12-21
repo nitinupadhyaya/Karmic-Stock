@@ -43,7 +43,7 @@ export default function PrescriptionPdfPage({
             height={40}
             className="logo"
           />
-          <h1>7-Day Emotional Reset</h1>
+          <h1>7-Day Emotional Makeover</h1>
           <p className="subtitle">A guided recovery prescription</p>
 
           <div className="prepared">
@@ -61,7 +61,7 @@ export default function PrescriptionPdfPage({
           {!startDateStr && (
             <p className="cover-note">
               This is a short-term stabilisation and clarity protocol designed
-              for moments of emotional disruption following relational loss.
+              for moments of emotional disruption following relationship loss.
             </p>
           )}
         </div>
@@ -73,7 +73,7 @@ export default function PrescriptionPdfPage({
 
       {/* HOW CLARITY IS RESTORED */}
       <section>
-        <h2>How clarity is restored</h2>
+        <h2 className="text-rose-700">How clarity is restored</h2>
 
         <p>
           Emotional pain does not resolve through force or reasoning alone.

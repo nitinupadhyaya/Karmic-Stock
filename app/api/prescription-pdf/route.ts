@@ -16,6 +16,20 @@ function getDayDateLabel(startDateStr: string | null, dayIndex: number): string 
   });
 }
 
+type DayProtocol = {
+  title: string;
+  anchor: string;   // 👈 NEW
+  felt: string[];
+  body: string[];
+  morning: string;
+  afternoon: string;
+  evening: string;
+  wisdom: string;
+  bridge: string;
+};
+
+
+
 export async function GET(req: NextRequest) {
   const searchParams = req.nextUrl.searchParams;
 
@@ -32,185 +46,462 @@ export async function GET(req: NextRequest) {
 
   /* ---------- COVER PAGE ---------- */
   let page = pdfDoc.addPage(pageSize);
-  let { height } = page.getSize();
-  let y = height - 80;
+let { height } = page.getSize();
 
-  page.drawText('7-Day Emotional Reset', {
+/* ---------- BACKGROUND ACCENT (ABSOLUTE) ---------- */
+page.drawRectangle({
+  x: 0,
+  y: height - 240,
+  width: 595,
+  height: 240,
+  color: rgb(0.99, 0.96, 0.92),
+});
+
+/* ---------- PROTOCOL BADGE (ABSOLUTE) ---------- */
+page.drawRectangle({
+  x: 420,
+  y: height - 120,
+  width: 130,
+  height: 32,
+  borderColor: rgb(0.92, 0.35, 0.05),
+  borderWidth: 1,
+});
+
+page.drawText('STABILISATION PROTOCOL', {
+  x: 426,
+  y: height - 108,
+  size: 9,
+  font: fontBold,
+  color: rgb(0.92, 0.35, 0.05),
+});
+
+/* ---------- CONTENT FLOW START ---------- */
+let y = height - 140;
+
+/* ---------- TITLE ---------- */
+page.drawText('7-Day Emotional Reset', {
+  x: 60,
+  y,
+  size: 32,
+  font: fontBold,
+  color: rgb(0.1, 0.12, 0.16),
+});
+
+y -= 36;
+
+page.drawText('A guided stabilisation and clarity prescription', {
+  x: 60,
+  y,
+  size: 14,
+  font: fontRegular,
+  color: rgb(0.4, 0.45, 0.55),
+});
+
+/* ---------- PREPARED FOR CARD ---------- */
+y -= 48;
+
+const cardHeight = 72;
+
+page.drawRectangle({
+  x: 60,
+  y: y - cardHeight,
+  width: 470,
+  height: cardHeight,
+  color: rgb(1, 1, 1),
+  borderColor: rgb(0.85, 0.88, 0.92),
+  borderWidth: 1,
+});
+
+page.drawText('Prepared for', {
+  x: 80,
+  y: y - 24,
+  size: 10,
+  font: fontRegular,
+  color: rgb(0.6, 0.65, 0.75),
+});
+
+page.drawText(name || 'Friend', {
+  x: 80,
+  y: y - 48,
+  size: 20,
+  font: fontBold,
+  color: rgb(0.92, 0.35, 0.05),
+});
+
+if (startDateStr) {
+  const day1Label = getDayDateLabel(startDateStr, 1);
+  if (day1Label) {
+    page.drawText(`Start date: ${day1Label}`, {
+      x: 320,
+      y: y - 44,
+      size: 11,
+      font: fontRegular,
+      color: rgb(0.25, 0.3, 0.4),
+    });
+  }
+}
+
+/* Move y below card */
+y -= cardHeight + 32;
+
+/* ---------- COVER DESCRIPTION ---------- */
+const coverPara =
+  'This short-term protocol is designed to stabilise the nervous system, reduce emotional overwhelm, and restore clarity following relationship disruption.';
+
+y = drawWrappedText(
+  page,
+  coverPara,
+  60,
+  y,
+  470,
+  12,
+  fontRegular,
+  rgb(0.29, 0.34, 0.45)
+) - 10;
+
+/* ---------- FOOTER ---------- */
+page.drawText(
+  'The Relationships Lab · Confidential · Educational support',
+  {
+    x: 60,
+    y: 40,
+    size: 9,
+    font: fontRegular,
+    color: rgb(0.64, 0.69, 0.77),
+  }
+);
+
+
+
+  /* ---------- DAY CONTENT ---------- */
+
+  const days: DayProtocol[] = [
+    {
+    title: 'Day 1 — Stabilising the System',
+    anchor: 'Nothing needs to be decided today.',
+    felt: [
+      'Your chest may feel tight even when nothing is happening.',
+      'Thoughts may loop without resolution.',
+      'There may be an urge to fix, explain, or reach out immediately.',
+      'Rest can feel difficult, even when you are exhausted.',
+    ],
+    body: [
+      'Right now, your nervous system is responding as if there is danger.',
+      'This is not weakness — it is biology.',
+      'Today is about safety, not understanding. Intensity reduces before clarity emerges.',
+    ],
+    morning:
+      'Grounding audio to settle breath, posture, and internal alarm signals.',
+    afternoon:
+      'A brief cognitive pause — learning to notice thoughts without engaging them.',
+    evening:
+      'Gentle emotional integration so the day can close without suppression.',
+    wisdom:
+      'Yoga is skill in action — but skill begins with steadiness. (Bhagavad Gita 2.50)',
+    bridge:
+      'In both modern psychology and the Gita, steadiness is not moral advice — it is functional. When the body settles, the mind naturally becomes more accurate. We are not chasing wisdom today — we are allowing it to return.',
+  },
+  {
+    title: 'Day 2 — Reducing Emotional Reactivity',
+    anchor: 'Feelings can move without being acted on.',
+    felt: [
+      'Emotions may feel urgent and overwhelming.',
+      'Small triggers can create strong internal reactions.',
+    ],
+    body: [
+      'Strong emotions are signals, not instructions.',
+      'Today we help the mind create space between feeling and response.',
+    ],
+    morning:
+      'Breath-led regulation to reduce sympathetic nervous system activation.',
+    afternoon:
+      'Identifying what is happening versus what is feared.',
+    evening:
+      'Allowing emotions to pass without story-building.',
+    wisdom:
+      'One who is not disturbed by sorrow and does not chase pleasure is fit for clarity. (Gita 2.56)',
+    bridge:
+      'Not reacting does not mean suppressing what you feel. It means letting the feeling complete its natural cycle without adding fuel. It means the ability to feel without being compelled to act.',
+  },
+    {
+      title: 'Day 3 — Restoring Perspective',
+      anchor: 'This feeling is part of my experience, not all of it.',
+      felt: [
+      'The mind may obsess over specific memories or what-if scenarios.',
+      'The world outside the loss may feel gray, distant, or irrelevant.',
+      'You may feel defined by this rejection, forgetting who you were before.',
+      ],
+      body: [
+      'Acute grief can create cognitive tunneling—your brain hyper-focuses on the loss to solve the problem.',
+      'Today we gently widen the aperture. We acknowledge the pain without letting it become the entire horizon.',
+      ],
+      morning: 'Sensory expansion—moving attention from internal thoughts to external environment.',
+      afternoon: 'Cognitive reframing: distinguishing between the event (the breakup) and the self (the experiencer).',
+      evening: 'Releasing the need to figure-it-out for tonight. Resting in the unknown.',
+      wisdom: 'The contact of senses with their objects creates cold and heat, pleasure and pain. They come and go; they are impermanent. Endure them bravely. (Gita 2.14)',
+      bridge:
+      'Psychology calls this de-centering—realizing that an emotion is a passing weather event, not the sky. The Gita frames this as Titiksha (endurance): watching the wave rise and fall without drowning in it.',
+    },
+    {
+      title: 'Day 4 — Reclaiming Inner Agency',
+      anchor: 'I can influence my state, one step at a time.',
+      felt: [
+      'You may feel powerless, as if your happiness is entirely in someone elses hands.',
+      'Routine tasks may feel surprisingly heavy or pointless.',
+      'There is a temptation to wait for them to fix how you feel.',
+      ],
+      body: [
+            'Heartbreak can trigger learned helplessness - We wait for someone to rescue us.', 
+            'Today is about Self-Efficacy. We begin to take back small, reliable influence over your nervous system.',
+      ],
+      morning: 'Physiological reset—using posture and movement to signal capability to the brain.',
+      afternoon: 'The Circle of Control audit—focusing energy only on what you can change right now.',
+      evening: 'Validating your own survival. Trusting your ability to hold yourself.',
+      wisdom: 'Lift yourself by yourself; do not let yourself fall. For the self is the friend of the self, and the self is the enemy of the self. (Gita 6.5)',
+      bridge:
+      'In CBT, this is moving from an External Locus of Control (they control my mood) to an Internal Locus (I influence my state). The Gita calls this Atma-Jaya—victory over the self. You are your own rescuer.',
+    },
+    {
+      title: 'Day 5 — Language & Meaning',
+      anchor: 'I will speak to myself without harm.',
+       felt: [
+      'The inner critic may be loud, blaming you for the past.',
+      'You may feel a desperate urge to vent or explain your side of the story.',
+      'Words may feel confused, circling around the same painful loop.',
+      ],
+      body: [
+        'Language shapes reality. Using harsh words (I am broken, I am unlovable) inflames the emotional wound.',
+        'Today we practice Ahimsa (non-violence) in how we speak to ourselves.',
+      ],
+      morning: 'Silence (Mauna) practice to observe the quality of inner chatter before engaging.',
+      afternoon: 'Narrative correction—replacing permanent language with temporary language.',
+      evening: 'Speaking to the inner self with the kindness you would offer a child.',
+      wisdom:
+        'Speech that is truthful, pleasant, beneficial, and not causing distress is the austerity of speech. (Gita 17.15)',
+      bridge:
+      'Neuroscience shows that harsh self-talk keeps the amygdala active. Gentle, truthful speech soothes it. As the Gita suggests, truth (Satya) must be paired with kindness (Priya) to be healing.',  
+    },
+    {
+      title: 'Day 6 — Forward Orientation',
+      anchor: 'Small actions today support my future self.',
+      felt: [
+      'Looking forward may feel exhausting or empty.',
+      'Nostalgia may try to pull you backward into idealized memories.',
+      'You may fear that moving on means forgetting or losing them completely.',
+      ],
+      body: [
+        'Healing is not a passive waiting game; it is an active reconstruction.',
+        'We do not wait to feel better to act; we act to feel better. This is a form of behavioral activation.',
+        'Moving forward does not erase what mattered.',
+      ],
+      morning: 'Visualizing a future version of yourself who is peaceful and whole.',
+      afternoon: 'Micro-action: Doing one small thing for your future self (not your past self).',
+      evening: 'Cutting the energetic cord—releasing the day without carrying its residue.',
+      wisdom: 'Perform your duty (Dharma) abandoning attachment to success or failure. Such equanimity is called Yoga. (Gita 2.48)',
+      bridge:
+      'Anxiety comes from obsessing over the outcome (Will I be happy?). The Gita advises focusing entirely on the action itself. When you focus on the doing, the anxiety of the result fades.',  
+    },
+    {
+      title: 'Day 7 — Integration & Continuity',
+      anchor: 'I trust my ability to meet what arises.',
+      felt: [
+      'You may feel lighter, but also fragile—like an innocent child',
+      'There is a fear that the pain will return with full force.',
+      'A sense of bittersweet acceptance begins to emerge.',
+      ],
+      body: [
+        'You have completed the acute phase. Now we move to maintenance.',
+        'Integration means you are no longer defined by the wound, but by how you healed it.',
+        'Some tenderness may remain — that does not mean you are fragile.',
+      ],
+      morning: 'Reviewing the toolkit: Knowing you have the skills to handle waves if they come.',
+      afternoon: 'Defining your new Dharma—where do you want to direct your love now?',
+      evening: 'Final seal of gratitude—not for the heartbreak, but for your own resilience.',
+      wisdom: 'For one who has subdued the senses and possesses a tranquil mind, peace is established. (Gita 2.65)',
+      bridge:
+      'Psychological resilience is not the absence of pain, but the confidence that you can metabolize it. You have moved from chaos to Prasada (grace/clarity). The work continues, but the storm has passed.',  
+    },
+    
+  ];
+
+  days.forEach((day, index) => {
+  page = pdfDoc.addPage(pageSize);
+  ({ height } = page.getSize());
+  y = height - 80;
+
+  // ✅ COMPUTE TITLE FIRST (FIXES ERROR)
+  const dateLabel = getDayDateLabel(startDateStr, index + 1);
+  const fullTitle = dateLabel
+    ? `${day.title} · ${dateLabel}`
+    : day.title;
+
+  /* ===============================
+     DAY TITLE
+  =============================== */
+
+  page.drawText(fullTitle, {
     x: 60,
     y,
-    size: 30,
+    size: 18,
     font: fontBold,
     color: rgb(0.1, 0.12, 0.16),
   });
 
-  y -= 30;
-  page.drawText('A guided recovery prescription', {
-    x: 60,
-    y,
-    size: 13,
-    font: fontRegular,
-    color: rgb(0.4, 0.45, 0.55),
+  y -= 24;
+
+  /* ===============================
+     DIVIDER
+  =============================== */
+
+  page.drawLine({
+    start: { x: 60, y },
+    end: { x: 530, y },
+    thickness: 0.5,
+    color: rgb(0.9, 0.9, 0.9),
   });
 
-  y -= 60;
-  page.drawText('Prepared for', {
-    x: 60,
-    y,
-    size: 9,
-    font: fontRegular,
-    color: rgb(0.6, 0.65, 0.75),
-  });
+  y -= 18;
 
-  y -= 16;
-  page.drawText(name || 'Friend', {
+  /* ===============================
+   ANCHOR LINE (DAY SPINE)
+=============================== */
+
+const anchorTopY = y;
+
+// Soft background band
+page.drawRectangle({
+  x: 60,
+  y: y - 28,
+  width: 470,
+  height: 28,
+  color: rgb(0.99, 0.96, 0.92), // same warm neutral as cover accent
+});
+
+// Anchor text
+page.drawText(day.anchor, {
+  x: 80,
+  y: y - 18,
+  size: 13,
+  font: fontItalic,
+  color: rgb(0.15, 0.18, 0.25),
+});
+
+// Optional subtle left bar (visual continuity with wisdom)
+page.drawRectangle({
+  x: 60,
+  y: y - 28,
+  width: 4,
+  height: 28,
+  color: rgb(0.98, 0.77, 0.24), // soft gold
+});
+
+// Move cursor below anchor
+y -= 44;
+
+
+  /* ===============================
+     WHAT TODAY MAY FEEL LIKE
+  =============================== */
+
+  page.drawText('What today may feel like', {
     x: 60,
     y,
-    size: 20,
+    size: 12,
     font: fontBold,
-    color: rgb(0.92, 0.35, 0.05), // orange-ish
+    color: rgb(0.92, 0.35, 0.05),
   });
 
-  if (startDateStr) {
-    y -= 26;
-    const day1Label = getDayDateLabel(startDateStr, 1);
-    if (day1Label) {
-      page.drawText(`Protocol start date: ${day1Label}`, {
-        x: 60,
+  y -= 18;
+
+  day.felt.forEach((f) => {
+    y =
+      drawWrappedText(
+        page,
+        `• ${f}`,
+        70,
         y,
-        size: 11,
-        font: fontRegular,
-        color: rgb(0.25, 0.3, 0.4),
-      });
-    }
-  }
+        450,
+        11,
+        fontRegular,
+        rgb(0.18, 0.21, 0.3)
+      ) - 4;
+  });
 
-  y -= 60;
-  const coverPara =
-    'This is a short-term stabilisation and clarity protocol designed for moments of emotional disruption following relational loss.';
-  drawWrappedText(page, coverPara, 60, y, 470, 12, fontRegular, rgb(0.29, 0.34, 0.45));
+  y -= 14;
 
-  page.drawText(
-    'The Relationships Lab · Confidential · Not medical advice',
-    {
-      x: 60,
-      y: 40,
-      size: 9,
-      font: fontRegular,
-      color: rgb(0.64, 0.69, 0.77),
-    }
-  );
+  /* ===============================
+     CORE EXPLANATION
+  =============================== */
 
-  /* ---------- DAY CONTENT ---------- */
+  day.body.forEach((para) => {
+    y =
+      drawWrappedText(
+        page,
+        para,
+        60,
+        y,
+        470,
+        12,
+        fontRegular,
+        rgb(0.18, 0.21, 0.3)
+      ) - 10;
+  });
 
-  const days = [
-    {
-      title: 'Day 1 — Stabilising the System',
-      body: [
-        'Right now, your nervous system is responding as if there is danger. This is not weakness — it is biology.',
-        'Today is about safety, not understanding. We reduce intensity before meaning.',
-      ],
-      morning:
-        'Grounding audio to settle breath, posture, and internal alarm signals.',
-      afternoon:
-        'A brief cognitive pause — learning to notice thoughts without engaging them.',
-      evening: 'Gentle emotional integration so the day can close without suppression.',
-      wisdom:
-        'Yoga is skill in action — but skill begins with steadiness. (Bhagavad Gita 2.50)',
-    },
-    {
-      title: 'Day 2 — Reducing Emotional Reactivity',
-      body: [
-        'Strong emotions are signals, not instructions.',
-        'Today we help the mind create space between feeling and response.',
-      ],
-      morning:
-        'Breath-led regulation to reduce sympathetic nervous system activation.',
-      afternoon: 'Simple reframing: identifying what is happening versus what is feared.',
-      evening: 'Allowing emotions to pass without story-building.',
-      wisdom:
-        'One who is not disturbed by sorrow and does not chase pleasure is fit for clarity. (Gita 2.56)',
-    },
-    {
-      title: 'Day 3 — Restoring Perspective',
-      body: [
-        'Heartbreak narrows attention.',
-        'Today we widen the mental field so the situation can be seen in proportion.',
-      ],
-      morning: 'Orientation practice — grounding attention in the present moment.',
-      afternoon: 'Cognitive expansion: separating identity from circumstance.',
-      evening: 'Reflection without judgment or self-blame.',
-      wisdom: 'You have authority over action, not over outcomes. (Gita 2.47)',
-    },
-    {
-      title: 'Day 4 — Reclaiming Inner Agency',
-      body: ['Loss often creates helplessness.', 'Today we gently reintroduce choice and agency.'],
-      morning: 'Body-based confidence reset.',
-      afternoon: 'Identifying one controllable domain — thought, word, or action.',
-      evening: 'Integrating self-trust without urgency.',
-      wisdom: 'Lift yourself by yourself; do not let yourself fall. (Gita 6.5)',
-    },
-    {
-      title: 'Day 5 — Language & Meaning',
-      body: [
-        'Unprocessed emotion often becomes confused language.',
-        'Today we restore clarity in how experience is named.',
-      ],
-      morning: 'Settling before expression.',
-      afternoon: 'Reframing the story without denial or distortion.',
-      evening: 'Preparing calm, respectful internal dialogue.',
-      wisdom:
-        'Speech that is truthful, kind, and beneficial sustains harmony. (Gita 17.15)',
-    },
-    {
-      title: 'Day 6 — Forward Orientation',
-      body: [
-        'Healing does not mean forgetting.',
-        'It means orienting life forward without carrying excess weight.',
-      ],
-      morning: 'Stability practice to anchor the day.',
-      afternoon: 'Clarifying next right action — small and realistic.',
-      evening: 'Letting the day conclude without emotional residue.',
-      wisdom: 'Act with steadiness, abandoning attachment to results. (Gita 2.48)',
-    },
-    {
-      title: 'Day 7 — Integration & Continuity',
-      body: [
-        'Today is not an ending — it is a handover.',
-        'You are now steadier than when you began.',
-      ],
-      morning: 'Reinforcing inner calm.',
-      afternoon: 'Reviewing insights without rumination.',
-      evening: 'Closing reflection and continuity guidance.',
-      wisdom: 'From clarity comes peace. (Gita 2.65)',
-    },
+  y -= 10;
+
+  /* ===============================
+     DAILY RHYTHM (WITH COLOUR STRIP)
+  =============================== */
+
+  page.drawText('Daily rhythm', {
+    x: 60,
+    y,
+    size: 11,
+    font: fontBold,
+    color: rgb(0.92, 0.35, 0.05),
+  });
+
+  y -= 18;
+
+  const rhythmItems = [
+    { label: 'Morning', color: rgb(0.98, 0.77, 0.24) },   // amber
+    { label: 'Afternoon', color: rgb(0.45, 0.5, 0.6) },  // slate
+    { label: 'Evening', color: rgb(0.9, 0.4, 0.5) },     // rose
   ];
 
-  days.forEach((day, index) => {
-    page = pdfDoc.addPage(pageSize);
-    ({ height } = page.getSize());
-    y = height - 80;
-
-    const dateLabel = getDayDateLabel(startDateStr, index + 1);
-    const fullTitle = dateLabel ? `${day.title} · ${dateLabel}` : day.title;
-
-    page.drawText(fullTitle, {
-      x: 60,
+  rhythmItems.forEach((r, i) => {
+    page.drawRectangle({
+      x: 60 + i * 155,
       y,
-      size: 18,
+      width: 140,
+      height: 18,
+      color: r.color,
+      opacity: 0.15,
+    });
+
+    page.drawText(r.label, {
+      x: 60 + i * 155 + 10,
+      y: y + 5,
+      size: 10,
       font: fontBold,
-      color: rgb(0.1, 0.12, 0.16),
+      color: rgb(0.2, 0.25, 0.35),
     });
+  });
 
-    y -= 30;
+  y -= 32;
 
-    day.body.forEach((para) => {
-      y = drawWrappedText(page, para, 60, y, 470, 12, fontRegular, rgb(0.18, 0.21, 0.3)) - 10;
-    });
+  /* ===============================
+     MORNING / AFTERNOON / EVENING
+  =============================== */
 
-    y -= 10;
+  const blocks = [
+    { label: 'Morning', text: day.morning },
+    { label: 'Afternoon', text: day.afternoon },
+    { label: 'Evening', text: day.evening },
+  ];
 
-    // Daily protocol heading
-    page.drawText('Daily protocol', {
+  blocks.forEach((b) => {
+    page.drawText(`${b.label}:`, {
       x: 60,
       y,
       size: 11,
@@ -218,52 +509,93 @@ export async function GET(req: NextRequest) {
       color: rgb(0.92, 0.35, 0.05),
     });
 
-    y -= 20;
+    y -= 14;
 
-    // Morning / Afternoon / Evening
-    const blocks = [
-      { label: 'Morning', text: day.morning },
-      { label: 'Afternoon', text: day.afternoon },
-      { label: 'Evening', text: day.evening },
-    ];
-
-    blocks.forEach((b) => {
-      page.drawText(`${b.label}:`, {
-        x: 60,
+    y =
+      drawWrappedText(
+        page,
+        b.text,
+        80,
         y,
-        size: 11,
-        font: fontBold,
-        color: rgb(0.92, 0.35, 0.05),
-      });
-      y -= 16;
-      y = drawWrappedText(page, b.text, 80, y, 450, 11, fontRegular, rgb(0.18, 0.21, 0.3)) - 10;
-    });
-
-    y -= 10;
-
-    // Wisdom quote
-    const wisdomBoxTop = y;
-    const wisdomText = `“${day.wisdom}”`;
-    y = drawWrappedText(page, wisdomText, 70, y, 440, 11, fontItalic, rgb(0.35, 0.4, 0.5)) - 6;
-
-    // Decorative left bar
-    page.drawRectangle({
-      x: 60,
-      y: y,
-      width: 4,
-      height: wisdomBoxTop - y,
-      color: rgb(0.98, 0.77, 0.24),
-    });
-
-    // Footer note
-    page.drawText('The Relationships Lab · Educational support', {
-      x: 60,
-      y: 40,
-      size: 9,
-      font: fontRegular,
-      color: rgb(0.64, 0.69, 0.77),
-    });
+        450,
+        11,
+        fontRegular,
+        rgb(0.18, 0.21, 0.3)
+      ) - 10;
   });
+
+  y -= 14;
+
+  /* ===============================
+     WHY THIS MATTERS + WISDOM
+  =============================== */
+
+  page.drawText('Why this matters', {
+    x: 60,
+    y,
+    size: 11,
+    font: fontBold,
+    color: rgb(0.92, 0.35, 0.05),
+  });
+
+  y -= 16;
+
+  y =
+    drawWrappedText(
+      page,
+      day.bridge,
+      60,
+      y,
+      470,
+      11,
+      fontRegular,
+      rgb(0.18, 0.21, 0.3)
+    ) - 10;
+
+  const wisdomTop = y;
+
+  y =
+    drawWrappedText(
+      page,
+      `“${day.wisdom}”`,
+      70,
+      y,
+      440,
+      11,
+      fontItalic,
+      rgb(0.35, 0.4, 0.5)
+    ) - 6;
+
+  page.drawRectangle({
+    x: 60,
+    y,
+    width: 4,
+    height: wisdomTop - y,
+    color: rgb(0.98, 0.77, 0.24),
+  });
+
+
+drawWrappedText(
+  page,
+  day.anchor,
+  300,
+  40,
+  230,
+  9,
+  fontItalic,
+  rgb(0.75, 0.78, 0.82)
+);
+
+  page.drawText('The Relationships Lab · Educational support', {
+    x: 60,
+    y: 40,
+    size: 9,
+    font: fontRegular,
+    color: rgb(0.64, 0.69, 0.77),
+  });
+});
+
+
 
   /* ---------- CLOSING PAGE ---------- */
 
@@ -281,14 +613,113 @@ export async function GET(req: NextRequest) {
 
   y -= 30;
 
-  const closingParas = [
-    'You may notice emotional intensity has reduced, thinking has slowed, and responses feel less reactive.',
-    'This does not mean the journey is complete — only that the ground beneath you is steadier.',
-  ];
+  // --- Closing reflections ---
+const closingMain = [
+  'You may notice emotional intensity has reduced, thinking has slowed, and responses feel less reactive.',
+  'This does not mean the journey is complete — only that the ground beneath you is steadier.',
+];
 
-  closingParas.forEach((para) => {
-    y = drawWrappedText(page, para, 60, y, 470, 12, fontRegular, rgb(0.18, 0.21, 0.3)) - 10;
-  });
+closingMain.forEach((para) => {
+  y = drawWrappedText(
+    page,
+    para,
+    60,
+    y,
+    470,
+    12,
+    fontRegular,
+    rgb(0.18, 0.21, 0.3)
+  ) - 12;
+});
+
+// Space before support section
+y -= 20;
+
+// --- Support heading ---
+page.drawText('Need human support?', {
+  x: 60,
+  y,
+  size: 14,
+  font: fontBold,
+  color: rgb(0.92, 0.35, 0.05), // warm saffron accent
+});
+
+y -= 6;
+
+// Underline
+page.drawRectangle({
+  x: 60,
+  y,
+  width: 180,
+  height: 1.5,
+  color: rgb(0.92, 0.35, 0.05),
+});
+
+y -= 20;
+
+const supportText = [
+  'This protocol is designed to be gentle and self-paced.',
+  'If at any point you feel confused, overwhelmed, or unsure how to apply the guidance, you are welcome to reach out.',
+  'A quiet 1-on-1 conversation can help clarify what you’re experiencing and how to proceed safely.',
+];
+
+const boxTopY = y;
+
+// Left accent bar (subtle)
+page.drawRectangle({
+  x: 60,
+  y: y - 90,
+  width: 4,
+  height: 90,
+  color: rgb(0.98, 0.77, 0.24), // soft gold
+});
+
+// Body text inside the callout
+supportText.forEach((para) => {
+  y = drawWrappedText(
+    page,
+    para,
+    80,
+    y,
+    450,
+    11,
+    fontRegular,
+    rgb(0.25, 0.29, 0.38)
+  ) - 10;
+});
+
+y -= 6;
+
+y = drawWrappedText(
+  page,
+  'This is not therapy or medical care — just grounded human support.',
+  80,
+  y,
+  450,
+  10,
+  fontItalic,
+  rgb(0.45, 0.5, 0.6)
+) - 14;
+
+page.drawText('Contact:', {
+  x: 80,
+  y,
+  size: 11,
+  font: fontBold,
+  color: rgb(0.18, 0.21, 0.3),
+});
+
+page.drawText(
+  'admin@therelationshipslab.com  |  WhatsApp: +91 95409 64715',
+  {
+    x: 140,
+    y,
+    size: 11,
+    font: fontRegular,
+    color: rgb(0.18, 0.21, 0.3),
+  }
+);
+
 
   page.drawText(
     'You may repeat grounding practices as needed. If distress persists, professional support is encouraged.',
@@ -301,6 +732,14 @@ export async function GET(req: NextRequest) {
       maxWidth: 470,
     }
   );
+
+  page.drawText('The Relationships Lab · Educational support', {
+    x: 60,
+    y: 40,
+    size: 9,
+    font: fontRegular,
+    color: rgb(0.64, 0.69, 0.77),
+  });
 
   const pdfBytes = await pdfDoc.save();
   const body = Buffer.from(pdfBytes);

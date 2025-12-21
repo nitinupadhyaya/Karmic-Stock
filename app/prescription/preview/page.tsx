@@ -1,22 +1,19 @@
-// app/prescription/preview/page.tsx
-
 import { PrescriptionPage } from '@/components/prescription/PrescriptionPage';
 import Link from 'next/link';
 
 export default function PrescriptionPreviewPage() {
   return (
-    <div className="bg-slate-100 min-h-screen">
-
+    <div className="bg-slate-50 min-h-screen">
       {/* TOP BAR */}
-      <div className="sticky top-0 z-20 bg-white border-b">
+      <div className="sticky top-0 z-20 bg-slate-50/95 border-b border-slate-200 backdrop-blur">
         <div className="max-w-3xl mx-auto px-6 py-4 flex items-center justify-between">
-          <p className="text-sm text-slate-600">
+          <h2 className="text-base md:text-lg font-semibold text-amber-700">
             Preview: 7-Day Emotional Reset Prescription
-          </p>
+          </h2>
 
           <Link
             href="/prescription/start"
-            className="px-5 py-2 rounded-xl bg-rose-500 text-white text-sm font-medium hover:bg-rose-600 transition"
+            className="px-5 py-2.5 rounded-xl bg-rose-500 text-white text-sm font-semibold hover:bg-rose-600 transition"
           >
             Continue →
           </Link>

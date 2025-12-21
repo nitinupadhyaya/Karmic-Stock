@@ -38,7 +38,7 @@ export default function StartPrescriptionPage() {
           <input
             value={name}
             onChange={(e) => setName(e.target.value)}
-            placeholder="e.g. Ananya"
+            placeholder="e.g. Krishna"
             className="w-full px-4 py-3 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-rose-300"
           />
         </div>

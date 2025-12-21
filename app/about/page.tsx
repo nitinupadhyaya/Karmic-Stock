@@ -10,10 +10,11 @@ export default function AboutPage() {
       <div className="max-w-5xl mx-auto px-6 lg:px-8 py-16 lg:py-24 space-y-16">
 
         {/* Top breadcrumb */}
-        <div className="text-xs md:text-sm text-slate-500 flex justify-between">
-          <span>The Relationships Lab</span>
-          <span>Built in India · Indian Knowledge Systems + Modern Psychology</span>
-        </div>
+<div className="text-xs md:text-sm text-slate-500 flex flex-col md:flex-row md:justify-between gap-2 md:gap-0">
+  <span>The Relationships Lab</span>
+  <span>Built in India · Indian Knowledge Systems + Modern Psychology</span>
+</div>
+
 
         {/* Hero */}
         <motion.section

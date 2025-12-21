@@ -61,13 +61,16 @@ export default function SuccessPage() {
             href={downloadUrl}
             className="block w-full bg-gradient-to-r from-amber-500 to-rose-500 hover:from-amber-600 hover:to-rose-600 text-white font-bold py-3 rounded-2xl shadow-lg hover:shadow-xl transition-all"
           >
-            ⬇️ Download your PDF
+            ⬇️ Download your PDF + audio links
           </a>
         )}
-
-        <p className="text-xs text-slate-400 pt-4">
-          If you don’t see the email within a few minutes, check spam or reach out.
-        </p>
+       <ul className="text-xs text-amber-700 space-y-2 mb-6">
+            <li>• Click audio links included in the PDF to stream audio guides </li>
+            <li>• Streaming works best in normal browser mode, avoid incognito</li>
+            <li>• For any queries, contact us admin@therelationshipslab.com</li>
+          </ul>
+         
+          
       </div>
     </div>
   );

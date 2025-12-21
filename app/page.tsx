@@ -4,6 +4,7 @@ import { motion} from 'framer-motion';
 import type { Variants } from 'framer-motion';
 import { Reveal } from '@/components/reveal';
 import { ClarityFlow } from '@/components/ClarityFlow';
+import { EarthenLamp } from '@/components/EarthenLampIcon';
 
 
 import Link from 'next/link';
@@ -70,7 +71,7 @@ export default function Home() {
     <motion.h1
       initial="hidden"
       animate="visible"
-      className="font-serif text-4xl md:text-5xl lg:text-6xl text-slate-900 tracking-tight"
+      className="font-serif text-4xl md:text-5xl lg:text-6xl text-rose-700 tracking-tight"
     >
       <motion.span
   variants={lineVariants}
@@ -87,7 +88,7 @@ export default function Home() {
   initial="hidden"
   animate="visible"
   transition={{ delay: 0.5 }}
-  className="block text-amber-600 font-semibold mt-2"
+  className="block text-amber-700 font-semibold mt-2"
 >
   grounded in psychology and Indian wisdom
 </motion.span>
@@ -121,7 +122,8 @@ export default function Home() {
       transition={{ duration: 3, repeat: Infinity, ease: 'easeInOut' }}
       className="flex justify-center mt-8 text-amber-600"
     >
-      <Flame className="w-5 h-5 opacity-60" />
+      <EarthenLamp className="w-7 h-7 opacity-80" />
+      {/*<Flame className="w-5 h-5 opacity-60" /> */}
     </motion.div>
 
   </div>
@@ -130,6 +132,49 @@ export default function Home() {
       {/* CORE SERVICES */}
       <Reveal>
       <section className="max-w-5xl mx-auto px-6 grid md:grid-cols-2 gap-10 pb-24">
+
+        
+        {/* EXPLAIN THIS */}
+        <motion.div
+          whileHover={{ y: -6 }}
+          className="bg-white/90 backdrop-blur-xl border border-amber-200/40
+                     rounded-3xl p-8 shadow-lg hover:shadow-xl transition"
+        >
+          <div className="flex items-center gap-3 mb-4 text-amber-600">
+            <span className="text-xs font-semibold tracking-widest uppercase">
+               <span className="text-4xl animate-pulse">✍🏻</span>
+              Communication Clarity
+            </span>
+          </div>
+
+          <h2 className="font-serif text-2xl md:text-3xl font-bold text-slate-900 mb-4">
+            Explain This For Me
+          </h2>
+
+          <p className="text-slate-600 mb-6 leading-relaxed">
+            When you need to explain something sensitive —
+            to parents, bosses, or family —
+            without sounding defensive, emotional, or unclear.
+          </p>
+
+          <ul className="text-sm text-slate-600 space-y-2 mb-6">
+            <li>• You describe the situation</li>
+            <li>• Choose a tone: soft / neutral / firm</li>
+            <li>• Receive a carefully worded response by email</li>
+          </ul>
+
+          <Link
+            href="/explain-this-for-me"
+            className="inline-flex items-center justify-center w-full
+                       px-6 py-4 rounded-2xl bg-gradient-to-r
+                       from-amber-500 to-orange-500 text-white
+                       font-semibold text-lg
+                       hover:shadow-lg transition"
+          >
+            Explain this for me • ₹199
+            <ArrowRight className="ml-2 w-5 h-5" />
+          </Link>
+        </motion.div>
 
         {/* 7-DAY RESET */}
         <motion.div
@@ -175,47 +220,7 @@ export default function Home() {
           </Link>
         </motion.div>
 
-        {/* EXPLAIN THIS */}
-        <motion.div
-          whileHover={{ y: -6 }}
-          className="bg-white/90 backdrop-blur-xl border border-amber-200/40
-                     rounded-3xl p-8 shadow-lg hover:shadow-xl transition"
-        >
-          <div className="flex items-center gap-3 mb-4 text-amber-600">
-            <span className="text-xs font-semibold tracking-widest uppercase">
-               <span className="text-4xl animate-pulse">✍🏻</span>
-              Communication Clarity
-            </span>
-          </div>
 
-          <h2 className="font-serif text-2xl md:text-3xl font-bold text-slate-900 mb-4">
-            Explain This For Me
-          </h2>
-
-          <p className="text-slate-600 mb-6 leading-relaxed">
-            When you need to explain something sensitive —
-            to parents, bosses, or family —
-            without sounding defensive, emotional, or unclear.
-          </p>
-
-          <ul className="text-sm text-slate-600 space-y-2 mb-6">
-            <li>• You describe the situation</li>
-            <li>• Choose a tone: soft / neutral / firm</li>
-            <li>• Receive a carefully worded response by email</li>
-          </ul>
-
-          <Link
-            href="/explain-this-for-me"
-            className="inline-flex items-center justify-center w-full
-                       px-6 py-4 rounded-2xl bg-gradient-to-r
-                       from-amber-500 to-orange-500 text-white
-                       font-semibold text-lg
-                       hover:shadow-lg transition"
-          >
-            Explain this for me • ₹199
-            <ArrowRight className="ml-2 w-5 h-5" />
-          </Link>
-        </motion.div>
       </section>
       </Reveal>
 
@@ -236,7 +241,7 @@ export default function Home() {
       <Reveal>
       <section className="max-w-5xl mx-auto px-6 py-20 grid md:grid-cols-2 gap-12">
     <div>
-    <h3 className="font-serif text-2xl text-rose-700 mb-4">
+    <h3 className="font-serif text-2xl text-amber-700 mb-4">
       Who this is for
     </h3>
     <ul className="space-y-2 text-slate-600">
@@ -247,7 +252,7 @@ export default function Home() {
   </div>
 
   <div>
-    <h3 className="font-serif text-2xl text-amber-700 mb-4">
+    <h3 className="font-serif text-2xl text-red-900 mb-4">
       Who this is not for
     </h3>
     <ul className="space-y-2 text-slate-600">
