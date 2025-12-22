@@ -51,10 +51,10 @@ export default function Terms() {
               <ShieldCheckIcon className="w-12 h-12 text-emerald-500 mx-auto mb-6" />
               <h3 className="text-2xl font-serif font-bold text-slate-900 mb-4">Eligibility & Use</h3>
               <ul className="text-sm text-slate-700 space-y-2">
-                <li>• Must be 16+ years</li>
-                <li>• Personal use only</li>
-                <li>• Track habits honestly</li>
-                <li>• No scraping/reverse engineering</li>
+                <li>• You must be 16 years or older to purchase paid products.</li>
+                <li>• This service supports reflection and emotional regulation — not crisis intervention.</li>
+                <li>• Content is for personal, non-commercial use only.</li>
+                <li>• You agree not to copy, resell, scrape, or reverse-engineer any part of the platform or content.</li>
               </ul>
             </div>
           </motion.div>
@@ -71,8 +71,10 @@ export default function Terms() {
               <ClockIcon className="w-12 h-12 text-amber-500 mx-auto mb-6" />
               <h3 className="text-2xl font-serif font-bold text-slate-900 mb-4">Subscriptions</h3>
               <ul className="text-sm text-slate-700 space-y-2">
-                <li>• Payment provider Razorpay</li>
-                <li>• Email admin@therelationshipslab.com for refund queries </li>
+                <li>• Payments are processed securely via Razorpay.</li>
+                <li>• All products are digital and delivered immediately after payment.</li>
+                <li>• Because access is instant, refunds are generally not provided. </li>
+                <li>• If you experience a technical issue or accidental duplicate payment, email admin@therelationshipslab.com within 7 days.</li>
               </ul>
             </div>
           </motion.div>
@@ -90,7 +92,17 @@ export default function Terms() {
             <div className="relative z-10 grid md:grid-cols-2 gap-8">
               <div>
                 <h3 className="text-2xl font-serif font-bold text-slate-900 mb-4">Intellectual Property</h3>
-                <p className="text-sm text-slate-700 mb-2">Our content (verses, UI) protected. Your habits/reflections licensed for service delivery only.</p>
+                <p className="text-sm text-slate-700 mb-2">
+                    All audio, text, exercises, and design elements are the intellectual property of
+The Relationships Lab / Berries4Brain Pvt. Ltd.
+
+You are granted a limited, personal license to use the content.
+You may not distribute, reproduce, or publicly share it without written permission.
+
+Your reflections and inputs remain yours.
+We use them only to deliver the service and improve user experience.
+
+                </p>
               </div>
               <div>
                 <h3 className="text-2xl font-serif font-bold text-slate-900 mb-4">Termination</h3>
@@ -109,11 +121,19 @@ export default function Terms() {
         >
           <h3 className="font-serif text-2xl font-bold text-slate-900 mb-6">Disclaimers</h3>
           <p className="text-lg text-slate-700 mb-6 max-w-2xl mx-auto">
-            Services "as is." Not medical advice. Liability limited to fees paid in 12 months. 
-            Governed by New Delhi, India laws.
+            This service is not therapy, medical care, or psychiatric treatment.
+
+If you are experiencing severe distress, self-harm thoughts, or crisis,
+please seek professional help immediately.
+
+The Relationships Lab is not liable for decisions, outcomes, or actions taken
+based on this content. Liability, if any, is limited to fees paid in the last 12 months.
+
           </p>
           <p className="text-sm text-slate-500 italic font-serif mb-8">
-            By using our services, you agree to these terms.
+            By using our services, you agree to these terms. These terms are governed by the laws of India.
+Jurisdiction: New Delhi, India.
+
           </p>
           <p className="text-sm text-slate-700 font-medium">
             Contact: admin@therelationshipslab.com | Berries4Brain Pvt. Ltd., New Delhi, India

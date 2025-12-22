@@ -1,7 +1,10 @@
 // app/api/prescription-pdf/route.ts
 import { NextRequest, NextResponse } from 'next/server';
 import { PDFDocument, rgb, StandardFonts, PDFName } from 'pdf-lib';
-//import { PDFDocument, rgb, StandardFonts, PDFName } from 'pdf-lib';
+import path from 'path';
+import fs from 'fs';
+import archiver from 'archiver';
+import { Readable } from 'stream';
 
 
 // Helper to compute date labels
@@ -16,6 +19,31 @@ function getDayDateLabel(startDateStr: string | null, dayIndex: number): string 
     month: 'short',
     year: 'numeric',
   });
+}
+
+// Get all audio files in public/Audio
+function getAudioFiles() {
+  const audioRoot = path.join(process.cwd(), 'public', 'Audio');
+  const files: { filePath: string; zipPath: string }[] = [];
+
+  const dayDirs = fs.readdirSync(audioRoot, { withFileTypes: true })
+    .filter(dirent => dirent.isDirectory()); // 👈 KEY LINE
+
+  dayDirs.forEach(dayDir => {
+    const dayPath = path.join(audioRoot, dayDir.name);
+
+    const audioFiles = fs.readdirSync(dayPath, { withFileTypes: true })
+      .filter(f => f.isFile() && f.name.endsWith('.mp3'));
+
+    audioFiles.forEach(file => {
+      files.push({
+        filePath: path.join(dayPath, file.name),
+        zipPath: `Audio/${dayDir.name}/${file.name}`,
+      });
+    });
+  });
+
+  return files;
 }
 
 type DayProtocol = {
@@ -173,7 +201,7 @@ function drawAudioLink(
   x: number,
   y: number,
   url?: string,
-  label = 'Audio'
+  label = 'Audio Link'
 ) {
   if (!url) return;
 
@@ -843,18 +871,37 @@ page.drawText(
   });
 
   const pdfBytes = await pdfDoc.save();
-  const body = Buffer.from(pdfBytes);
+  const pdfBuffer = Buffer.from(pdfBytes);
 
-  const safeName =
-    name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'friend';
+  // --- Create ZIP with PDF + audio ---
+  const archive = archiver('zip', { zlib: { level: 9 } });
+  archive.append(pdfBuffer, { name: '7-day-prescription.pdf' });
 
-  return new NextResponse(body, {
+  const audioFiles = getAudioFiles();
+  audioFiles.forEach(f => archive.file(f.filePath, { name: f.zipPath }));
+
+  const zipBuffer: Buffer = await new Promise((resolve, reject) => {
+    const chunks: Buffer[] = [];
+    archive.on('data', (chunk: Buffer) => chunks.push(chunk));
+    archive.on('error', (err: Error) => reject(err));
+    archive.on('end', () => resolve(Buffer.concat(chunks)));
+
+    archive.finalize(); // finalize AFTER registering listeners
+  });
+
+
+  const safeName = name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'friend';
+
+  const zipArray = new Uint8Array(zipBuffer);
+
+return new NextResponse(zipArray, {
   headers: {
-    'Content-Type': 'application/pdf',
-    'Content-Disposition': `attachment; filename="7-day-emotional-reset-${safeName}.pdf"`,
+    'Content-Type': 'application/zip',
+    'Content-Disposition': `attachment; filename="7-day-prescription-${safeName}.zip"`,
   },
 });
 
+  
 }
 
 /* ---------- HELPER: simple text wrapping ---------- */
