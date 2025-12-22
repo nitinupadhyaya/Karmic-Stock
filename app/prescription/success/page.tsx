@@ -1,8 +1,18 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { useRouter } from 'next/navigation';
+
+type PrescriptionSession = {
+  name?: string;
+  startDate?: string;
+  accessMode?: 'early' | 'paid';
+  paymentConfirmed?: boolean;
+};
 
 export default function SuccessPage() {
+  const router = useRouter();
+
   const [name, setName] = useState<string | null>(null);
   const [startDate, setStartDate] = useState<string | null>(null);
   const [downloadUrl, setDownloadUrl] = useState<string | null>(null);
@@ -10,11 +20,24 @@ export default function SuccessPage() {
   useEffect(() => {
     if (typeof window === 'undefined') return;
 
-    const raw = sessionStorage.getItem('prescription_data'); // ✅ same key as start/page.tsx
-    if (!raw) return;
+    const raw = sessionStorage.getItem('prescription_data');
+    if (!raw) {
+      router.replace('/start');
+      return;
+    }
 
     try {
-      const parsed = JSON.parse(raw) as { name?: string; startDate?: string };
+      const parsed = JSON.parse(raw) as PrescriptionSession;
+
+      // 🔐 Guard: allow only early access OR paid users
+      const isEarlyAccess = parsed.accessMode === 'early';
+      const isPaidUser = parsed.paymentConfirmed === true;
+
+      if (!isEarlyAccess && !isPaidUser) {
+        router.replace('/start');
+        return;
+      }
+
       if (parsed.name) setName(parsed.name);
       if (parsed.startDate) setStartDate(parsed.startDate);
 
@@ -23,12 +46,13 @@ export default function SuccessPage() {
           name: parsed.name,
           startDate: parsed.startDate,
         });
+
         setDownloadUrl(`/api/prescription-pdf?${params.toString()}`);
       }
     } catch {
-      // ignore parse errors
+      router.replace('/start');
     }
-  }, []);
+  }, [router]);
 
   const friendlyDate =
     startDate &&
@@ -64,16 +88,14 @@ export default function SuccessPage() {
             ⬇️ Download Zip with PDF and Audio Files
           </a>
         )}
-       <ul className="text-xs text-amber-700 space-y-2 mb-6">
-            <li>• Click audio links included in the PDF to stream audio guides. </li>
-            <li>• All Audio files included in the Zip for offline listening. </li>
-            <li>• Streaming works best in normal browser mode, avoid incognito.</li>
-            <li>• For any queries, contact us admin@therelationshipslab.com</li>
-          </ul>
-         
-          
+
+        <ul className="text-xs text-amber-700 space-y-2 mb-6">
+          <li>• Click audio links included in the PDF to stream audio guides.</li>
+          <li>• All audio files included in the ZIP for offline listening.</li>
+          <li>• Streaming works best in normal browser mode, avoid incognito.</li>
+          <li>• For any queries, contact us admin@therelationshipslab.com</li>
+        </ul>
       </div>
     </div>
   );
 }
-
