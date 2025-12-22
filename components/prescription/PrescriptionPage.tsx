@@ -218,9 +218,9 @@ function DayBlock1({
       <p className="text-xs md:text-sm text-slate-700 mt-1.5">{focus}</p>
 
       <ul className="mt-3 text-xs md:text-sm text-slate-700 space-y-1.5">
-        <li>• Morning Audio: Grounding audio (~3 min)</li>
-        <li>• Afternoon Audio: A brief cognitive pause (~3 min)</li>
-        <li>• Evening Audio: Gentle emotional integration (~3 min)</li>
+        <li>• Morning Audio: Grounding audio</li>
+        <li>• Afternoon Audio: A brief cognitive pause</li>
+        <li>• Evening Audio: Gentle emotional integration</li>
       </ul>
     </div>
   );
@@ -245,9 +245,9 @@ function DayBlock2({
       <p className="text-xs md:text-sm text-slate-700 mt-1.5">{focus}</p>
 
       <ul className="mt-3 text-xs md:text-sm text-slate-700 space-y-1.5">
-        <li>• Morning Audio: Breath-led regulation (~3 min)</li>
-        <li>• Afternoon Audio: Identifying what is happening (~3 min)</li>
-        <li>• Evening Audio: Allowing emotions to pass (~3 min)</li>
+        <li>• Morning Audio: Breath-led regulation</li>
+        <li>• Afternoon Audio: Identifying what is happening</li>
+        <li>• Evening Audio: Allowing emotions to pass</li>
       </ul>
     </div>
   );
@@ -272,9 +272,9 @@ function DayBlock3({
       <p className="text-xs md:text-sm text-slate-700 mt-1.5">{focus}</p>
 
       <ul className="mt-3 text-xs md:text-sm text-slate-700 space-y-1.5">
-        <li>• Morning Audio: Sensory expansion (~3 min)</li>
-        <li>• Afternoon Audio: Cognitive reframing (~3 min)</li>
-        <li>• Evening Audio: Resting in the unknown (~3 min)</li>
+        <li>• Morning Audio: Sensory expansion</li>
+        <li>• Afternoon Audio: Cognitive reframing</li>
+        <li>• Evening Audio: Resting in the unknown</li>
       </ul>
     </div>
   );
@@ -299,9 +299,9 @@ function DayBlock4({
       <p className="text-xs md:text-sm text-slate-700 mt-1.5">{focus}</p>
 
       <ul className="mt-3 text-xs md:text-sm text-slate-700 space-y-1.5">
-        <li>• Morning Audio: Physiological reset (~3 min)</li>
-        <li>• Afternoon Audio: The Circle of Control (~3 min)</li>
-        <li>• Evening Audio: Validating your survival (~3 min)</li>
+        <li>• Morning Audio: Physiological reset</li>
+        <li>• Afternoon Audio: The Circle of Control</li>
+        <li>• Evening Audio: Validating your survival</li>
       </ul>
     </div>
   );
@@ -326,9 +326,9 @@ function DayBlock5({
       <p className="text-xs md:text-sm text-slate-700 mt-1.5">{focus}</p>
 
       <ul className="mt-3 text-xs md:text-sm text-slate-700 space-y-1.5">
-        <li>• Morning Audio: Silence practice (~3 min)</li>
-        <li>• Afternoon Audio: Narrative correction (~3 min)</li>
-        <li>• Evening Audio: Speaking to the inner self (~3 min)</li>
+        <li>• Morning Audio: Silence practice </li>
+        <li>• Afternoon Audio: Narrative correction</li>
+        <li>• Evening Audio: Speaking to the inner self</li>
       </ul>
     </div>
   );
@@ -353,9 +353,9 @@ function DayBlock6({
       <p className="text-xs md:text-sm text-slate-700 mt-1.5">{focus}</p>
 
       <ul className="mt-3 text-xs md:text-sm text-slate-700 space-y-1.5">
-        <li>• Morning Audio: Visualizing a future version (~3 min)</li>
-        <li>• Afternoon Audio: Micro-action (~3 min)</li>
-        <li>• Evening Audio: Cutting the energetic cord (~3 min)</li>
+        <li>• Morning Audio: Visualizing a future version</li>
+        <li>• Afternoon Audio: Micro-action</li>
+        <li>• Evening Audio: Cutting the energetic cord</li>
       </ul>
     </div>
   );
@@ -381,9 +381,9 @@ function DayBlock7({
       <p className="text-xs md:text-sm text-slate-700 mt-1.5">{focus}</p>
 
       <ul className="mt-3 text-xs md:text-sm text-slate-700 space-y-1.5">
-        <li>• Morning Audio: Reviewing the toolkit (~3 min)</li>
-        <li>• Afternoon Audio: Defining your new Dharma (~3 min)</li>
-        <li>• Evening Audio: Final seal of gratitude (~3 min)</li>
+        <li>• Morning Audio: Reviewing the toolkit</li>
+        <li>• Afternoon Audio: Defining your new Dharma</li>
+        <li>• Evening Audio: Final seal of gratitude</li>
       </ul>
     </div>
   );

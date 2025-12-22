@@ -2,7 +2,8 @@ import Link from "next/link";
 import {
   Youtube, Linkedin, Facebook, Moon, Sun,
 } from "lucide-react";
-
+//import {PhoneIcon} from '@heroicons/react/24/outline';
+import { MessageCircle } from 'lucide-react'; // WhatsApp icon equivalent
 
 export default function Footer() {
   return (
@@ -17,9 +18,11 @@ export default function Footer() {
                   <p className="text-lg text-slate-600 dark:text-slate-300 max-w-md leading-relaxed">
                     Science-backed relationship recovery. Track urges, build habits, heal heartbreak.
                   </p>
-                  <p className="text-base font-medium text-slate-700 dark:text-slate-300">
-                    📱 WhatsApp: <a href="https://wa.me/919540964715" className="hover:text-amber-500 font-bold transition-colors">+91 95409 64715</a>
-                  </p>
+                  <p className="text-base font-medium text-slate-700 dark:text-slate-300 flex items-center gap-2">
+  <MessageCircle className="w-5 h-5 text-emerald-500 hover:text-emerald-600 transition-colors" />
+  WhatsApp: <a href="https://wa.me/919540964715" className="hover:text-amber-500 font-bold transition-colors">+91 95409 64715</a>
+</p>
+
                 </div>
                 
                 <div className="grid grid-cols-2 gap-8 text-sm lg:text-base">
@@ -37,7 +40,7 @@ export default function Footer() {
                     <div className="space-y-2">
                       <Link href="/privacy" className="block hover:text-amber-500 transition-colors font-medium">Privacy</Link>
                       <Link href="/terms" className="block hover:text-amber-500 transition-colors font-medium">Terms</Link>
-                      <Link href="https://wa.me/919540964715" className="block hover:text-amber-500 transition-colors font-medium">Contact</Link>
+                      <Link href="/Contact" className="block hover:text-amber-500 transition-colors font-medium">Contact</Link>
                     </div>
                   </div>
                 </div>

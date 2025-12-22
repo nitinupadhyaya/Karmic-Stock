@@ -2,14 +2,17 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
+import Link from 'next/link';
 
 export default function StartPrescriptionPage() {
   const [name, setName] = useState('');
   const [startDate, setStartDate] = useState('');
+  const [agreed, setAgreed] = useState(false);
+
   const router = useRouter();
 
   function handleContinue() {
-    if (!name.trim() || !startDate) return;
+    if (!name.trim() || !startDate || !agreed) return;
 
     // store temporarily (later replace with DB / session)
     sessionStorage.setItem(
@@ -19,6 +22,8 @@ export default function StartPrescriptionPage() {
 
     router.push('/prescription/pay');
   }
+
+  const canContinue = name.trim() && startDate && agreed;
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-rose-50 to-amber-50 flex items-center justify-center px-6">
@@ -31,6 +36,7 @@ export default function StartPrescriptionPage() {
           This prescription will be personalised for you.
         </p>
 
+        {/* Name */}
         <div className="space-y-2">
           <label className="text-sm text-slate-700">
             Your name (as it should appear on the prescription)
@@ -43,6 +49,7 @@ export default function StartPrescriptionPage() {
           />
         </div>
 
+        {/* Start Date */}
         <div className="space-y-2">
           <label className="text-sm text-slate-700">
             When do you want to start the 7-day protocol?
@@ -55,10 +62,39 @@ export default function StartPrescriptionPage() {
           />
         </div>
 
+        {/* Terms Agreement */}
+        <div className="flex items-start gap-3 text-xs text-slate-600 pt-2">
+          <input
+            type="checkbox"
+            checked={agreed}
+            onChange={(e) => setAgreed(e.target.checked)}
+            className="mt-1 h-4 w-4 rounded border-slate-300 text-rose-500 focus:ring-rose-400"
+          />
+          <span>
+            I have read and agree to the{' '}
+            <Link
+              href="/terms"
+              target="_blank"
+              className="underline text-rose-600 hover:text-rose-700"
+            >
+              Terms of Service
+            </Link>{' '}
+            and{' '}
+            <Link
+              href="/privacy"
+              target="_blank"
+              className="underline text-rose-600 hover:text-rose-700"
+            >
+              Privacy Policy
+            </Link>.
+          </span>
+        </div>
+
+        {/* Continue */}
         <button
           onClick={handleContinue}
-          disabled={!name.trim() || !startDate}
-          className="w-full py-3 rounded-xl bg-rose-500 text-white font-semibold hover:bg-rose-600 transition disabled:opacity-50"
+          disabled={!canContinue}
+          className="w-full py-3 rounded-xl bg-rose-500 text-white font-semibold hover:bg-rose-600 transition disabled:opacity-50 disabled:cursor-not-allowed"
         >
           Continue to Payment →
         </button>

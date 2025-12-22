@@ -3,9 +3,9 @@ import Link from 'next/link';
 
 export default function PrescriptionPreviewPage() {
   return (
-    <div className="bg-slate-50 min-h-screen">
+    <div className="bg-[#fffaf3]-50 min-h-screen">
       {/* TOP BAR */}
-      <div className="sticky top-0 z-20 bg-slate-50/95 border-b border-slate-200 backdrop-blur">
+      <div className="sticky top-0 z-20 bg-[#fffaf3]-50/95 border-b border-slate-200 backdrop-blur">
         <div className="max-w-3xl mx-auto px-6 py-4 flex items-center justify-between">
           <h2 className="text-base md:text-lg font-semibold text-amber-700">
             Preview: 7-Day Emotional Reset Prescription

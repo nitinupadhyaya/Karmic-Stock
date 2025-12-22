@@ -73,7 +73,17 @@ export default function Header() {
             <Moon className="h-4 w-4 text-slate-700 dark:hidden" />
           </button>
 
+          <Link
+            href="/Contact"
+            className="inline-flex items-center px-6 py-3 rounded-xl bg-gradient-to-r from-amber-200 to-orange-500 text-slate-900 font-semibold hover:from-amber-300 hover:to-orange-600 hover:shadow-lg transition-all duration-200 hover:scale-[1.02]"
+          >
+           Contact Us
+           
+          </Link>
+
+
           {/* Auth Section */}
+          {/*
           {!user ? (
             <Link
               href="/auth"
@@ -103,6 +113,7 @@ export default function Header() {
               </button>
             </div>
           )}
+            */}
         </div>
       </div>
     </header>

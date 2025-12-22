@@ -1,6 +1,8 @@
 // app/api/prescription-pdf/route.ts
 import { NextRequest, NextResponse } from 'next/server';
-import { PDFDocument, rgb, StandardFonts } from 'pdf-lib';
+import { PDFDocument, rgb, StandardFonts, PDFName } from 'pdf-lib';
+//import { PDFDocument, rgb, StandardFonts, PDFName } from 'pdf-lib';
+
 
 // Helper to compute date labels
 function getDayDateLabel(startDateStr: string | null, dayIndex: number): string | null {
@@ -18,15 +20,19 @@ function getDayDateLabel(startDateStr: string | null, dayIndex: number): string 
 
 type DayProtocol = {
   title: string;
-  anchor: string;   // 👈 NEW
+  anchor: string;
   felt: string[];
   body: string[];
   morning: string;
+  morningAudio?: string;
   afternoon: string;
+  afternoonAudio?: string;
   evening: string;
+  eveningAudio?: string;
   wisdom: string;
   bridge: string;
 };
+
 
 
 
@@ -159,6 +165,61 @@ y = drawWrappedText(
   rgb(0.29, 0.34, 0.45)
 ) - 10;
 
+
+
+function drawAudioLink(
+  page: any,
+  font: any,
+  x: number,
+  y: number,
+  url?: string,
+  label = 'Audio'
+) {
+  if (!url) return;
+
+  const textSize = 10;
+
+  // Draw visible label
+  page.drawText(label, {
+    x,
+    y,
+    size: textSize,
+    font,
+    color: rgb(0.15, 0.35, 0.75),
+  });
+
+  const textWidth = font.widthOfTextAtSize(label, textSize);
+
+  const context = page.doc.context;
+
+  // Create link annotation
+  const linkAnnotation = context.register(
+    context.obj({
+      Type: 'Annot',
+      Subtype: 'Link',
+      Rect: [x, y, x + textWidth, y + textSize + 2],
+      Border: [0, 0, 0],
+      A: {
+        Type: 'Action',
+        S: 'URI',
+        URI: url,
+      },
+    })
+  );
+
+  // Get existing annotations safely
+  const existingAnnots = page.node.get(PDFName.of('Annots'));
+
+  if (existingAnnots) {
+    existingAnnots.push(linkAnnotation);
+  } else {
+    page.node.set(
+      PDFName.of('Annots'),
+      context.obj([linkAnnotation])
+    );
+  }
+}
+
 /* ---------- FOOTER ---------- */
 page.drawText(
   'The Relationships Lab · Confidential · Educational support',
@@ -190,6 +251,10 @@ page.drawText(
       'This is not weakness — it is biology.',
       'Today is about safety, not understanding. Intensity reduces before clarity emerges.',
     ],
+    morningAudio: 'https://therelationshipslab.com/Audio/Day1/D1Morning.mp3',
+    afternoonAudio: 'https://therelationshipslab.com/Audio/Day1/D1Afternoon.mp3',
+    eveningAudio: 'https://therelationshipslab.com/Audio/Day1/D1Evening.mp3',
+
     morning:
       'Grounding audio to settle breath, posture, and internal alarm signals.',
     afternoon:
@@ -212,6 +277,10 @@ page.drawText(
       'Strong emotions are signals, not instructions.',
       'Today we help the mind create space between feeling and response.',
     ],
+    morningAudio: 'https://therelationshipslab.com/Audio/Day2/D2Morning.mp3',
+    afternoonAudio: 'https://therelationshipslab.com/Audio/Day2/D2Afternoon.mp3',
+    eveningAudio: 'https://therelationshipslab.com/Audio/Day2/D2Evening.mp3',
+
     morning:
       'Breath-led regulation to reduce sympathetic nervous system activation.',
     afternoon:
@@ -235,6 +304,10 @@ page.drawText(
       'Acute grief can create cognitive tunneling—your brain hyper-focuses on the loss to solve the problem.',
       'Today we gently widen the aperture. We acknowledge the pain without letting it become the entire horizon.',
       ],
+      morningAudio: 'https://therelationshipslab.com/Audio/Day3/D3Morning.mp3',
+    afternoonAudio: 'https://therelationshipslab.com/Audio/Day3/D3Afternoon.mp3',
+    eveningAudio: 'https://therelationshipslab.com/Audio/Day3/D3Evening.mp3',
+
       morning: 'Sensory expansion—moving attention from internal thoughts to external environment.',
       afternoon: 'Cognitive reframing: distinguishing between the event (the breakup) and the self (the experiencer).',
       evening: 'Releasing the need to figure-it-out for tonight. Resting in the unknown.',
@@ -254,6 +327,10 @@ page.drawText(
             'Heartbreak can trigger learned helplessness - We wait for someone to rescue us.', 
             'Today is about Self-Efficacy. We begin to take back small, reliable influence over your nervous system.',
       ],
+      morningAudio: 'https://therelationshipslab.com/Audio/Day4/D4Morning.mp3',
+    afternoonAudio: 'https://therelationshipslab.com/Audio/Day4/D4Afternoon.mp3',
+    eveningAudio: 'https://therelationshipslab.com/Audio/Day4/D4Evening.mp3',
+
       morning: 'Physiological reset—using posture and movement to signal capability to the brain.',
       afternoon: 'The Circle of Control audit—focusing energy only on what you can change right now.',
       evening: 'Validating your own survival. Trusting your ability to hold yourself.',
@@ -273,6 +350,11 @@ page.drawText(
         'Language shapes reality. Using harsh words (I am broken, I am unlovable) inflames the emotional wound.',
         'Today we practice Ahimsa (non-violence) in how we speak to ourselves.',
       ],
+      morningAudio: 'https://therelationshipslab.com/Audio/Day5/D5Morning.mp3',
+    afternoonAudio: 'https://therelationshipslab.com/Audio/Day5/D5Afternoon.mp3',
+    eveningAudio: 'https://therelationshipslab.com/Audio/Day5/D5Evening.mp3',
+
+
       morning: 'Silence (Mauna) practice to observe the quality of inner chatter before engaging.',
       afternoon: 'Narrative correction—replacing permanent language with temporary language.',
       evening: 'Speaking to the inner self with the kindness you would offer a child.',
@@ -294,6 +376,10 @@ page.drawText(
         'We do not wait to feel better to act; we act to feel better. This is a form of behavioral activation.',
         'Moving forward does not erase what mattered.',
       ],
+      morningAudio: 'https://therelationshipslab.com/Audio/Day6/D6Morning.mp3',
+    afternoonAudio: 'https://therelationshipslab.com/Audio/Day6/D6Afternoon.mp3',
+    eveningAudio: 'https://therelationshipslab.com/Audio/Day6/D6Evening.mp3',
+
       morning: 'Visualizing a future version of yourself who is peaceful and whole.',
       afternoon: 'Micro-action: Doing one small thing for your future self (not your past self).',
       evening: 'Cutting the energetic cord—releasing the day without carrying its residue.',
@@ -314,6 +400,11 @@ page.drawText(
         'Integration means you are no longer defined by the wound, but by how you healed it.',
         'Some tenderness may remain — that does not mean you are fragile.',
       ],
+      morningAudio: 'https://therelationshipslab.com/Audio/Day7/D7Morning.mp3',
+    afternoonAudio: 'https://therelationshipslab.com/Audio/Day7/D7Afternoon.mp3',
+    eveningAudio: 'https://therelationshipslab.com/Audio/Day7/D7Evening.mp3',
+
+
       morning: 'Reviewing the toolkit: Knowing you have the skills to handle waves if they come.',
       afternoon: 'Defining your new Dharma—where do you want to direct your love now?',
       evening: 'Final seal of gratitude—not for the heartbreak, but for your own resilience.',
@@ -321,8 +412,7 @@ page.drawText(
       bridge:
       'Psychological resilience is not the absence of pain, but the confidence that you can metabolize it. You have moved from chaos to Prasada (grace/clarity). The work continues, but the storm has passed.',  
     },
-    
-  ];
+];
 
   days.forEach((day, index) => {
   page = pdfDoc.addPage(pageSize);
@@ -495,34 +585,45 @@ y -= 44;
   =============================== */
 
   const blocks = [
-    { label: 'Morning', text: day.morning },
-    { label: 'Afternoon', text: day.afternoon },
-    { label: 'Evening', text: day.evening },
-  ];
+  { label: 'Morning', text: day.morning, audio: day.morningAudio },
+  { label: 'Afternoon', text: day.afternoon, audio: day.afternoonAudio },
+  { label: 'Evening', text: day.evening, audio: day.eveningAudio },
+];
+
 
   blocks.forEach((b) => {
-    page.drawText(`${b.label}:`, {
-      x: 60,
-      y,
-      size: 11,
-      font: fontBold,
-      color: rgb(0.92, 0.35, 0.05),
-    });
-
-    y -= 14;
-
-    y =
-      drawWrappedText(
-        page,
-        b.text,
-        80,
-        y,
-        450,
-        11,
-        fontRegular,
-        rgb(0.18, 0.21, 0.3)
-      ) - 10;
+  page.drawText(`${b.label}:`, {
+    x: 60,
+    y,
+    size: 11,
+    font: fontBold,
+    color: rgb(0.92, 0.35, 0.05),
   });
+
+  // 🎵 Audio icon + link (right-aligned)
+  drawAudioLink(
+    page,
+    fontRegular,
+    500,
+    y,
+    b.audio,
+    'Audio'
+  );
+
+  y -= 14;
+
+  y =
+    drawWrappedText(
+      page,
+      b.text,
+      80,
+      y,
+      450,
+      11,
+      fontRegular,
+      rgb(0.18, 0.21, 0.3)
+    ) - 10;
+});
 
   y -= 14;
 
@@ -636,7 +737,7 @@ closingMain.forEach((para) => {
 y -= 20;
 
 // --- Support heading ---
-page.drawText('Need human support?', {
+page.drawText('Need personal 1-on-1 support?', {
   x: 60,
   y,
   size: 14,
