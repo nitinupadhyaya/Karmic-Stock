@@ -261,6 +261,30 @@ export type Database = {
           },
         ]
       }
+      download_events: {
+        Row: {
+          access_mode: string | null
+          created_at: string | null
+          event_type: string
+          id: string
+          session_id: string | null
+        }
+        Insert: {
+          access_mode?: string | null
+          created_at?: string | null
+          event_type: string
+          id?: string
+          session_id?: string | null
+        }
+        Update: {
+          access_mode?: string | null
+          created_at?: string | null
+          event_type?: string
+          id?: string
+          session_id?: string | null
+        }
+        Relationships: []
+      }
       gita_archetypes: {
         Row: {
           childhood_drivers: Json | null

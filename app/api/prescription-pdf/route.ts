@@ -5,6 +5,8 @@ import path from 'path';
 import fs from 'fs';
 import archiver from 'archiver';
 import { Readable } from 'stream';
+import { supabaseServer } from '@/lib/supabase/supabase-server';
+
 
 
 // Helper to compute date labels
@@ -888,6 +890,20 @@ page.drawText(
 
     archive.finalize(); // finalize AFTER registering listeners
   });
+
+  // ✅ Log actual ZIP download (server-confirmed)
+
+const { error } = await supabaseServer
+  .from('download_events')
+  .insert({
+    event_type: 'zip_download',
+    access_mode: 'early',
+    user_name: name,
+  });
+
+if (error) {
+  console.error('Supabase insert error:', error);
+}
 
 
   const safeName = name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'friend';
