@@ -5,6 +5,8 @@ import { useRouter } from 'next/navigation';
 
 type PrescriptionSession = {
   name?: string;
+  email?: string;
+  allowContact?: boolean;
   startDate?: string;
   accessMode?: 'early' | 'paid';
   paymentConfirmed?: boolean;
@@ -29,7 +31,7 @@ export default function SuccessPage() {
     try {
       const parsed = JSON.parse(raw) as PrescriptionSession;
 
-      // 🔐 Guard: allow only early access OR paid users
+      // 🔐 Access guard
       const isEarlyAccess = parsed.accessMode === 'early';
       const isPaidUser = parsed.paymentConfirmed === true;
 
@@ -46,6 +48,15 @@ export default function SuccessPage() {
           name: parsed.name,
           startDate: parsed.startDate,
         });
+
+        // ✅ PASS EMAIL & CONSENT
+        if (parsed.email) {
+          params.set('email', parsed.email);
+        }
+
+        if (parsed.allowContact) {
+          params.set('allowContact', 'true');
+        }
 
         setDownloadUrl(`/api/prescription-pdf?${params.toString()}`);
       }

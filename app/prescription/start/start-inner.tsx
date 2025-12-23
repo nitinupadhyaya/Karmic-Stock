@@ -6,6 +6,8 @@ import Link from 'next/link';
 
 export default function StartPrescriptionInner() {
   const [name, setName] = useState('');
+  const [email, setEmail] = useState('');
+  const [allowContact, setAllowContact] = useState(false);
   const [startDate, setStartDate] = useState('');
   const [agreed, setAgreed] = useState(false);
 
@@ -21,12 +23,14 @@ export default function StartPrescriptionInner() {
       'prescription_data',
       JSON.stringify({
         name: name.trim(),
+        email: email.trim() || null,
+        allowContact,
         startDate,
         accessMode: 'early',
       })
     );
 
-    // ✅ Always skip payment for now
+    // ✅ Skip payment for now
     router.push('/prescription/success');
   }
 
@@ -59,6 +63,36 @@ export default function StartPrescriptionInner() {
             placeholder="e.g. Krishna"
             className="w-full px-4 py-3 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-rose-300"
           />
+        </div>
+
+        {/* Email (optional) */}
+        <div className="space-y-2">
+          <label className="text-sm text-slate-700">
+            Email (optional)
+          </label>
+          <input
+            type="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            placeholder="you@example.com"
+            className="w-full px-4 py-3 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-rose-300"
+          />
+          <p className="text-xs text-slate-500">
+            We’ll only use this to send your download and ask for brief feedback.
+          </p>
+        </div>
+
+        {/* Consent */}
+        <div className="flex items-start gap-3 text-xs text-slate-600 pt-1">
+          <input
+            type="checkbox"
+            checked={allowContact}
+            onChange={(e) => setAllowContact(e.target.checked)}
+            className="mt-1 h-4 w-4 rounded border-slate-300 text-rose-500 focus:ring-rose-400"
+          />
+          <span>
+            I’m okay being contacted for feedback about this program.
+          </span>
         </div>
 
         {/* Start Date */}

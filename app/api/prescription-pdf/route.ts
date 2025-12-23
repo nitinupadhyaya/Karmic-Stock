@@ -70,7 +70,18 @@ export async function GET(req: NextRequest) {
   const searchParams = req.nextUrl.searchParams;
 
   const name = (searchParams.get('name') || 'Friend').trim();
+  const email = searchParams.get('email'); // optional
+  const allowContact = searchParams.get('allowContact') === 'true';
+
+
   const startDateStr = searchParams.get('startDate'); // yyyy-mm-dd or undefined
+
+    // 🌍 Geography from Vercel headers (null on localhost)
+  const country = req.headers.get('x-vercel-ip-country');
+  const region = req.headers.get('x-vercel-ip-country-region');
+  const city = req.headers.get('x-vercel-ip-city');
+
+  
 
   const pdfDoc = await PDFDocument.create();
   const pageSize: [number, number] = [595, 842]; // A4 (pt)
@@ -899,6 +910,11 @@ const { error } = await supabaseServer
     event_type: 'zip_download',
     access_mode: 'early',
     user_name: name,
+    user_email: email,
+      allow_contact: allowContact,
+      country,
+      region,
+      city,
   });
 
 if (error) {
