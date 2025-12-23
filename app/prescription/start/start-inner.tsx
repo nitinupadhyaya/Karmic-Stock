@@ -65,6 +65,20 @@ export default function StartPrescriptionInner() {
           />
         </div>
 
+        
+        {/* Start Date */}
+        <div className="space-y-2">
+          <label className="text-sm text-slate-700">
+            When do you want to start the 7-day protocol?
+          </label>
+          <input
+            type="date"
+            value={startDate}
+            onChange={(e) => setStartDate(e.target.value)}
+            className="w-full px-4 py-3 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-rose-300"
+          />
+        </div>
+
         {/* Email (optional) */}
         <div className="space-y-2">
           <label className="text-sm text-slate-700">
@@ -95,18 +109,6 @@ export default function StartPrescriptionInner() {
           </span>
         </div>
 
-        {/* Start Date */}
-        <div className="space-y-2">
-          <label className="text-sm text-slate-700">
-            When do you want to start the 7-day protocol?
-          </label>
-          <input
-            type="date"
-            value={startDate}
-            onChange={(e) => setStartDate(e.target.value)}
-            className="w-full px-4 py-3 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-rose-300"
-          />
-        </div>
 
         {/* Terms */}
         <div className="flex items-start gap-3 text-xs text-slate-600 pt-2">

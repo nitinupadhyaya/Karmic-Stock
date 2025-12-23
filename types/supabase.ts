@@ -264,24 +264,87 @@ export type Database = {
       download_events: {
         Row: {
           access_mode: string | null
+          allow_contact: boolean | null
+          city: string | null
+          country: string | null
           created_at: string | null
           event_type: string
           id: string
+          region: string | null
           session_id: string | null
+          user_email: string | null
+          user_name: string | null
         }
         Insert: {
           access_mode?: string | null
+          allow_contact?: boolean | null
+          city?: string | null
+          country?: string | null
           created_at?: string | null
           event_type: string
           id?: string
+          region?: string | null
           session_id?: string | null
+          user_email?: string | null
+          user_name?: string | null
         }
         Update: {
           access_mode?: string | null
+          allow_contact?: boolean | null
+          city?: string | null
+          country?: string | null
           created_at?: string | null
           event_type?: string
           id?: string
+          region?: string | null
           session_id?: string | null
+          user_email?: string | null
+          user_name?: string | null
+        }
+        Relationships: []
+      }
+      feedback_responses: {
+        Row: {
+          allow_contact: boolean | null
+          audio_helpfulness: number | null
+          clarity_rating: number | null
+          consent_to_publish: boolean | null
+          created_at: string | null
+          emotional_impact: string | null
+          experience_rating: number | null
+          id: string
+          source: string | null
+          testimonial: string | null
+          user_email: string | null
+          user_name: string | null
+        }
+        Insert: {
+          allow_contact?: boolean | null
+          audio_helpfulness?: number | null
+          clarity_rating?: number | null
+          consent_to_publish?: boolean | null
+          created_at?: string | null
+          emotional_impact?: string | null
+          experience_rating?: number | null
+          id?: string
+          source?: string | null
+          testimonial?: string | null
+          user_email?: string | null
+          user_name?: string | null
+        }
+        Update: {
+          allow_contact?: boolean | null
+          audio_helpfulness?: number | null
+          clarity_rating?: number | null
+          consent_to_publish?: boolean | null
+          created_at?: string | null
+          emotional_impact?: string | null
+          experience_rating?: number | null
+          id?: string
+          source?: string | null
+          testimonial?: string | null
+          user_email?: string | null
+          user_name?: string | null
         }
         Relationships: []
       }

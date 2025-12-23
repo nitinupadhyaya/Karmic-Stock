@@ -1,5 +1,6 @@
 import { PrescriptionPage } from '@/components/prescription/PrescriptionPage';
 import Link from 'next/link';
+import { ArrowRight } from 'lucide-react';
 
 export default function PrescriptionPreviewPage() {
   return (
@@ -13,9 +14,10 @@ export default function PrescriptionPreviewPage() {
 
           <Link
             href="/prescription/start"
-            className="px-5 py-2.5 rounded-xl bg-rose-500 text-white text-sm font-semibold hover:bg-rose-600 transition"
+            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-rose-500 text-white text-sm font-semibold hover:bg-rose-600 transition"
           >
-            Continue →
+            Continue
+            <ArrowRight className="w-4 h-4" />
           </Link>
         </div>
       </div>
@@ -23,7 +25,28 @@ export default function PrescriptionPreviewPage() {
       {/* PREVIEW */}
       <div className="pt-8">
         <PrescriptionPage />
+        
       </div>
+     <div className="mt-12 flex justify-center">
+    <Link
+    href="/prescription/start"
+    className="
+      inline-flex items-center gap-2
+      px-6 py-3
+      rounded-2xl
+      bg-gradient-to-r from-rose-500 to-amber-500
+      text-white font-semibold
+      shadow-lg
+      hover:shadow-xl
+      transition
+      whitespace-nowrap
+    "
+    >
+      Begin Your 7-Day Reset
+      <span aria-hidden className="text-lg">→</span>
+      </Link>
+    </div>
+
     </div>
   );
 }
