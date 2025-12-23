@@ -6,6 +6,7 @@ import fs from 'fs';
 import archiver from 'archiver';
 import { Readable } from 'stream';
 import { supabaseServer } from '@/lib/supabase/supabase-server';
+import QRCode from 'qrcode';
 
 
 
@@ -24,12 +25,20 @@ function getDayDateLabel(startDateStr: string | null, dayIndex: number): string 
 }
 
 // Get all audio files in public/Audio
+function buildAudioUrl(path: string) {
+  // e.g. path = '/Audio/Day1/D1Morning.mp3'
+  const base =
+    process.env.NEXT_PUBLIC_SITE_URL ?? 'https://therelationshipslab.com';
+  return new URL(path, base).toString();
+}
+
+
 function getAudioFiles() {
   const audioRoot = path.join(process.cwd(), 'public', 'Audio');
   const files: { filePath: string; zipPath: string }[] = [];
 
   const dayDirs = fs.readdirSync(audioRoot, { withFileTypes: true })
-    .filter(dirent => dirent.isDirectory()); // 👈 KEY LINE
+    .filter(dirent => dirent.isDirectory());
 
   dayDirs.forEach(dayDir => {
     const dayPath = path.join(audioRoot, dayDir.name);
@@ -38,10 +47,15 @@ function getAudioFiles() {
       .filter(f => f.isFile() && f.name.endsWith('.mp3'));
 
     audioFiles.forEach(file => {
+      const relativePath = `/Audio/${dayDir.name}/${file.name}`; // e.g. "/Audio/Day1/D1Morning.mp3"
+      const fullUrl = buildAudioUrl(relativePath); // generates full URL for QR
+      
       files.push({
         filePath: path.join(dayPath, file.name),
-        zipPath: `Audio/${dayDir.name}/${file.name}`,
+        zipPath: relativePath, // use relative path in ZIP
       });
+      
+      console.log(`Audio: ${relativePath} → ${fullUrl}`); // debug
     });
   });
 
@@ -64,6 +78,21 @@ type DayProtocol = {
 };
 
 
+async function generateQrPng(url: string) {
+  // Use localhost for dev, deployed URL for production
+  const baseUrl = process.env.NODE_ENV === 'production' 
+    ? 'https://therelationshipslab.com' 
+    : 'http://localhost:3000';
+    
+  const fullUrl = url.startsWith('http') ? url : `${baseUrl}${url}`;
+  
+  return QRCode.toBuffer(fullUrl, {
+    errorCorrectionLevel: 'M',
+    margin: 1,
+    width: 120,
+  });
+}
+
 
 
 export async function GET(req: NextRequest) {
@@ -85,6 +114,8 @@ export async function GET(req: NextRequest) {
 
   const pdfDoc = await PDFDocument.create();
   const pageSize: [number, number] = [595, 842]; // A4 (pt)
+
+  
 
   // Embed fonts once
   const fontRegular = await pdfDoc.embedFont(StandardFonts.Helvetica);
@@ -455,6 +486,25 @@ page.drawText(
     },
 ];
 
+ // Generating QR code for each audio file
+  // Collect all unique audio URLs across days
+  const audioUrlSet = new Set<string>();
+  days.forEach((d) => {
+  if (d.morningAudio) audioUrlSet.add(d.morningAudio);
+  if (d.afternoonAudio) audioUrlSet.add(d.afternoonAudio);
+  if (d.eveningAudio) audioUrlSet.add(d.eveningAudio);
+  });
+
+// Map URL -> embedded PDF image
+  const audioQrImages = new Map<string, any>();
+
+  for (const url of audioUrlSet) {
+  const qrBuf = await generateQrPng(url);
+  const qrImage = await pdfDoc.embedPng(qrBuf); // pdf-lib embed
+  audioQrImages.set(url, qrImage);
+  }
+
+
   days.forEach((day, index) => {
   page = pdfDoc.addPage(pageSize);
   ({ height } = page.getSize());
@@ -619,7 +669,7 @@ y -= 44;
     });
   });
 
-  y -= 32;
+  y -= 48;
 
   /* ===============================
      MORNING / AFTERNOON / EVENING
@@ -642,16 +692,23 @@ y -= 44;
   });
 
   // 🎵 Audio icon + link (right-aligned)
-  drawAudioLink(
-    page,
-    fontRegular,
-    500,
-    y,
-    b.audio,
-    'Audio'
-  );
+  // QR code for this audio (if available)
+   if (b.audio) {
+    const qrImg = audioQrImages.get(b.audio);
+    if (qrImg) {
+      const qrSize = 55; // slightly smaller for better proportion
+      
+      page.drawImage(qrImg, {
+        x: 455,           // nudged left slightly
+        y: y - qrSize / 2, // center vertically with label
+        width: qrSize,
+        height: qrSize,
+      });
+    }
+  }
 
-  y -= 14;
+
+  y -= 28;
 
   y =
     drawWrappedText(
@@ -663,7 +720,7 @@ y -= 44;
       11,
       fontRegular,
       rgb(0.18, 0.21, 0.3)
-    ) - 10;
+    ) - 12;
 });
 
   y -= 14;
