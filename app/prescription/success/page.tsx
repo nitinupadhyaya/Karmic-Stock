@@ -101,8 +101,8 @@ export default function SuccessPage() {
         )}
 
         <ul className="text-xs text-amber-700 space-y-2 mb-6">
-          <li>• Click audio links included in the PDF to stream audio guides.</li>
-          <li>• All audio files included in the ZIP for offline listening.</li>
+          <li>• Scan QR codes included in the PDF to stream audio content.</li>
+          <li>• All audio files also included in the ZIP for offline listening.</li>
           <li>• Streaming works best in normal browser mode, avoid incognito.</li>
           <li>• For any queries, contact us admin@therelationshipslab.com</li>
         </ul>

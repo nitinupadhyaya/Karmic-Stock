@@ -601,7 +601,7 @@ y -= 44;
         `• ${f}`,
         70,
         y,
-        450,
+        360,
         11,
         fontRegular,
         rgb(0.18, 0.21, 0.3)
@@ -697,7 +697,15 @@ y -= 44;
     const qrImg = audioQrImages.get(b.audio);
     if (qrImg) {
       const qrSize = 55; // slightly smaller for better proportion
-      
+
+      page.drawText('Scan to listen', {
+      x: 455,               // align with QR x
+      y: y + 18,            // slightly above the QR top
+      size: 9,
+      font: fontRegular,
+      color: rgb(0.18, 0.21, 0.3),
+    });
+    
       page.drawImage(qrImg, {
         x: 455,           // nudged left slightly
         y: y - qrSize / 2, // center vertically with label
