@@ -232,7 +232,7 @@ y = drawWrappedText(
   60,
   y,
   470,
-  12,
+  10,
   fontRegular,
   rgb(0.29, 0.34, 0.45)
 ) - 10;
@@ -602,7 +602,7 @@ y -= 44;
         70,
         y,
         360,
-        11,
+        10,
         fontRegular,
         rgb(0.18, 0.21, 0.3)
       ) - 4;
@@ -622,7 +622,7 @@ y -= 44;
         60,
         y,
         470,
-        12,
+        10,
         fontRegular,
         rgb(0.18, 0.21, 0.3)
       ) - 10;
@@ -683,10 +683,13 @@ y -= 44;
 
 
   blocks.forEach((b) => {
+
+ const rowY = y;
+
   page.drawText(`${b.label}:`, {
     x: 60,
-    y,
-    size: 11,
+    y: rowY,
+    size: 12,
     font: fontBold,
     color: rgb(0.92, 0.35, 0.05),
   });
@@ -696,19 +699,19 @@ y -= 44;
    if (b.audio) {
     const qrImg = audioQrImages.get(b.audio);
     if (qrImg) {
-      const qrSize = 55; // slightly smaller for better proportion
+      const qrSize = 36; // slightly smaller for better proportion
 
       page.drawText('Scan to listen', {
       x: 455,               // align with QR x
-      y: y + 18,            // slightly above the QR top
-      size: 9,
+      y: rowY,            // slightly above the QR top
+      size: 7,
       font: fontRegular,
       color: rgb(0.18, 0.21, 0.3),
     });
-    
+
       page.drawImage(qrImg, {
         x: 455,           // nudged left slightly
-        y: y - qrSize / 2, // center vertically with label
+        y: rowY - qrSize - 4, // center vertically with label
         width: qrSize,
         height: qrSize,
       });
@@ -724,14 +727,14 @@ y -= 44;
       b.text,
       80,
       y,
-      450,
-      11,
+      360,
+      10,
       fontRegular,
       rgb(0.18, 0.21, 0.3)
     ) - 12;
 });
 
-  y -= 14;
+  y -= 16;
 
   /* ===============================
      WHY THIS MATTERS + WISDOM
@@ -740,7 +743,7 @@ y -= 44;
   page.drawText('Why this matters', {
     x: 60,
     y,
-    size: 11,
+    size: 12,
     font: fontBold,
     color: rgb(0.92, 0.35, 0.05),
   });
@@ -754,7 +757,7 @@ y -= 44;
       60,
       y,
       470,
-      11,
+      10,
       fontRegular,
       rgb(0.18, 0.21, 0.3)
     ) - 10;
