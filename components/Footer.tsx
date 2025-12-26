@@ -13,7 +13,7 @@ export default function Footer() {
         <div className="grid md:grid-cols-2 gap-12 lg:gap-20 items-start">
                 <div className="space-y-6">
                   <h2 className="text-3xl lg:text-4xl font-serif bg-gradient-to-r from-amber-600 via-orange-500 to-rose-500 bg-clip-text text-transparent font-bold tracking-tight">
-                    The Relationships Lab
+                     <Link href="/" className="block hover:text-amber-500 transition-colors font-medium">The Relationships Lab </Link>
                   </h2>
                   <p className="text-lg text-slate-600 dark:text-slate-300 max-w-md leading-relaxed">
                     Science and Ancient Wisdom backed relationship recovery. Track urges, build habits, heal emotions.

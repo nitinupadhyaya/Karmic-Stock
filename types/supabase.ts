@@ -313,10 +313,12 @@ export type Database = {
           emotional_impact: string | null
           experience_rating: number | null
           id: string
+          pricing_reason: string | null
           source: string | null
           testimonial: string | null
           user_email: string | null
           user_name: string | null
+          willingness_to_pay_range: string | null
         }
         Insert: {
           allow_contact?: boolean | null
@@ -327,10 +329,12 @@ export type Database = {
           emotional_impact?: string | null
           experience_rating?: number | null
           id?: string
+          pricing_reason?: string | null
           source?: string | null
           testimonial?: string | null
           user_email?: string | null
           user_name?: string | null
+          willingness_to_pay_range?: string | null
         }
         Update: {
           allow_contact?: boolean | null
@@ -341,183 +345,12 @@ export type Database = {
           emotional_impact?: string | null
           experience_rating?: number | null
           id?: string
+          pricing_reason?: string | null
           source?: string | null
           testimonial?: string | null
           user_email?: string | null
           user_name?: string | null
-        }
-        Relationships: []
-      }
-      gita_archetypes: {
-        Row: {
-          childhood_drivers: Json | null
-          cognitive_biases: Json | null
-          created_at: string | null
-          growth_plan: Json | null
-          id: string
-          leadership_style: string | null
-          relationship_pattern: string | null
-          shadows: Json | null
-          strengths: Json | null
-          stress_pattern: string | null
-          summary: string | null
-          updated_at: string | null
-          verse_refs: Json | null
-        }
-        Insert: {
-          childhood_drivers?: Json | null
-          cognitive_biases?: Json | null
-          created_at?: string | null
-          growth_plan?: Json | null
-          id: string
-          leadership_style?: string | null
-          relationship_pattern?: string | null
-          shadows?: Json | null
-          strengths?: Json | null
-          stress_pattern?: string | null
-          summary?: string | null
-          updated_at?: string | null
-          verse_refs?: Json | null
-        }
-        Update: {
-          childhood_drivers?: Json | null
-          cognitive_biases?: Json | null
-          created_at?: string | null
-          growth_plan?: Json | null
-          id?: string
-          leadership_style?: string | null
-          relationship_pattern?: string | null
-          shadows?: Json | null
-          strengths?: Json | null
-          stress_pattern?: string | null
-          summary?: string | null
-          updated_at?: string | null
-          verse_refs?: Json | null
-        }
-        Relationships: []
-      }
-      gita_assessments: {
-        Row: {
-          answers: Json
-          archetype: string | null
-          created_at: string | null
-          id: string
-          routing_metadata: Json | null
-          score_vector: number[] | null
-          updated_at: string | null
-          user_id: string | null
-        }
-        Insert: {
-          answers: Json
-          archetype?: string | null
-          created_at?: string | null
-          id?: string
-          routing_metadata?: Json | null
-          score_vector?: number[] | null
-          updated_at?: string | null
-          user_id?: string | null
-        }
-        Update: {
-          answers?: Json
-          archetype?: string | null
-          created_at?: string | null
-          id?: string
-          routing_metadata?: Json | null
-          score_vector?: number[] | null
-          updated_at?: string | null
-          user_id?: string | null
-        }
-        Relationships: []
-      }
-      gita_problem_areas: {
-        Row: {
-          created_at: string | null
-          description: string | null
-          id: string
-          label: string
-        }
-        Insert: {
-          created_at?: string | null
-          description?: string | null
-          id?: string
-          label: string
-        }
-        Update: {
-          created_at?: string | null
-          description?: string | null
-          id?: string
-          label?: string
-        }
-        Relationships: []
-      }
-      gita_question_options: {
-        Row: {
-          id: string
-          option_text: string
-          question_id: string | null
-          score_arjuna: number | null
-          score_bhishma: number | null
-          score_draupadi: number | null
-          score_duryodhana: number | null
-          score_karna: number | null
-          score_krishna: number | null
-          score_yudhishthira: number | null
-        }
-        Insert: {
-          id?: string
-          option_text: string
-          question_id?: string | null
-          score_arjuna?: number | null
-          score_bhishma?: number | null
-          score_draupadi?: number | null
-          score_duryodhana?: number | null
-          score_karna?: number | null
-          score_krishna?: number | null
-          score_yudhishthira?: number | null
-        }
-        Update: {
-          id?: string
-          option_text?: string
-          question_id?: string | null
-          score_arjuna?: number | null
-          score_bhishma?: number | null
-          score_draupadi?: number | null
-          score_duryodhana?: number | null
-          score_karna?: number | null
-          score_krishna?: number | null
-          score_yudhishthira?: number | null
-        }
-        Relationships: [
-          {
-            foreignKeyName: "gita_question_options_question_id_fkey"
-            columns: ["question_id"]
-            isOneToOne: false
-            referencedRelation: "gita_questions"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      gita_questions: {
-        Row: {
-          created_at: string | null
-          id: string
-          question_text: string
-          trait_key: string
-          weight: number | null
-        }
-        Insert: {
-          created_at?: string | null
-          id?: string
-          question_text: string
-          trait_key: string
-          weight?: number | null
-        }
-        Update: {
-          created_at?: string | null
-          id?: string
-          question_text?: string
-          trait_key?: string
-          weight?: number | null
+          willingness_to_pay_range?: string | null
         }
         Relationships: []
       }
@@ -596,6 +429,45 @@ export type Database = {
         }
         Relationships: []
       }
+      sankalpa_boards: {
+        Row: {
+          action_karma: string | null
+          ai_reflection: string | null
+          created_at: string | null
+          id: string
+          sankalpa_text: string | null
+          speech_karma: string | null
+          thought_karma: string | null
+          updated_at: string | null
+          user_id: string
+          vision_text: string | null
+        }
+        Insert: {
+          action_karma?: string | null
+          ai_reflection?: string | null
+          created_at?: string | null
+          id?: string
+          sankalpa_text?: string | null
+          speech_karma?: string | null
+          thought_karma?: string | null
+          updated_at?: string | null
+          user_id: string
+          vision_text?: string | null
+        }
+        Update: {
+          action_karma?: string | null
+          ai_reflection?: string | null
+          created_at?: string | null
+          id?: string
+          sankalpa_text?: string | null
+          speech_karma?: string | null
+          thought_karma?: string | null
+          updated_at?: string | null
+          user_id?: string
+          vision_text?: string | null
+        }
+        Relationships: []
+      }
       user_archetypes: {
         Row: {
           archetype_id: string
@@ -642,22 +514,7 @@ export type Database = {
           progress?: Json | null
           user_id?: string | null
         }
-        Relationships: [
-          {
-            foreignKeyName: "user_growth_plans_archetype_id_fkey"
-            columns: ["archetype_id"]
-            isOneToOne: false
-            referencedRelation: "gita_archetypes"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "user_growth_plans_problem_area_id_fkey"
-            columns: ["problem_area_id"]
-            isOneToOne: false
-            referencedRelation: "gita_problem_areas"
-            referencedColumns: ["id"]
-          },
-        ]
+        Relationships: []
       }
       user_problem_areas: {
         Row: {
@@ -681,15 +538,7 @@ export type Database = {
           problem_area_id?: string | null
           user_id?: string | null
         }
-        Relationships: [
-          {
-            foreignKeyName: "user_problem_areas_problem_area_id_fkey"
-            columns: ["problem_area_id"]
-            isOneToOne: false
-            referencedRelation: "gita_problem_areas"
-            referencedColumns: ["id"]
-          },
-        ]
+        Relationships: []
       }
       user_progress: {
         Row: {

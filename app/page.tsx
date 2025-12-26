@@ -5,6 +5,8 @@ import type { Variants } from 'framer-motion';
 import { Reveal } from '@/components/reveal';
 import { ClarityFlow } from '@/components/ClarityFlow';
 import { EarthenLamp } from '@/components/EarthenLampIcon';
+import Image from 'next/image'
+
 
 
 import Link from 'next/link';
@@ -33,6 +35,24 @@ const lineVariants: Variants = {
   },
 };
 
+const testimonials = [
+  {
+    text:
+      'I truly believe that relationship counselling has become one of the most important needs of our time. Whether in our professional or personal lives, we are all navigating immense pressure and emotional stress. In such moments, having a guiding hand—someone who helps us gain clarity and move forward with confidence—can make a world of difference. That is exactly what The Relationships Lab is doing: addressing a real and urgent need of today’s world. I genuinely wish their mission great success and hope that many people find strength, healing, and direction through their work.',
+    name: 'Amitabh Srivastava',
+    location: 'New Delhi',
+    role: 'Media Visionary, Builder of AajTak News, CoFounder-Voyage Ahead Solutions LLP',
+    img: '/testimonials/AmitabS.jpeg',
+  },
+  {
+    text:
+      'I truly believe that relationship counselling has become one of the most important needs of our time. Whether in our professional or personal lives, we are all navigating immense pressure and emotional stress. In such moments, having a guiding hand—someone who helps us gain clarity and move forward with confidence—can make a world of difference. That is exactly what The Relationships Lab is doing: addressing a real and urgent need of today’s world. I genuinely wish their mission great success and hope that many people find strength, healing, and direction through their work.',
+    name: 'Amitabh Srivastava',
+    location: 'New Delhi',
+    role: 'Media Visionary, Builder of AajTak News, CoFounder-Voyage Ahead Solutions LLP',
+    img: '/testimonials/AmitabS.jpeg',
+  },
+]
 
 
 export default function Home() {
@@ -265,36 +285,54 @@ export default function Home() {
   </Reveal>
 
       {/* TESTIMONIALS */}
-      <Reveal>
-      <section className="max-w-5xl mx-auto px-6 py-20">
-        <h3 className="text-center text-xl font-semibold tracking-widest uppercase text-amber-700 mb-12">
-          Quiet support, when it mattered
-        </h3>
+<Reveal>
+  <section className="max-w-5xl mx-auto px-6 py-20">
+    <h3 className="text-center text-xl font-semibold tracking-widest uppercase text-amber-700 mb-12">
+      Quiet support, when it mattered
+    </h3>
 
-        <div className="grid md:grid-cols-2 gap-8">
-          {[
-            {
-              text:
-                'The 7-day reset gave me structure and calm without overwhelming me.',
-              name: 'A., Bangalore',
-            },
-            {
-              text:
-                'The explanation I received helped me speak to my parents clearly and respectfully.',
-              name: 'R., Pune',
-            },
-          ].map((t, i) => (
-            <div
-              key={i}
-              className="bg-white/80 backdrop-blur border border-slate-200 rounded-3xl p-6 shadow-sm"
-            >
-              <p className="text-slate-700 leading-relaxed">“{t.text}”</p>
-              <p className="mt-4 text-sm text-slate-500">— {t.name}</p>
+    <div className="grid md:grid-cols-2 gap-8">
+      {testimonials.map((t, i) => (
+        <article
+          key={i}
+          className="relative h-full bg-white/90 backdrop-blur border border-slate-200/70 rounded-3xl p-6 shadow-sm hover:shadow-md transition-shadow"
+        >
+          {/* subtle quote mark */}
+          <span className="pointer-events-none absolute -top-4 left-6 inline-flex h-8 w-8 items-center justify-center rounded-full bg-amber-50 text-amber-700 text-xl">
+            &ldquo;
+          </span>
+
+          {/* content */}
+          <p className="mt-4 text-slate-800 leading-relaxed">
+            {t.text}
+          </p>
+
+          {/* person row */}
+          <div className="mt-6 flex items-center gap-4">
+            <div className="relative h-20 w-20 overflow-hidden rounded-full border border-amber-100 bg-amber-50">
+              <Image
+                src={t.img}
+                alt={`${t.name} from ${t.location}`}
+                fill
+                sizes="80px"
+                className="object-cover"
+              />
             </div>
-          ))}
-        </div>
-      </section>
-      </Reveal>
+
+            <div className="flex flex-col">
+              <span className="text-sm font-semibold text-slate-900">
+                {t.name}
+              </span>
+              <span className="text-xs text-slate-500">
+                {t.role} · {t.location}
+              </span>
+            </div>
+          </div>
+        </article>
+      ))}
+    </div>
+  </section>
+</Reveal>
 
      
       <Reveal>
