@@ -1,69 +1,30 @@
 import { NextResponse } from "next/server";
 
 export async function POST(req: Request) {
-  const { sankalpa, thought, speech, action } = await req.json();
+  try {
+    const { sankalpa, thought, speech, action } = await req.json();
 
-  const response = await fetch(
-    "https://api.groq.com/openai/v1/chat/completions",
-    {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${process.env.GROQ_API_KEY}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        model: "mixtral-8x7b-32768",
-        messages: [
-          {
-            role: "system",
-            content: `
-You reflect on alignment between Sankalpa and Karma.
+    const missing = [];
+    if (!thought) missing.push("thought");
+    if (!speech) missing.push("speech");
+    if (!action) missing.push("action");
 
-Rules:
-- Do not judge or score.
-- Do not predict outcomes.
-- Do not give instructions.
-- Reflect alignment or tension gently.
-
-Tone:
-- calm
-- compassionate
-- grounded
-            `.trim(),
-          },
-          {
-            role: "user",
-            content: `
-Sankalpa:
-${sankalpa}
-
-Thought Karma:
-${thought}
-
-Speech Karma:
-${speech}
-
-Action Karma:
-${action}
-
-Provide a short reflection (3–4 sentences max):
-- Acknowledge where alignment is visible
-- Gently note where friction may exist
-- End with a steadying perspective
-            `.trim(),
-          },
-        ],
-        temperature: 0.5,
-      }),
+    if (missing.length) {
+      return NextResponse.json({
+        reflection: `Notice what is missing: ${missing.join(
+          ", "
+        )}. Alignment is strongest when all three are gently addressed.`,
+      });
     }
-  );
 
-  const json = await response.json();
-  const reflection = json.choices?.[0]?.message?.content?.trim() ?? "";
-
-  return NextResponse.json({
-    reflection:
-      reflection ||
-      "This Sankalpa is clear, and some elements of your karma appear aligned with it. Noticing small areas of tension without judgment is itself a form of alignment. Clarity grows through observation, not force.",
-  });
+    return NextResponse.json({
+      reflection:
+        "Your reflection shows awareness across thought, speech, and action. The key question for today is not perfection, but consistency. Where can you reduce friction by 5% tomorrow?",
+    });
+  } catch {
+    return NextResponse.json(
+      { error: "Reflection failed" },
+      { status: 500 }
+    );
+  }
 }

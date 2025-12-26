@@ -39,7 +39,7 @@ export default function Investors() {
             </p>
           </motion.div>
 
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+          <div className="grid md:grid-cols-2 lg:grid-cols-2 gap-8">
             {/* Investor 1 */}
             <motion.div
               initial={{ opacity: 0, y: 20 }}
@@ -82,7 +82,7 @@ export default function Investors() {
               </div>
             </motion.div>
 
-            {/* Investor 3 */}
+            {/* Investor 3 
             <motion.div
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
@@ -101,7 +101,7 @@ export default function Investors() {
             <p className="text-sm text-slate-600 font-medium">Psychologist and Spiritual Healer</p>
             </div>
           </motion.div>
-        
+           */}
 
             {/* Add More Investors Here 
             <div className="md:col-span-2 lg:col-span-3 text-center py-12">

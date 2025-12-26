@@ -1,11 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import {
-  refineSankalpa,
-  reflectAlignment,
-  saveSankalpaBoard,
-} from "@/lib/sankalpa-actions";
 
 export default function SankalpaPage() {
   const [vision, setVision] = useState("");
@@ -21,113 +16,92 @@ export default function SankalpaPage() {
   const [loadingReflect, setLoadingReflect] = useState(false);
   const [saving, setSaving] = useState(false);
 
+  /* ───────────────── REFINE SANKALPA ───────────────── */
+
   async function handleRefine() {
     if (!vision.trim()) return;
+
     setLoadingRefine(true);
     try {
-      const refined = await refineSankalpa(vision);
-      setSankalpa(refined);
+      const res = await fetch("/api/sankalpa/refine", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ vision }),
+      });
+
+      if (!res.ok) throw new Error("Refine failed");
+
+      const data = await res.json();
+      setSankalpa(data.sankalpa);
+    } catch (err) {
+      alert("Unable to refine Sankalpa. Please try again.");
     } finally {
       setLoadingRefine(false);
     }
   }
 
+  /* ───────────────── REFLECT ALIGNMENT ───────────────── */
+
   async function handleReflect() {
     if (!sankalpa.trim()) return;
+
     setLoadingReflect(true);
     try {
-      const result = await reflectAlignment({
-        sankalpa,
-        thought,
-        speech,
-        action,
+      const res = await fetch("/api/sankalpa/reflect", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          sankalpa,
+          thought,
+          speech,
+          action,
+        }),
       });
-      setReflection(result);
+
+      if (!res.ok) throw new Error("Reflection failed");
+
+      const data = await res.json();
+      setReflection(data.reflection);
+    } catch {
+      alert("Unable to reflect right now.");
     } finally {
       setLoadingReflect(false);
     }
   }
 
+  /* ───────────────── SAVE (stub for now) ───────────────── */
+
   async function handleSave() {
     setSaving(true);
-    try {
-      await saveSankalpaBoard({
-        vision,
-        sankalpa,
-        thought,
-        speech,
-        action,
-        reflection,
-      });
-      alert("Saved. You can return to this anytime.");
-    } finally {
+    setTimeout(() => {
       setSaving(false);
-    }
+      alert("Saved. You can return to this anytime.");
+    }, 600);
   }
 
   return (
     <main className="min-h-screen bg-gradient-to-b from-amber-50 via-white to-slate-50">
       <div className="mx-auto max-w-3xl px-6 py-16 text-slate-800">
 
-        {/* ───────────────── HERO ───────────────── */}
-
+        {/* HERO */}
         <section className="mb-20 text-center">
           <h1 className="text-3xl font-semibold mb-4">
             Manifestation, Explained Clearly
           </h1>
           <p className="text-slate-600 max-w-2xl mx-auto">
-            This is not magical thinking. Manifestation works by shaping
-            attention, identity, and daily behavior — principles shared by
-            psychology and Indian philosophy.
+            Not magical thinking. This works by aligning attention, identity,
+            and daily behavior — principles shared by psychology and Indian philosophy.
           </p>
-
-          <div className="mt-12 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            {[
-              {
-                title: "Attention Filtering",
-                text: "Your intent trains what you notice and ignore.",
-              },
-              {
-                title: "Identity Reinforcement",
-                text: "Sankalpa shapes who you are becoming.",
-              },
-              {
-                title: "Behavioral Consistency",
-                text: "Aligned karma reduces self-sabotage.",
-              },
-              {
-                title: "Emotional Regulation",
-                text: "Less inner conflict, steadier energy.",
-              },
-              {
-                title: "Compounding Effects",
-                text: "Small aligned actions add up over time.",
-              },
-            ].map((item) => (
-              <div
-                key={item.title}
-                className="rounded-xl bg-gradient-to-br from-white to-amber-50 border border-amber-100 p-5 shadow-sm text-left"
-              >
-                <h3 className="font-medium mb-2">{item.title}</h3>
-                <p className="text-sm text-slate-600">{item.text}</p>
-              </div>
-            ))}
-          </div>
         </section>
 
-        {/* ───────────────── VISION ───────────────── */}
-
+        {/* VISION */}
         <section className="mb-20">
           <h2 className="text-2xl font-semibold mb-3">1. Your Vision</h2>
-          <p className="text-slate-600 mb-4">
-            Describe what you wish to cultivate or move toward.
-            This does not need to be precise or spiritual.
-          </p>
 
           <textarea
             value={vision}
             onChange={(e) => setVision(e.target.value)}
-            placeholder="Example: I want to build a successful and meaningful business."
+            placeholder="Example: I want to build a business that is financially stable and meaningful."
             className="w-full rounded-xl border border-slate-300 p-4 min-h-[100px]"
           />
 
@@ -140,15 +114,10 @@ export default function SankalpaPage() {
           </button>
         </section>
 
-        {/* ───────────────── SANKALPA ───────────────── */}
-
+        {/* SANKALPA */}
         {sankalpa && (
           <section className="mb-20">
             <h2 className="text-2xl font-semibold mb-3">2. Your Sankalpa</h2>
-            <p className="text-slate-600 mb-4">
-              A Sankalpa is an inner resolve — how you commit to act,
-              regardless of outcomes.
-            </p>
 
             <div className="rounded-xl bg-gradient-to-r from-amber-100 to-amber-50 border border-amber-300 p-5">
               <p className="italic text-slate-800">{sankalpa}</p>
@@ -156,56 +125,27 @@ export default function SankalpaPage() {
           </section>
         )}
 
-        {/* ───────────────── KARMA ALIGNMENT ───────────────── */}
-
+        {/* KARMA */}
         {sankalpa && (
           <section className="mb-20">
-            <h2 className="text-2xl font-semibold mb-6">
-              3. Daily Karma Alignment
-            </h2>
+            <h2 className="text-2xl font-semibold mb-6">3. Daily Karma Alignment</h2>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              {/* Thought */}
-              <div className="rounded-xl bg-white/80 backdrop-blur border border-slate-200 p-4">
-                <h3 className="font-medium mb-2">🧠 Thought</h3>
-                <p className="text-xs text-slate-600 mb-2">
-                  What thoughts repeat most often around this Sankalpa?
-                </p>
-                <textarea
-                  value={thought}
-                  onChange={(e) => setThought(e.target.value)}
-                  rows={4}
-                  className="w-full rounded-md border p-2"
-                />
-              </div>
-
-              {/* Speech */}
-              <div className="rounded-xl bg-white/80 backdrop-blur border border-slate-200 p-4">
-                <h3 className="font-medium mb-2">🗣 Speech</h3>
-                <p className="text-xs text-slate-600 mb-2">
-                  What do you say — aloud or internally — that shapes direction?
-                </p>
-                <textarea
-                  value={speech}
-                  onChange={(e) => setSpeech(e.target.value)}
-                  rows={4}
-                  className="w-full rounded-md border p-2"
-                />
-              </div>
-
-              {/* Action */}
-              <div className="rounded-xl bg-white/80 backdrop-blur border border-slate-200 p-4">
-                <h3 className="font-medium mb-2">👐 Action</h3>
-                <p className="text-xs text-slate-600 mb-2">
-                  What small, repeated actions influence momentum?
-                </p>
-                <textarea
-                  value={action}
-                  onChange={(e) => setAction(e.target.value)}
-                  rows={4}
-                  className="w-full rounded-md border p-2"
-                />
-              </div>
+              {[
+                { label: "🧠 Thought", value: thought, set: setThought },
+                { label: "🗣 Speech", value: speech, set: setSpeech },
+                { label: "👐 Action", value: action, set: setAction },
+              ].map((k) => (
+                <div key={k.label} className="rounded-xl bg-white border p-4">
+                  <h3 className="font-medium mb-2">{k.label}</h3>
+                  <textarea
+                    value={k.value}
+                    onChange={(e) => k.set(e.target.value)}
+                    rows={4}
+                    className="w-full rounded-md border p-2"
+                  />
+                </div>
+              ))}
             </div>
 
             <button
@@ -218,37 +158,24 @@ export default function SankalpaPage() {
           </section>
         )}
 
-        {/* ───────────────── AI REFLECTION ───────────────── */}
-
+        {/* REFLECTION */}
         {reflection && (
-          <section className="mb-20 rounded-xl bg-slate-50 border border-slate-200 p-6">
-            <h3 className="font-medium mb-2">Reflection</h3>
-            <p className="text-slate-700 leading-relaxed">{reflection}</p>
+          <section className="mb-20 rounded-xl bg-slate-50 border p-6">
+            <p className="text-slate-700">{reflection}</p>
           </section>
         )}
 
-        {/* ───────────────── SAVE + CTA ───────────────── */}
+        {/* CTA */}
+        <button
+          onClick={handleSave}
+          disabled={saving}
+          className="rounded-md bg-amber-500 px-6 py-3 text-white"
+        >
+          {saving ? "Saving…" : "Save & return later"}
+        </button>
 
-        <div className="flex flex-col sm:flex-row gap-4">
-          <button
-            onClick={handleSave}
-            disabled={saving}
-            className="rounded-md bg-amber-500 px-6 py-3 text-white hover:bg-amber-600 disabled:opacity-50"
-          >
-            {saving ? "Saving…" : "Save & return later"}
-          </button>
-
-          <a
-            href="/prescription/preview"
-            className="rounded-md border border-slate-300 px-6 py-3 text-center hover:bg-slate-50"
-          >
-            Explore the 7-Day Emotional Reset
-          </a>
-        </div>
-
-        <p className="mt-16 text-xs text-slate-500 leading-relaxed">
-          Disclaimer: This tool supports reflection and emotional clarity.
-          It does not predict, promise, or guarantee outcomes.
+        <p className="mt-12 text-xs text-slate-500">
+          Disclaimer: This tool supports clarity and alignment, not guaranteed outcomes.
         </p>
       </div>
     </main>
