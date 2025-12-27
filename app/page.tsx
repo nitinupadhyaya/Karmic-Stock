@@ -6,6 +6,7 @@ import { Reveal } from '@/components/reveal';
 import { ClarityFlow } from '@/components/ClarityFlow';
 import { EarthenLamp } from '@/components/EarthenLampIcon';
 import Image from 'next/image'
+import { useState } from 'react';
 
 
 
@@ -53,6 +54,105 @@ const testimonials = [
     img: '/testimonials/AmitabS.jpeg',
   },
 ]
+
+function HelpFunnel() {
+  const [input, setInput] = useState('');
+  const [step, setStep] = useState<'ask' | 'suggest'>('ask');
+
+  const getSuggestion = () => {
+    const text = input.toLowerCase();
+
+    if (
+      text.includes('talk') ||
+      text.includes('someone') ||
+      text.includes('complex') ||
+      text.includes('urgent')
+    ) {
+      return 'counselling';
+    }
+
+    if (
+      text.includes('breakup') ||
+      text.includes('overwhelmed') ||
+      text.includes('anxious') ||
+      text.includes('hurt')
+    ) {
+      return 'reset';
+    }
+
+    return 'explain';
+  };
+
+  const suggestion = getSuggestion();
+
+  return (
+    <section className="max-w-3xl mx-auto px-6 py-20">
+      <div className="bg-white/90 backdrop-blur border border-amber-200/40 rounded-3xl p-8 shadow-lg">
+        {step === 'ask' && (
+          <>
+            <h3 className="font-serif text-2xl text-amber-700 mb-4">
+              Not sure where to begin?
+            </h3>
+            <p className="text-slate-600 mb-4">
+              Share what you’re dealing with — in your own words.
+            </p>
+
+            <textarea
+              className="w-full border border-slate-200 rounded-xl p-4 text-sm focus:outline-none focus:ring-2 focus:ring-amber-300"
+              rows={3}
+              placeholder="You can write freely here…"
+              value={input}
+              onChange={(e) => setInput(e.target.value)}
+            />
+
+            <button
+              onClick={() => setStep('suggest')}
+              className="mt-4 bg-gradient-to-r from-amber-500 to-orange-500 text-white px-6 py-3 rounded-xl font-semibold"
+              disabled={!input.trim()}
+            >
+              Continue
+            </button>
+          </>
+        )}
+
+        {step === 'suggest' && (
+          <>
+            <p className="text-slate-600 mb-6">
+              Based on what you shared, this may help you most:
+            </p>
+
+            {suggestion === 'reset' && (
+              <Link
+                href="/prescription/preview"
+                className="block text-center bg-rose-500 text-white py-4 rounded-xl font-semibold"
+              >
+                Start the 7-Day Emotional Reset
+              </Link>
+            )}
+
+            {suggestion === 'explain' && (
+              <Link
+                href="/explain-this-for-me"
+                className="block text-center bg-amber-500 text-white py-4 rounded-xl font-semibold"
+              >
+                Get Help Explaining a Difficult Situation
+              </Link>
+            )}
+
+            {suggestion === 'counselling' && (
+              <Link
+                href="/counselling"
+                className="block text-center bg-rose-600 text-white py-4 rounded-xl font-semibold"
+              >
+                Book a 1-1 Counselling Session
+              </Link>
+            )}
+          </>
+        )}
+      </div>
+    </section>
+  );
+}
 
 
 export default function Home() {
@@ -285,6 +385,48 @@ export default function Home() {
   </Link>
 </motion.div>
         
+        {/* 1-1 COUNSELLING CTA */}
+<motion.div
+  whileHover={{ y: -6 }}
+  className="bg-white/90 backdrop-blur-xl border border-rose-300/40
+             rounded-3xl p-8 shadow-lg hover:shadow-xl transition"
+>
+  <div className="flex items-center gap-3 mb-4 text-rose-700">
+    <span className="text-xs font-semibold tracking-widest uppercase">
+      <span className="text-4xl animate-pulse">🕊️</span>
+      One-to-One Support
+    </span>
+  </div>
+
+  <h2 className="font-serif text-2xl md:text-3xl font-bold text-slate-900 mb-4">
+    Private 1-1 Counselling Sessions
+  </h2>
+
+  <p className="text-slate-600 mb-6 leading-relaxed">
+    For moments when self-guided tools are not enough.
+    A calm, confidential space to speak openly,
+    reflect deeply, and regain clarity.
+  </p>
+
+  <ul className="text-sm text-slate-600 space-y-2 mb-6">
+    <li>• 60-minute private session</li>
+    <li>• Emotion-focused, clarity-oriented</li>
+    <li>• No diagnosis, no labels</li>
+  </ul>
+
+  <Link
+    href="/counselling"
+    className="inline-flex items-center justify-center w-full
+               px-6 py-4 rounded-2xl bg-gradient-to-r
+               from-rose-500 to-pink-600 text-white
+               font-semibold text-lg
+               hover:shadow-lg transition"
+  >
+    Book a 1-1 Session
+    <ArrowRight className="ml-2 w-5 h-5" />
+  </Link>
+</motion.div>
+
 
       </section>
 
@@ -295,6 +437,9 @@ export default function Home() {
 
 
       <ClarityFlow />
+
+      <HelpFunnel />
+
 
 
       {/* CREDIBILITY STRIP */}
