@@ -253,7 +253,7 @@ export default function Home() {
       Sankalpa Manifestation
     </span>
     <span className="ml-2 px-2 py-1 text-xs font-bold text-amber-700 bg-amber-100 rounded-full">
-    Alpha
+    Alpha Trial Version
   </span>
   </div>
 

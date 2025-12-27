@@ -34,9 +34,18 @@ export default function SankalpaPage() {
     /* -------------------------------
       Manifestation Toolkit (Sample)
   --------------------------------- */
-  const [toolInsight, setToolInsight] = useState('');
-  const [toolMantra, setToolMantra] = useState('');
-  const [toolAction, setToolAction] = useState('');
+  type VerseOutput = {
+  verse: {
+    ref: string;
+    text: string;
+    translation: string;
+  };
+  reflection: string;
+};
+
+const [toolInsight, setToolInsight] = useState<VerseOutput | null>(null);
+const [toolMantra, setToolMantra] = useState<VerseOutput | null>(null);
+const [toolAction, setToolAction] = useState<VerseOutput | null>(null);
 
   const [loadingInsight, setLoadingInsight] = useState(false);
   const [loadingMantra, setLoadingMantra] = useState(false);
@@ -144,55 +153,70 @@ export default function SankalpaPage() {
   --------------------------------- */
 
   async function generateInsight() {
-    setLoadingInsight(true);
-    try {
-      const res = await fetch('/api/manifestation/insight', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ sankalpa }),
-      });
-      const data = await res.json();
-      setToolInsight(data.output);
-    } catch {
-      alert('Unable to generate insight.');
-    } finally {
-      setLoadingInsight(false);
-    }
+  setLoadingInsight(true);
+  try {
+    const res = await fetch('/api/manifestation/insight', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        sankalpa,
+        thought,
+        speech,
+        action,
+      }),
+    });
+    const data = await res.json();
+    setToolInsight(data);
+  } catch {
+    alert('Unable to generate insight.');
+  } finally {
+    setLoadingInsight(false);
   }
+}
 
   async function generateMantra() {
-    setLoadingMantra(true);
-    try {
-      const res = await fetch('/api/manifestation/mantra', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ sankalpa }),
-      });
-      const data = await res.json();
-      setToolMantra(data.output);
-    } catch {
-      alert('Unable to generate mantra.');
-    } finally {
-      setLoadingMantra(false);
-    }
+  setLoadingMantra(true);
+  try {
+    const res = await fetch('/api/manifestation/mantra', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        sankalpa,
+        thought,
+        speech,
+        action,
+      }),
+    });
+    const data = await res.json();
+    setToolMantra(data);
+  } catch {
+    alert('Unable to generate mantra.');
+  } finally {
+    setLoadingMantra(false);
   }
+}
 
   async function generateMicroAction() {
-    setLoadingActionTool(true);
-    try {
-      const res = await fetch('/api/manifestation/micro-action', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ sankalpa }),
-      });
-      const data = await res.json();
-      setToolAction(data.output);
-    } catch {
-      alert('Unable to generate action.');
-    } finally {
-      setLoadingActionTool(false);
-    }
+  setLoadingActionTool(true);
+  try {
+    const res = await fetch('/api/manifestation/micro-action', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        sankalpa,
+        thought,
+        speech,
+        action,
+      }),
+    });
+    const data = await res.json();
+    setToolAction(data);
+  } catch {
+    alert('Unable to generate action.');
+  } finally {
+    setLoadingActionTool(false);
   }
+}
 
 
   /* -------------------------------
@@ -299,6 +323,37 @@ export default function SankalpaPage() {
           : '→',
     });
   }
+
+  function VerseCard({ data }: { data: any }) {
+  if (!data) return null;
+
+  return (
+    <motion.div
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      className="mt-4 rounded-xl border border-amber-200 bg-amber-50 p-5 shadow-sm"
+    >
+      <p className="text-xs text-slate-500 mb-2">
+        {data.verse.ref}
+      </p>
+
+      <p className="text-lg text-slate-800 font-semibold mb-2">
+        {data.verse.text}
+      </p>
+
+      <p className="text-sm italic text-slate-600 mb-4">
+        {data.verse.translation}
+      </p>
+
+      <div className="border-l-2 border-amber-300 pl-4">
+        <p className="text-sm text-slate-700 leading-relaxed">
+          {data.reflection}
+        </p>
+      </div>
+    </motion.div>
+  );
+}
+
 
   return (
     <main className="min-h-screen bg-gradient-to-b from-amber-50 via-white to-slate-50">
@@ -525,7 +580,8 @@ export default function SankalpaPage() {
         </button>
         {toolInsight && (
           <p className="mt-4 text-sm italic text-slate-700">
-            {toolInsight}
+            {toolInsight && <VerseCard data={toolInsight} />}
+
           </p>
         )}
       </div>
@@ -544,7 +600,8 @@ export default function SankalpaPage() {
         </button>
         {toolMantra && (
           <p className="mt-4 text-sm font-medium text-slate-800">
-            “{toolMantra}”
+            {toolMantra && <VerseCard data={toolMantra} />}
+
           </p>
         )}
       </div>
@@ -563,7 +620,8 @@ export default function SankalpaPage() {
         </button>
         {toolAction && (
           <p className="mt-4 text-sm text-slate-700">
-            {toolAction}
+            {toolAction && <VerseCard data={toolAction} />}
+
           </p>
         )}
       </div>
