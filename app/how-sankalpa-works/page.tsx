@@ -283,11 +283,11 @@ export default function HowSankalpaWorksPage() {
         {/* Back */}
         <div className="text-center">
           <Link
-            href="/"
+            href="/sankalpa"
             className="inline-flex px-8 py-4 bg-gradient-to-r from-amber-500 via-orange-500 to-rose-500 
             text-white rounded-3xl font-serif font-bold shadow-2xl hover:scale-[1.03] transition"
           >
-            Back to Recovery Lab
+           Ready to try Karma Aligned Manifestation Journey?
           </Link>
         </div>
 
