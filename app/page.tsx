@@ -297,48 +297,48 @@ export default function Home() {
         </motion.div>
 
         {/* 7-DAY RESET */}
-        <motion.div
-          whileHover={{ y: -6 }}
-          className="bg-white/90 backdrop-blur-xl border border-rose-200/40
-                     rounded-3xl p-8 shadow-lg hover:shadow-xl transition"
-        >
-          <div className="flex items-center gap-3 mb-4 text-rose-600">
-            
-            <span className="text-xs font-semibold tracking-widest uppercase">
-              <span className="text-4xl animate-pulse">💔</span>
-              Breakup Recovery
-            </span>
-          </div>
+       {/* 7-DAY RECOVERY */}
+<motion.div
+  whileHover={{ y: -6 }}
+  className="bg-white/90 backdrop-blur-xl border border-rose-200/40
+             rounded-3xl p-8 shadow-lg hover:shadow-xl transition"
+>
+  <div className="flex items-center gap-3 mb-4 text-rose-600">
+    <span className="text-xs font-semibold tracking-widest uppercase">
+      <span className="text-4xl animate-pulse">💔</span>
+      Emotional Recovery
+    </span>
+  </div>
 
-          <h2 className="font-serif text-2xl md:text-3xl font-bold text-slate-900 mb-4">
-            7-Day Emotional Reset Kit
-          </h2>
+  <h2 className="font-serif text-2xl md:text-3xl font-bold text-slate-900 mb-4">
+    A 7-Day Emotional Recovery
+  </h2>
 
-          <p className="text-slate-600 mb-6 leading-relaxed">
-            A calm, structured reset to steady your nervous system,
-            reduce emotional intensity,
-            and help you regain clarity — one day at a time.
-          </p>
+  <p className="text-slate-600 mb-6 leading-relaxed">
+    A gentle, day-by-day recovery space to help your nervous system settle,
+    soften emotional overwhelm,
+    and bring you back to steadiness — without pressure to “move on”.
+  </p>
 
-          <ul className="text-sm text-slate-600 space-y-2 mb-6">
-            <li>• 10–12 minutes of daily grounding</li>
-            <li>• Neuroscience + Gita-based detachment</li>
-            <li>• PDF + audio access (instant)</li>
-          </ul>
+  <ul className="text-sm text-slate-600 space-y-2 mb-6">
+    <li>• 10–12 minutes of guided daily grounding</li>
+    <li>• Neuroscience-informed + Gita-based reflection</li>
+    <li>• PDF + audio support (instant access)</li>
+  </ul>
 
-          <Link
-            href="/prescription/preview"
-            //target="_blank"
-            className="inline-flex items-center justify-center w-full
-                       px-6 py-4 rounded-2xl bg-gradient-to-r
-                       from-rose-500 to-pink-500 text-white
-                       font-semibold text-lg
-                       hover:shadow-lg transition"
-          >
-            Start 7-Day Reset • ₹1,199
-            <ArrowRight className="ml-2 w-5 h-5" />
-          </Link>
-        </motion.div>
+  <Link
+    href="/prescription/preview"
+    className="inline-flex items-center justify-center w-full
+               px-6 py-4 rounded-2xl bg-gradient-to-r
+               from-rose-500 to-pink-500 text-white
+               font-semibold text-lg
+               hover:shadow-lg transition"
+  >
+    Begin a calm recovery
+    <ArrowRight className="ml-2 w-5 h-5" />
+  </Link>
+</motion.div>
+
 
 
                {/* SANKALPA CTA */}
@@ -409,9 +409,9 @@ export default function Home() {
   </p>
 
   <ul className="text-sm text-slate-600 space-y-2 mb-6">
-    <li>• 60-minute private session</li>
+    <li>• 45-minute private session</li>
     <li>• Emotion-focused, clarity-oriented</li>
-    <li>• No diagnosis, no labels</li>
+    <li>• No judgements, No Labels</li>
   </ul>
 
   <Link
