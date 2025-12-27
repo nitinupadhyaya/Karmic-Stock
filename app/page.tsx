@@ -438,7 +438,7 @@ export default function Home() {
 
       <ClarityFlow />
 
-      <HelpFunnel />
+      
 
 
 
@@ -543,6 +543,8 @@ export default function Home() {
   </p>
 </section>
     </Reveal>
+
+    <HelpFunnel />
 
     </div>
   );
