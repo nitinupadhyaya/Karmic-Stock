@@ -4,24 +4,60 @@ export async function POST(req: Request) {
   try {
     const { sankalpa, thought, speech, action } = await req.json();
 
-    const missing = [];
-    if (!thought) missing.push("thought");
-    if (!speech) missing.push("speech");
-    if (!action) missing.push("action");
-
-    if (missing.length) {
+    if (!thought && !speech && !action) {
       return NextResponse.json({
-        reflection: `Notice what is missing: ${missing.join(
-          ", "
-        )}. Alignment is strongest when all three are gently addressed.`,
+        reflection: "Please provide at least one daily entry: Thought, Speech, or Action.",
       });
     }
 
-    return NextResponse.json({
-      reflection:
-        "Your reflection shows awareness across thought, speech, and action. The key question for today is not perfection, but consistency. Where can you reduce friction by 5% tomorrow?",
+    const response = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${process.env.GROQ_API_KEY}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+       model: "llama-3.1-8b-instant",
+
+        messages: [
+          {
+            role: "system",
+           content: `
+You are a neutral, compassionate witness reflecting a user's Sankalpa and daily Karma entries.
+
+Rules:
+- Do NOT judge, advise, motivate, or suggest changes
+- Do NOT predict outcomes or success
+- Do NOT use phrases like "you should", "try to", or "next time"
+- Simply mirror patterns, tensions, or harmony you notice
+- Normalize human inconsistency without framing it as failure
+- Keep the tone calm, grounded, and non-spiritualized
+- Respond in 3–4 gentle sentences
+`.trim(),
+
+          },
+          {
+            role: "user",
+            content: `
+Sankalpa:
+${sankalpa}
+
+Thought: ${thought || "None"}
+Speech: ${speech || "None"}
+Action: ${action || "None"}
+            `.trim(),
+          },
+        ],
+        temperature: 0.6,
+      }),
     });
-  } catch {
+
+    const json = await response.json();
+    const reflection = json.choices?.[0]?.message?.content?.trim() || "";
+
+    return NextResponse.json({ reflection });
+  } catch (err) {
+    console.error("Reflect Sankalpa Error:", err);
     return NextResponse.json(
       { error: "Reflection failed" },
       { status: 500 }

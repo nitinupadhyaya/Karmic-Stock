@@ -354,6 +354,56 @@ export type Database = {
         }
         Relationships: []
       }
+      manifestation_tracker: {
+        Row: {
+          action_alignment: number | null
+          created_at: string | null
+          id: string
+          insights: string | null
+          sankalpa_id: string | null
+          speech_alignment: number | null
+          thought_alignment: number | null
+          unexpected_outcomes: string | null
+          updated_at: string | null
+          user_id: string | null
+          week_start: string
+        }
+        Insert: {
+          action_alignment?: number | null
+          created_at?: string | null
+          id?: string
+          insights?: string | null
+          sankalpa_id?: string | null
+          speech_alignment?: number | null
+          thought_alignment?: number | null
+          unexpected_outcomes?: string | null
+          updated_at?: string | null
+          user_id?: string | null
+          week_start: string
+        }
+        Update: {
+          action_alignment?: number | null
+          created_at?: string | null
+          id?: string
+          insights?: string | null
+          sankalpa_id?: string | null
+          speech_alignment?: number | null
+          thought_alignment?: number | null
+          unexpected_outcomes?: string | null
+          updated_at?: string | null
+          user_id?: string | null
+          week_start?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "manifestation_tracker_sankalpa_id_fkey"
+            columns: ["sankalpa_id"]
+            isOneToOne: false
+            referencedRelation: "sankalpa_boards"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       program_enrollments: {
         Row: {
           current_week: number | null
@@ -465,6 +515,86 @@ export type Database = {
           updated_at?: string | null
           user_id?: string
           vision_text?: string | null
+        }
+        Relationships: []
+      }
+      sankalpa_tracking: {
+        Row: {
+          action_entry: string | null
+          created_at: string
+          date: string
+          id: string
+          reflection: string | null
+          sankalpa_id: string
+          speech_entry: string | null
+          thought_entry: string | null
+          updated_at: string
+        }
+        Insert: {
+          action_entry?: string | null
+          created_at?: string
+          date?: string
+          id?: string
+          reflection?: string | null
+          sankalpa_id: string
+          speech_entry?: string | null
+          thought_entry?: string | null
+          updated_at?: string
+        }
+        Update: {
+          action_entry?: string | null
+          created_at?: string
+          date?: string
+          id?: string
+          reflection?: string | null
+          sankalpa_id?: string
+          speech_entry?: string | null
+          thought_entry?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "sankalpa_tracking_sankalpa_id_fkey"
+            columns: ["sankalpa_id"]
+            isOneToOne: false
+            referencedRelation: "sankalpas"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      sankalpas: {
+        Row: {
+          created_at: string
+          duration: number
+          id: string
+          name: string
+          sankalpa: string
+          start_date: string
+          status: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          duration: number
+          id?: string
+          name: string
+          sankalpa: string
+          start_date?: string
+          status?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          duration?: number
+          id?: string
+          name?: string
+          sankalpa?: string
+          start_date?: string
+          status?: string
+          updated_at?: string
+          user_id?: string
         }
         Relationships: []
       }

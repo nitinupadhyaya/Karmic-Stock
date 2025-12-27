@@ -241,8 +241,58 @@ export default function Home() {
         </motion.div>
 
 
+               {/* SANKALPA CTA */}
+<motion.div
+  whileHover={{ y: -6 }}
+  className="bg-white/90 backdrop-blur-xl border border-amber-200/40
+             rounded-3xl p-8 shadow-lg hover:shadow-xl transition"
+>
+  <div className="flex items-center gap-3 mb-4 text-amber-500">
+    <span className="text-xs font-semibold tracking-widest uppercase">
+      <span className="text-4xl animate-pulse">🧘‍♂️</span>
+      Sankalpa Manifestation
+    </span>
+    <span className="ml-2 px-2 py-1 text-xs font-bold text-amber-700 bg-amber-100 rounded-full">
+    Alpha
+  </span>
+  </div>
+
+  <h2 className="font-serif text-2xl md:text-3xl font-bold text-slate-900 mb-4">
+   Karma Theory Aligned Manifestation
+  </h2>
+
+  <p className="text-slate-600 mb-6 leading-relaxed">
+    Try our new manifestation module grounded in Karma Theory.
+    Receive AI-assisted reflections that gently guide you toward conscious alignment of Karma with your Manifestation.
+  </p>
+
+  <ul className="text-sm text-slate-600 space-y-2 mb-6">
+    <li>• Set your Sankalpa (intention)</li>
+    <li>• Record your thoughts, words, and actions</li>
+    <li>• Receive AI reflections to notice patterns</li>
+  </ul>
+
+  <Link
+    href="/sankalpa"
+    className="inline-flex items-center justify-center w-full
+               px-6 py-4 rounded-2xl bg-gradient-to-r
+               from-amber-300/90 to-amber-500 text-white
+               font-semibold text-lg
+               hover:shadow-lg transition"
+  >
+    Start Your Sankalpa Manifestation • Free
+    <ArrowRight className="ml-2 w-5 h-5" />
+  </Link>
+</motion.div>
+        
+
       </section>
+
+
+ 
       </Reveal>
+
+
 
       <ClarityFlow />
 

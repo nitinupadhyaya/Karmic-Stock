@@ -183,6 +183,91 @@ export default function HowSankalpaWorksPage() {
           </ol>
         </Section>
 
+                {/* Section 1 */}
+        <Section
+          icon={<Sparkles className="w-8 h-8 text-amber-600" />}
+          title="Why manifestation became popular"
+        >
+          <p>
+            Popular books like <em>The Secret</em> suggested that thoughts shape reality —
+            that what we focus on, we attract. This idea resonated deeply because it points
+            to a real psychological truth:
+          </p>
+          <p className="font-semibold text-slate-800">
+            What we repeatedly attend to, we gradually move toward.
+          </p>
+          <p>
+            Modern psychology supports parts of this through attention filtering,
+            expectation effects, and identity-driven behaviour.
+            <br /><br />
+            But most manifestation teachings over-emphasise desire and visualisation —
+            while ignoring emotional resistance, inner contradiction, and inconsistent action.
+          </p>
+        </Section>
+
+        {/* NEW SECTION: Sankalpa vs Law of Attraction */}
+        <Section
+          icon={<Compass className="w-8 h-8 text-amber-600" />}
+          title="Sankalpa vs Law of Attraction"
+        >
+          <p>
+            Many people discover Sankalpa after encountering the Law of Attraction.
+            While they may sound similar, they operate through very different mechanisms.
+          </p>
+
+          <div className="overflow-x-auto mt-6">
+            <table className="w-full border border-amber-100 rounded-2xl overflow-hidden text-sm md:text-base">
+              <thead className="bg-amber-50 text-slate-800">
+                <tr>
+                  <th className="px-4 py-3 text-left font-semibold">Aspect</th>
+                  <th className="px-4 py-3 text-left font-semibold">Sankalpa</th>
+                  <th className="px-4 py-3 text-left font-semibold">Law of Attraction</th>
+                </tr>
+              </thead>
+              <tbody className="bg-white">
+                <tr className="border-t">
+                  <td className="px-4 py-3">Primary focus</td>
+                  <td className="px-4 py-3">Alignment of identity and action</td>
+                  <td className="px-4 py-3">Attracting desired outcomes</td>
+                </tr>
+                <tr className="border-t">
+                  <td className="px-4 py-3">Role of thought</td>
+                  <td className="px-4 py-3">Observed and refined</td>
+                  <td className="px-4 py-3">Emphasised and amplified</td>
+                </tr>
+                <tr className="border-t">
+                  <td className="px-4 py-3">Handling resistance</td>
+                  <td className="px-4 py-3">Integrated as feedback</td>
+                  <td className="px-4 py-3">Often bypassed or reframed</td>
+                </tr>
+                <tr className="border-t">
+                  <td className="px-4 py-3">Action</td>
+                  <td className="px-4 py-3">Central (karma)</td>
+                  <td className="px-4 py-3">Secondary or optional</td>
+                </tr>
+                <tr className="border-t">
+                  <td className="px-4 py-3">Failure or delay</td>
+                  <td className="px-4 py-3">Seen as misalignment data</td>
+                  <td className="px-4 py-3">Can feel like personal fault</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <p className="mt-6">
+            Sankalpa does not assume that the universe responds to thoughts alone.
+            It assumes life responds to coherent patterns of perception, choice,
+            and behaviour over time — what Indian philosophy describes as <em>karma</em>.
+          </p>
+
+          <p>
+            Practices associated with the Law of Attraction can increase optimism
+            and emotional regulation, which is why many people experience short-term benefits.
+            Sankalpa builds on this — without requiring suppression of doubt or discomfort.
+          </p>
+        </Section>
+
+
         {/* Disclaimer */}
         <motion.section
           initial={{ opacity: 0, y: 20 }}
