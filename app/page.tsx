@@ -380,7 +380,7 @@ export default function Home() {
                font-semibold text-lg
                hover:shadow-lg transition"
   >
-    Start Your Sankalpa Manifestation • Free
+    Start Free Manifestation
     <ArrowRight className="ml-2 w-5 h-5" />
   </Link>
 </motion.div>
