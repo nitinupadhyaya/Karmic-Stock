@@ -1,27 +1,28 @@
-"use client";
+'use client';
 
-import { useState, useEffect } from "react";
-import { browserClient } from "@/lib/supabase/browserClient";
-import { useRouter } from "next/navigation";
-import { motion } from "framer-motion";
+import { useState } from 'react';
+import { browserClient } from '@/lib/supabase/browserClient';
+import { useRouter } from 'next/navigation';
+import { motion } from 'framer-motion';
 
 export default function AuthPage() {
   const supabase = browserClient;
   const router = useRouter();
-  const [email, setEmail] = useState("");
-  const [otp, setOtp] = useState("");
-  const [step, setStep] = useState<"email" | "otp">("email");
-  const [message, setMessage] = useState("");
-  const [error, setError] = useState("");
+
+  const [email, setEmail] = useState('');
+  const [otp, setOtp] = useState('');
+  const [step, setStep] = useState<'email' | 'otp'>('email');
+  const [message, setMessage] = useState('');
+  const [error, setError] = useState('');
   const [celebration, setCelebration] = useState(false);
 
   const handleRequestOtp = async (e: React.FormEvent) => {
     e.preventDefault();
-    setMessage("");
-    setError("");
+    setError('');
+    setMessage('');
 
     if (!email) {
-      setError("Please enter a valid email.");
+      setError('Please enter a valid email.');
       return;
     }
 
@@ -29,34 +30,32 @@ export default function AuthPage() {
       email,
       options: {
         shouldCreateUser: true,
-        //emailRedirectTo: `${window.location.origin}/dashboard`,
         emailRedirectTo: `${window.location.origin}/auth`,
-
       },
     });
 
     if (supabaseError) {
       setError(supabaseError.message);
     } else {
-      setStep("otp");
-      setMessage("We've sent a 6-digit code to your email. Enter it below.");
+      setStep('otp');
+      setMessage('We’ve sent a 6-digit code to your email.');
     }
   };
 
   const handleVerifyOtp = async (e: React.FormEvent) => {
     e.preventDefault();
-    setMessage("");
-    setError("");
+    setError('');
+    setMessage('');
 
     if (!otp) {
-      setError("Please enter the code from your email.");
+      setError('Please enter the code from your email.');
       return;
     }
 
     const { data, error: supabaseError } = await supabase.auth.verifyOtp({
       email,
       token: otp,
-      type: "email",
+      type: 'email',
     });
 
     if (supabaseError) {
@@ -66,96 +65,137 @@ export default function AuthPage() {
 
     const userId = data?.user?.id;
     if (!userId) {
-      setError("User not found after OTP verification.");
+      setError('User not found after verification.');
       return;
     }
 
-    // ✅ Load pending Sankalpa from localStorage
-    const pendingStr = localStorage.getItem("pendingSankalpa");
-    if (pendingStr) {
-      const pending = JSON.parse(pendingStr);
+    /* ----------------------------------
+       SAVE ANY PENDING CONTEXT (OPTIONAL)
+    -----------------------------------*/
 
-      // Save to Supabase
-      const { error: insertError } = await supabase.from("sankalpas").insert([
+    // Sankalpa flow (existing)
+    const pendingSankalpaStr = localStorage.getItem('pendingSankalpa');
+    if (pendingSankalpaStr) {
+      const pending = JSON.parse(pendingSankalpaStr);
+
+      await supabase.from('sankalpas').insert([
         {
           user_id: userId,
           sankalpa: pending.sankalpa,
           name: pending.name,
           duration: pending.duration,
           start_date: pending.startDate,
-          status: "active",
+          status: 'active',
         },
       ]);
 
-      if (insertError) {
-        setError("Failed to save Sankalpa. Try again.");
-        return;
-      }
-
-      localStorage.removeItem("pendingSankalpa");
+      localStorage.removeItem('pendingSankalpa');
     }
 
-    // Show celebration
+    // Antahkarana result (future persistence hook)
+    const pendingAntahkarana = localStorage.getItem('pendingAntahkaranaResult');
+    if (pendingAntahkarana) {
+      // 🔒 For now we only preserve it
+      // Later you can persist to Supabase here
+      console.log('Antahkarana state preserved');
+    }
+
+    /* ----------------------------------
+       CELEBRATE + REDIRECT
+    -----------------------------------*/
+
     setCelebration(true);
+
+    const redirectPath =
+      localStorage.getItem('postAuthRedirect') || '/sankalpa';
+
+    // Clean up redirect key
+    localStorage.removeItem('postAuthRedirect');
+
     setTimeout(() => {
-      //router.push("/dashboard");
-      router.push("/sankalpa");
-    }, 2500); // 2.5s celebration
+      router.push(redirectPath);
+    }, 2200);
   };
 
   return (
-    <main className="min-h-screen flex items-center justify-center bg-gradient-to-b from-white to-teal-50 px-6">
-      <div className="w-full max-w-md bg-white rounded-2xl shadow-lg p-8 relative">
-        <h1 className="text-3xl font-bold text-gray-900 mb-6 text-center">
-          Sign In to Your Program
+    <main className="min-h-screen flex items-center justify-center bg-gradient-to-b from-white to-amber-50 px-6">
+      <div className="w-full max-w-md bg-white rounded-3xl shadow-lg p-8 relative">
+
+        <h1 className="text-3xl font-serif text-gray-900 mb-6 text-center">
+          Continue your journey
         </h1>
 
         {celebration && (
           <motion.div
-            initial={{ scale: 0 }}
-            animate={{ scale: 1 }}
+            initial={{ scale: 0.9, opacity: 0 }}
+            animate={{ scale: 1, opacity: 1 }}
             transition={{ duration: 0.5 }}
-            className="absolute inset-0 bg-white bg-opacity-80 flex flex-col items-center justify-center rounded-2xl"
+            className="absolute inset-0 bg-white/90 backdrop-blur
+                       flex flex-col items-center justify-center rounded-3xl"
           >
-            <p className="text-3xl text-amber-600 font-bold mb-4">🎉 Sankalpa Witnessed! 🎉</p>
-            <p className="text-gray-800">You’re now ready to start your journey.</p>
+            <p className="text-3xl mb-2">✨</p>
+            <p className="text-xl font-semibold text-amber-700 mb-1">
+              You’re signed in
+            </p>
+            <p className="text-slate-600 text-sm">
+              Taking you back to your inner map…
+            </p>
           </motion.div>
         )}
 
         {!celebration && (
           <>
-            {step === "email" && (
+            {step === 'email' && (
               <form onSubmit={handleRequestOtp} className="flex flex-col gap-4">
                 <input
                   type="email"
                   placeholder="Enter your email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="w-full px-4 py-3 rounded-xl border border-gray-300 text-gray-900 focus:outline-none focus:ring-2 focus:ring-teal-400"
+                  className="w-full px-4 py-3 rounded-xl border border-gray-300
+                             focus:outline-none focus:ring-2 focus:ring-amber-400"
                 />
-                <button type="submit" className="bg-teal-600 text-white rounded-xl py-3 hover:bg-teal-700">
-                  Send OTP
+                <button
+                  type="submit"
+                  className="bg-amber-600 text-white rounded-xl py-3
+                             hover:bg-amber-700 transition"
+                >
+                  Send code
                 </button>
               </form>
             )}
 
-            {step === "otp" && (
+            {step === 'otp' && (
               <form onSubmit={handleVerifyOtp} className="flex flex-col gap-4">
                 <input
                   type="text"
                   placeholder="Enter 6-digit code"
                   value={otp}
                   onChange={(e) => setOtp(e.target.value)}
-                  className="w-full px-4 py-3 rounded-xl border border-gray-300 text-gray-900 focus:outline-none focus:ring-2 focus:ring-teal-400 tracking-widest text-center"
+                  className="w-full px-4 py-3 rounded-xl border border-gray-300
+                             tracking-widest text-center
+                             focus:outline-none focus:ring-2 focus:ring-amber-400"
                 />
-                <button type="submit" className="bg-teal-600 text-white rounded-xl py-3 hover:bg-teal-700">
-                  Verify & Start Program
+                <button
+                  type="submit"
+                  className="bg-amber-600 text-white rounded-xl py-3
+                             hover:bg-amber-700 transition"
+                >
+                  Verify & continue
                 </button>
               </form>
             )}
 
-            {message && <p className="mt-4 text-green-600 text-center font-medium">{message}</p>}
-            {error && <p className="mt-4 text-red-600 text-center font-medium">{error}</p>}
+            {message && (
+              <p className="mt-4 text-green-600 text-center text-sm">
+                {message}
+              </p>
+            )}
+            {error && (
+              <p className="mt-4 text-red-600 text-center text-sm">
+                {error}
+              </p>
+            )}
           </>
         )}
       </div>
@@ -163,4 +203,5 @@ export default function AuthPage() {
   );
 }
 
-export const dynamic = "force-dynamic";
+export const dynamic = 'force-dynamic';
+

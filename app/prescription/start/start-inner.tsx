@@ -10,12 +10,21 @@ export default function StartPrescriptionInner() {
   const [allowContact, setAllowContact] = useState(false);
   const [startDate, setStartDate] = useState('');
   const [agreed, setAgreed] = useState(false);
+  
+  // Sankalpa ritual states
+  // Ritual states - ADD ritualComplete here
+  const [showRitual, setShowRitual] = useState(false);
+  const [ritualStep, setRitualStep] = useState<'sankalpa' | 'name' | 'releasing' | 'done'>('sankalpa');
+  const [sankalpa, setSankalpa] = useState<string>('');
+  const [relationshipName, setRelationshipName] = useState<string>('');
+  const [ritualComplete, setRitualComplete] = useState(false);  // ✅ ADD THIS
+
 
   const router = useRouter();
 
   // ✅ EARLY ACCESS ENABLED BY DEFAULT (temporary)
   const isEarlyAccess = true;
-
+  
   function handleContinue() {
     if (!name.trim() || !startDate || !agreed) return;
 
@@ -27,6 +36,8 @@ export default function StartPrescriptionInner() {
         allowContact,
         startDate,
         accessMode: 'early',
+        sankalpa, // Save their vow
+        ritualComplete: true,
       })
     );
 
@@ -34,7 +45,133 @@ export default function StartPrescriptionInner() {
     router.push('/prescription/success');
   }
 
-  const canContinue = Boolean(name.trim() && startDate && agreed);
+  // NEW FUNCTIONS
+function handleStartRitual() {
+  setShowRitual(true);
+  setRitualStep('sankalpa');
+}
+
+function handleChooseSankalpa(selected: string) {
+  setSankalpa(selected);
+  setRitualStep('name');
+}
+
+function handleStartRelease() {
+  setRitualStep('releasing');
+  setTimeout(() => {
+    setRitualStep('done');
+    setRitualComplete(true);
+  }, 1500);
+}
+
+
+  const canContinue = Boolean(name.trim() && startDate && agreed && ritualComplete);
+  const sankalpaOptions = [
+    "I am worthy of love, respect, and peace in this new chapter.",
+    "I am gently releasing this relationship and returning to myself.",
+    "I choose to heal with patience, courage, and self-respect.",
+    "I allow this pain to transform into clarity and growth."
+  ];
+
+  if (showRitual && ritualStep !== 'done') {
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-rose-50 to-amber-50 flex items-center justify-center px-6">
+      <div className="bg-white rounded-3xl shadow-xl max-w-md w-full p-8 space-y-6">
+        <button onClick={() => setShowRitual(false)} className="text-slate-400 hover:text-slate-600 mb-4">
+          ← Back to form
+        </button>
+
+        <div className="text-center space-y-4">
+          {ritualStep === 'sankalpa' ? (
+            <>
+              <div className="w-20 h-20 bg-rose-100 rounded-2xl flex items-center justify-center mx-auto mb-4">
+                <span className="text-2xl">🙏</span>
+              </div>
+              <h2 className="font-serif text-2xl text-slate-900">Set your Sankalpa</h2>
+              <p className="text-slate-600 text-sm">Choose a vow to yourself for healing.</p>
+              <div className="space-y-3">
+                {sankalpaOptions.map((option, i) => (
+                  <button
+                    key={i}
+                    onClick={() => handleChooseSankalpa(option)}
+                    className="w-full p-4 text-left border border-slate-200 rounded-xl hover:border-rose-300 hover:bg-rose-50 transition"
+                  >
+                    "{option}"
+                  </button>
+                ))}
+              </div>
+              <input
+                value={sankalpa}
+                onChange={(e) => setSankalpa(e.target.value)}
+                placeholder="My personal vow..."
+                className="w-full px-4 py-3 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-rose-300"
+              />
+            </>
+          ) : ritualStep === 'name' ? (
+            <>
+              <div className="w-20 h-20 bg-amber-100 rounded-2xl flex items-center justify-center mx-auto mb-4">
+                <span className="text-2xl">✨</span>
+              </div>
+              <h2 className="font-serif text-2xl text-slate-900">Your vow: "{sankalpa}"</h2>
+              <p className="text-slate-600">Now gently release what no longer serves you.</p>
+              <div className="space-y-2">
+                <label className="text-sm text-slate-700 block">Write their first name or "this relationship" (optional)</label>
+                <div className="relative">
+                  <input
+                    value={relationshipName}
+                    onChange={(e) => setRelationshipName(e.target.value)}  // ✅ Now works!
+                    placeholder="e.g. Alex or 'this chapter'"
+                    className="w-full px-4 py-3 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-rose-300 pr-12"
+                  />
+                  {relationshipName && (
+                    <button
+                      type="button"
+                      onClick={() => setRelationshipName('')}
+                      className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
+                    >
+                      ×
+                    </button>
+                  )}
+                </div>
+                <div className="flex gap-3 pt-2">
+                  <button
+                    onClick={handleStartRelease}
+                    className="flex-1 py-3 px-4 rounded-xl bg-emerald-500 text-white font-medium hover:bg-emerald-600 transition text-sm"
+                  >
+                    Skip → I'm ready
+                  </button>
+                  <button
+                    onClick={handleStartRelease}
+                    className="flex-1 py-3 px-4 rounded-xl bg-rose-500 text-white font-medium hover:bg-rose-600 transition text-sm"
+                  >
+                    Release
+                  </button>
+                </div>
+                <p className="text-xs text-slate-500">This helps create closure. You can skip this.</p>
+              </div>
+            </>
+          ) : ritualStep === 'releasing' ? (
+            <>
+              <div className="w-20 h-20 bg-emerald-100 rounded-2xl flex items-center justify-center mx-auto mb-4">
+                <span className="text-2xl">✨</span>
+              </div>
+              <h2 className="font-serif text-xl text-slate-900 text-center">Releasing...</h2>
+              <div className="h-24 flex items-center justify-center mb-6">
+                <div className="text-xl font-medium transition-all duration-1500 ease-out opacity-0 scale-75 translate-y-4">
+                  {relationshipName || 'this chapter'}
+                </div>
+              </div>
+              <div className="text-sm text-emerald-700 bg-emerald-50 p-4 rounded-xl">
+                ✨ Complete. Your healing space is now clear.
+              </div>
+            </>
+          ) : null}
+        </div>
+      </div>
+    </div>
+  );
+}
+
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-rose-50 to-amber-50 flex items-center justify-center px-6">
@@ -52,6 +189,18 @@ export default function StartPrescriptionInner() {
           Early Access • Feedback Program
         </div>
 
+        {ritualComplete && (
+          <div className="text-center p-4 bg-emerald-50 border border-emerald-200 rounded-xl">
+            <div className="w-12 h-12 bg-emerald-100 rounded-2xl flex items-center justify-center mx-auto mb-2">
+              <span className="text-xl">✅</span>
+            </div>
+            <p className="text-sm font-medium text-emerald-800">
+              Sankalpa set. You're committed to healing.
+            </p>
+            <p className="text-xs text-emerald-700 mt-1">"{sankalpa}"</p>
+          </div>
+        )}
+
         {/* Name */}
         <div className="space-y-2">
           <label className="text-sm text-slate-700">
@@ -65,7 +214,6 @@ export default function StartPrescriptionInner() {
           />
         </div>
 
-        
         {/* Start Date */}
         <div className="space-y-2">
           <label className="text-sm text-slate-700">
@@ -92,7 +240,7 @@ export default function StartPrescriptionInner() {
             className="w-full px-4 py-3 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-rose-300"
           />
           <p className="text-xs text-slate-500">
-            We’ll only use this to send your download and ask for brief feedback.
+            We'll only use this to send your download and ask for brief feedback.
           </p>
         </div>
 
@@ -105,10 +253,9 @@ export default function StartPrescriptionInner() {
             className="mt-1 h-4 w-4 rounded border-slate-300 text-rose-500 focus:ring-rose-400"
           />
           <span>
-            I’m okay being contacted for feedback about this program.
+            I'm okay being contacted for feedback about this program.
           </span>
         </div>
-
 
         {/* Terms */}
         <div className="flex items-start gap-3 text-xs text-slate-600 pt-2">
@@ -131,18 +278,19 @@ export default function StartPrescriptionInner() {
         </div>
 
         <button
-          onClick={handleContinue}
-          disabled={!canContinue}
+          onClick={ritualComplete ? handleContinue : handleStartRitual}
+          disabled={!canContinue && ritualComplete}
           className="w-full py-3 rounded-xl bg-rose-500 text-white font-semibold hover:bg-rose-600 transition disabled:opacity-50 disabled:cursor-not-allowed"
         >
-          Continue → Get Early Access
+          {ritualComplete ? 'Continue → Get Early Access' : 'Set My Healing Vow'}
         </button>
 
         <p className="text-xs text-slate-500 text-center">
-          You’re accessing this as part of our early feedback program. No payment
+          You're accessing this as part of our early feedback program. No payment
           will be collected.
         </p>
       </div>
     </div>
   );
 }
+

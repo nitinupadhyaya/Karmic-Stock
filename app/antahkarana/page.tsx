@@ -99,15 +99,18 @@ export default function AntahkaranaIntroPage() {
             className="bg-white/90 backdrop-blur border border-amber-200/60
                        rounded-3xl p-8 shadow-md hover:shadow-lg transition"
           >
-            <FlipCard
-  icon={HeartPulse}
-  title="Manas"
-  subtitle="Emotional reactivity"
-  front="The part of you that feels first and fastest."
-  back="Emotions surge before thought. Relief is sought before understanding. The nervous system is leading."
-  color="border-rose-200"
-/>
-            {/*
+            {/*}
+                <FlipCard
+                 icon={HeartPulse}
+                 title="Manas"
+                 subtitle="Emotional reactivity"
+                 front="The part of you that feels first and fastest."
+                 back="Emotions surge before thought. Relief is sought before understanding. The nervous system is leading."
+                 color="border-rose-200"
+            />
+            */}
+
+            
             <HeartPulse className="w-9 h-9 text-amber-600 mb-4" />
             <h3 className="font-serif text-xl text-slate-900 mb-2">
               Manas
@@ -120,7 +123,7 @@ export default function AntahkaranaIntroPage() {
               Emotional waves, restlessness, sudden heaviness or anxiety
               often arise here.
             </p>
-            */}
+            
 
           </motion.div>
 
@@ -133,17 +136,7 @@ export default function AntahkaranaIntroPage() {
                        rounded-3xl p-8 shadow-md hover:shadow-lg transition"
           >
 
-             <FlipCard
-  icon={Brain}
-  title="Buddhi"
-  subtitle="Meaning & interpretation"
-  front="The part of you that thinks, analysis and makes decisions."
-  back="The part that explains, analyses, and tries to understand.
-              Overthinking, replaying conversations, and searching for clarity
-              live here."
-  color="border-amber-200"
-/>
-             {/*       
+                    
             <Brain className="w-9 h-9 text-slate-600 mb-4" />
             <h3 className="font-serif text-xl text-slate-900 mb-2">
               Buddhi
@@ -156,7 +149,7 @@ export default function AntahkaranaIntroPage() {
               Overthinking, replaying conversations, and searching for clarity
               live here.
             </p>
-            */}
+            
           </motion.div>
 
           {/* AHAMKARA */}
@@ -168,17 +161,6 @@ export default function AntahkaranaIntroPage() {
                        rounded-3xl p-8 shadow-md hover:shadow-lg transition"
           >
 
-            <FlipCard
-  icon={UserCircle2}
-  title="Ahaṅkāra"
-  subtitle="Identity & self-worth"
-  front="The part of you that identifies with the self, the I."
-  back="The part that asks, “What does this say about me?”
-              Hurt pride, shame, defensiveness, or feeling unseen
-              often arise here."
-  color="border-red-200"
-/>
-            {/*
             <UserCircle2 className="w-9 h-9 text-rose-600 mb-4" />
             <h3 className="font-serif text-xl text-slate-900 mb-2">
               Ahaṅkāra
@@ -191,7 +173,7 @@ export default function AntahkaranaIntroPage() {
               Hurt pride, shame, defensiveness, or feeling unseen
               often arise here.
             </p>
-            */}
+            
 
           </motion.div>
 
@@ -204,17 +186,6 @@ export default function AntahkaranaIntroPage() {
                        rounded-3xl p-8 shadow-md hover:shadow-lg transition"
           >
 
- <FlipCard
-  icon={Layers}
-  title="Citta"
-  subtitle="Memory & emotional patterns"
-  front="The stories we repeat about ourselves."
-  back=" The part that remembers emotionally.
-              Old feelings repeating, familiar relationship patterns,
-              or sudden intensity often emerge from here."
-  color="border-blue-200"
-/>
-            {/*        
             <Layers className="w-9 h-9 text-emerald-600 mb-4" />
             <h3 className="font-serif text-xl text-slate-900 mb-2">
               Citta
@@ -227,7 +198,6 @@ export default function AntahkaranaIntroPage() {
               Old feelings repeating, familiar relationship patterns,
               or sudden intensity often emerge from here.
             </p>
-            */}
           </motion.div>
 
         </section>

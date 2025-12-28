@@ -58,7 +58,7 @@ const testimonials = [
     text:
       'Gurleen Khokhar is an incredible psychologist. The program which they have created (The Relationships Lab) is an outcome of her vast erudition and several years of experience as a Psychologist. She had experienced emotional trauma herself and knows how to deal with emotional issues. I have known Gurleen for several years and I know from her talks that she knows how to deal with psychological problems and also how to deal with them. I highly recommend others to join their program if you are going through emotional turmoil and relationship issues. If you are going through depression or anxiety disorder, then you must try this program and get benefitted from it. I wish Gurleen and The Relationships Lab all the very best for their future endeavors. ',
     name: 'Sreejit Sreedharan',
-    location: 'India',
+    location: 'Mumbai, India',
     role: 'Chess Trainer at Upstep Academy, Computer Engineer',
     img: '/testimonials/SreejithS.jpeg',
   },
@@ -66,7 +66,7 @@ const testimonials = [
   text:
       'The Relationships Lab offers a very neat and focussed web experience, easy to comprehend with no clutter.',
     name: 'Brig. Sushil Bhasin',
-    location: 'India',
+    location: 'New Delhi, India',
     role: 'Brigadier Indian Army (Retd.), Global keynote speaker, and bestselling author',
     img: '/testimonials/BrigSushil.jpeg',
   },
@@ -342,7 +342,8 @@ export default function Home() {
   <ul className="text-sm text-slate-600 space-y-2 mb-6">
     <li>• 10–12 minutes of guided daily grounding</li>
     <li>• Neuroscience-informed + Gita-based reflection</li>
-    <li>• PDF + audio support (instant access)</li>
+    <li>• PDF + Audio "Pills" (instant access)</li>
+    <li>• A complementary online Coffee Date witb Us</li>
   </ul>
 
   <Link
@@ -413,12 +414,12 @@ export default function Home() {
   <div className="flex items-center gap-3 mb-4 text-rose-700">
     <span className="text-xs font-semibold tracking-widest uppercase">
       <span className="text-4xl animate-pulse">🕊️</span>
-      One-to-One Support
+      Breakup Saarthi
     </span>
   </div>
 
   <h2 className="font-serif text-2xl md:text-3xl font-bold text-slate-900 mb-4">
-    Private 1-1 Counselling Sessions
+    1-1 Counselling Sessions
   </h2>
 
   <p className="text-slate-600 mb-6 leading-relaxed">
@@ -441,7 +442,7 @@ export default function Home() {
                font-semibold text-lg
                hover:shadow-lg transition"
   >
-    Book a 1-1 Session
+    Book Session with your breakup Saarthi
     <ArrowRight className="ml-2 w-5 h-5" />
   </Link>
 </motion.div>
