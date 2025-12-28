@@ -18,6 +18,7 @@ import {
   BrainCircuit,
   Flame,
 } from 'lucide-react';
+import { TextRenderingMode } from 'pdf-lib';
 
 
 
@@ -47,11 +48,11 @@ const testimonials = [
   },
   {
     text:
-      'I truly believe that relationship counselling has become one of the most important needs of our time. Whether in our professional or personal lives, we are all navigating immense pressure and emotional stress. In such moments, having a guiding hand—someone who helps us gain clarity and move forward with confidence—can make a world of difference. That is exactly what The Relationships Lab is doing: addressing a real and urgent need of today’s world. I genuinely wish their mission great success and hope that many people find strength, healing, and direction through their work.',
-    name: 'Amitabh Srivastava',
-    location: 'New Delhi',
-    role: 'Media Visionary, Builder of AajTak News, CoFounder-Voyage Ahead Solutions LLP',
-    img: '/testimonials/AmitabS.jpeg',
+      'Having gone through this program, I can genuinely see how valuable it is — not just personally, but in how I now show up for others. It helped me better understand people who feel overwhelmed or emotionally stretched, and gave me tools to guide conversations with more calm, compassion, and presence. The gentle, day-by-day structure makes it feel supportive rather than demanding, which I think is exactly what many people need.',
+    name: 'Mona Walker',
+    location: 'Australia',
+    role: '',
+    img: '/testimonials/MonaW.jpeg',
   },
 ]
 
@@ -75,7 +76,9 @@ function HelpFunnel() {
       text.includes('breakup') ||
       text.includes('overwhelmed') ||
       text.includes('anxious') ||
-      text.includes('hurt')
+      text.includes('hurt')||
+      text.includes('heartbreak')||
+      text.includes('Heartbreak')
     ) {
       return 'reset';
     }
