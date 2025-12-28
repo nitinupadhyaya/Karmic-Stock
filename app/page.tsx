@@ -54,6 +54,22 @@ const testimonials = [
     role: '',
     img: '/testimonials/MonaW.jpeg',
   },
+  {
+    text:
+      'Gurleen Khokhar is an incredible psychologist. The program which they have created (The Relationships Lab) is an outcome of her vast erudition and several years of experience as a Psychologist. She had experienced emotional trauma herself and knows how to deal with emotional issues. I have known Gurleen for several years and I know from her talks that she knows how to deal with psychological problems and also how to deal with them. I highly recommend others to join their program if you are going through emotional turmoil and relationship issues. If you are going through depression or anxiety disorder, then you must try this program and get benefitted from it. I wish Gurleen and The Relationships Lab all the very best for their future endeavors. ',
+    name: 'Sreejit Sreedharan',
+    location: 'India',
+    role: 'Chess Trainer at Upstep Academy, Computer Engineer',
+    img: '/testimonials/SreejithS.jpeg',
+  },
+  {
+  text:
+      'The Relationships Lab offers a very neat and focussed web experience, easy to comprehend with no clutter.',
+    name: 'Brig. Sushil Bhasin',
+    location: 'India',
+    role: 'Brigadier Indian Army (Retd.), Global keynote speaker, and bestselling author',
+    img: '/testimonials/BrigSushil.jpeg',
+  },
 ]
 
 function HelpFunnel() {
