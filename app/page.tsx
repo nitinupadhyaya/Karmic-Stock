@@ -343,7 +343,7 @@ export default function Home() {
     <li>• 10–12 minutes of guided daily grounding</li>
     <li>• Neuroscience-informed + Gita-based reflection</li>
     <li>• PDF + Audio "Pills" (instant access)</li>
-    <li>• A complementary online Coffee Date witb Us</li>
+    <li style={{ color: '#e07a9c', fontWeight: '900' }}>• An Online Coffee Date with Us!</li>
   </ul>
 
   <Link
@@ -414,7 +414,7 @@ export default function Home() {
   <div className="flex items-center gap-3 mb-4 text-rose-700">
     <span className="text-xs font-semibold tracking-widest uppercase">
       <span className="text-4xl animate-pulse">🕊️</span>
-      Breakup Saarthi
+      Relationship Saarthi
     </span>
   </div>
 
@@ -442,7 +442,7 @@ export default function Home() {
                font-semibold text-lg
                hover:shadow-lg transition"
   >
-    Book Session with your breakup Saarthi
+    Book 1-1 Session
     <ArrowRight className="ml-2 w-5 h-5" />
   </Link>
 </motion.div>
