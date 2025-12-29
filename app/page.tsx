@@ -1,39 +1,21 @@
 'use client';
 
-import { motion} from 'framer-motion';
+import { motion } from 'framer-motion';
 import type { Variants } from 'framer-motion';
 import { Reveal } from '@/components/reveal';
 import { ClarityFlow } from '@/components/ClarityFlow';
 import { EarthenLamp } from '@/components/EarthenLampIcon';
-import Image from 'next/image'
+import Image from 'next/image';
 import { useState } from 'react';
-
-
-
 import Link from 'next/link';
-import {
-  ArrowRight,
-  Heart,
-  MessageCircle,
-  BrainCircuit,
-  Flame,
-} from 'lucide-react';
-import { TextRenderingMode } from 'pdf-lib';
-
-
+import { ArrowRight } from 'lucide-react';
 
 const lineVariants: Variants = {
-  hidden: {
-    opacity: 0,
-    y: 14,
-  },
+  hidden: { opacity: 0, y: 14 },
   visible: {
     opacity: 1,
     y: 0,
-    transition: {
-      duration: 0.6,
-      ease: 'easeOut',
-    },
+    transition: { duration: 0.6, ease: 'easeOut' },
   },
 };
 
@@ -56,21 +38,21 @@ const testimonials = [
   },
   {
     text:
-      'Gurleen Khokhar is an incredible psychologist. The program which they have created (The Relationships Lab) is an outcome of her vast erudition and several years of experience as a Psychologist. She had experienced emotional trauma herself and knows how to deal with emotional issues. I have known Gurleen for several years and I know from her talks that she knows how to deal with psychological problems and also how to deal with them. I highly recommend others to join their program if you are going through emotional turmoil and relationship issues. If you are going through depression or anxiety disorder, then you must try this program and get benefitted from it. I wish Gurleen and The Relationships Lab all the very best for their future endeavors. ',
+      'Gurleen Khokhar is an incredible psychologist. The program which they have created (The Relationships Lab) is an outcome of her vast erudition and several years of experience as a Psychologist. She had experienced emotional trauma herself and knows how to deal with emotional issues. I have known Gurleen for several years and I know from her talks that she knows how to deal with psychological problems and also how to deal with them. I highly recommend others to join their program if you are going through emotional turmoil and relationship issues. If you are going through depression or anxiety disorder, then you must try this program and get benefitted from it. I wish Gurleen and The Relationships Lab all the very best for their future endeavors.',
     name: 'Sreejit Sreedharan',
     location: 'Mumbai, India',
     role: 'Chess Trainer at Upstep Academy, Computer Engineer',
     img: '/testimonials/SreejithS.jpeg',
   },
   {
-  text:
+    text:
       'The Relationships Lab offers a very neat and focussed web experience, easy to comprehend with no clutter.',
     name: 'Brig. Sushil Bhasin',
     location: 'New Delhi, India',
     role: 'Brigadier Indian Army (Retd.), Global keynote speaker, and bestselling author',
     img: '/testimonials/BrigSushil.jpeg',
   },
-]
+];
 
 function HelpFunnel() {
   const [input, setInput] = useState('');
@@ -92,9 +74,8 @@ function HelpFunnel() {
       text.includes('breakup') ||
       text.includes('overwhelmed') ||
       text.includes('anxious') ||
-      text.includes('hurt')||
-      text.includes('heartbreak')||
-      text.includes('Heartbreak')
+      text.includes('hurt') ||
+      text.includes('heartbreak')
     ) {
       return 'reset';
     }
@@ -113,8 +94,21 @@ function HelpFunnel() {
               Not sure where to begin?
             </h3>
             <p className="text-slate-600 mb-4">
-              Share what you’re dealing with — in your own words.
+              Share what you’re dealing with-
             </p>
+
+            {/* Situational prompts row */}
+            <div className="flex flex-wrap gap-2 mb-4 text-xs">
+              <span className="px-3 py-1 rounded-full bg-rose-50 text-rose-700 border border-rose-100">
+                Going through heartbreak?
+              </span>
+              <span className="px-3 py-1 rounded-full bg-amber-50 text-amber-800 border border-amber-100">
+                Preparing for a tough conversation?
+              </span>
+              <span className="px-3 py-1 rounded-full bg-slate-50 text-slate-700 border border-slate-200">
+                Feeling stuck in a draining relationship?
+              </span>
+            </div>
 
             <textarea
               className="w-full border border-slate-200 rounded-xl p-4 text-sm focus:outline-none focus:ring-2 focus:ring-amber-300"
@@ -145,7 +139,7 @@ function HelpFunnel() {
                 href="/prescription/preview"
                 className="block text-center bg-rose-500 text-white py-4 rounded-xl font-semibold"
               >
-                Start the 7-Day Emotional Reset
+                Start the 7-Day Emotional Recovery
               </Link>
             )}
 
@@ -173,399 +167,339 @@ function HelpFunnel() {
   );
 }
 
-
 export default function Home() {
   return (
     <div className="min-h-screen bg-gradient-to-br from-amber-50/70 via-white to-rose-50/30">
+      {/* HERO */}
+      <section className="relative max-w-5xl mx-auto px-6 pt-24 pb-16 text-center overflow-hidden">
+        {/* HERO BACKGROUND AURA */}
+        <div className="absolute inset-0 pointer-events-none">
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 1.2 }}
+            className="absolute -top-24 left-1/2 -translate-x-1/2 w-[600px] h-[600px] rounded-full bg-gradient-to-br from-amber-200/30 via-rose-200/20 to-transparent blur-3xl"
+          />
 
-     {/* HERO */}
-<section className="relative max-w-5xl mx-auto px-6 pt-24 pb-24 text-center overflow-hidden">
+          <motion.div
+            animate={{ scale: [1, 1.05, 1] }}
+            transition={{ duration: 8, repeat: Infinity, ease: 'easeInOut' }}
+            className="absolute top-10 right-1/4 w-[400px] h-[400px] rounded-full bg-gradient-to-br from-rose-200/20 to-transparent blur-3xl"
+          />
+        </div>
 
-  {/* HERO BACKGROUND AURA */}
-  <div className="absolute inset-0 pointer-events-none">
-    <motion.div
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      transition={{ duration: 1.2 }}
-      className="absolute -top-24 left-1/2 -translate-x-1/2
-                 w-[600px] h-[600px] rounded-full
-                 bg-gradient-to-br from-amber-200/30 via-rose-200/20 to-transparent
-                 blur-3xl"
-    />
-
-    <motion.div
-      animate={{ scale: [1, 1.05, 1] }}
-      transition={{ duration: 8, repeat: Infinity, ease: 'easeInOut' }}
-      className="absolute top-10 right-1/4
-                 w-[400px] h-[400px] rounded-full
-                 bg-gradient-to-br from-rose-200/20 to-transparent
-                 blur-3xl"
-    />
-  </div>
-
-  {/* HERO CONTENT */}
-  <div className="relative z-10">
-
-    {/* STAGGERED HEADLINE */}
-    <motion.h1
-      initial="hidden"
-      animate="visible"
-      className="font-serif text-4xl md:text-5xl lg:text-6xl text-rose-700 tracking-tight"
-    >
-      <motion.span
-  variants={lineVariants}
-  initial="hidden"
-  animate="visible"
-  transition={{ delay: 0.25 }}
-  className="block"
->
-  Emotional clarity,
-</motion.span>
-
-<motion.span
-  variants={lineVariants}
-  initial="hidden"
-  animate="visible"
-  transition={{ delay: 0.5 }}
-  className="block text-amber-700 font-semibold mt-2"
->
-  grounded in psychology and Indian wisdom
-</motion.span>
-
-    </motion.h1>
-
-    {/* CLARITY DIVIDER */}
-    <motion.div
-      initial={{ width: 0 }}
-      animate={{ width: '160px' }}
-      transition={{ duration: 1, delay: 0.8 }}
-      className="h-[2px] mx-auto mt-6
-                 bg-gradient-to-r from-transparent via-amber-500 to-transparent"
-    />
-
-    {/* SUBTEXT */}
-    <motion.p
-      initial={{ opacity: 0, y: 12 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ delay: 1.1, duration: 0.6 }}
-      className="mt-8 text-lg text-slate-600 max-w-2xl mx-auto"
-    >
-      Thoughtful tools for healing emotional pain,
-      finding the right words,
-      and restoring inner balance — without overwhelm.
-    </motion.p>
-
-    {/* OPTIONAL SACRED MICRO-SYMBOL (can delete if too much) */}
-    <motion.div
-      animate={{ y: [0, -4, 0] }}
-      transition={{ duration: 3, repeat: Infinity, ease: 'easeInOut' }}
-      className="flex justify-center mt-8 text-amber-600"
-    >
-      <EarthenLamp className="w-7 h-7 opacity-80" />
-      {/*<Flame className="w-5 h-5 opacity-60" /> */}
-    </motion.div>
-
-  </div>
-</section>
-
-      {/* CORE SERVICES */}
-      <Reveal>
-      <section className="max-w-5xl mx-auto px-6 grid md:grid-cols-2 gap-10 pb-24">
-
-        
-        {/* EXPLAIN THIS */}
-        <motion.div
-          whileHover={{ y: -6 }}
-          className="bg-white/90 backdrop-blur-xl border border-amber-200/40
-                     rounded-3xl p-8 shadow-lg hover:shadow-xl transition"
-        >
-          <div className="flex items-center gap-3 mb-4 text-amber-600">
-            <span className="text-xs font-semibold tracking-widest uppercase">
-               <span className="text-4xl animate-pulse">✍🏻</span>
-              Communication Clarity
-            </span>
-          </div>
-
-          <h2 className="font-serif text-2xl md:text-3xl font-bold text-slate-900 mb-4">
-            Explain This For Me
-          </h2>
-
-          <p className="text-slate-600 mb-6 leading-relaxed">
-            When you need to explain something sensitive —
-            to parents, bosses, or family —
-            without sounding defensive, emotional, or unclear.
-          </p>
-
-          <ul className="text-sm text-slate-600 space-y-2 mb-6">
-            <li>• You describe the situation</li>
-            <li>• Choose a tone: soft / neutral / firm</li>
-            <li>• Receive a carefully worded response by email</li>
-          </ul>
-
-          <Link
-            href="/explain-this-for-me"
-            className="inline-flex items-center justify-center w-full
-                       px-6 py-4 rounded-2xl bg-gradient-to-r
-                       from-amber-500 to-orange-500 text-white
-                       font-semibold text-lg
-                       hover:shadow-lg transition"
+        {/* HERO CONTENT */}
+        <div className="relative z-10">
+          {/* STAGGERED HEADLINE */}
+          <motion.h1
+            initial="hidden"
+            animate="visible"
+            className="font-serif text-4xl md:text-5xl lg:text-6xl text-rose-700 tracking-tight"
           >
-            Explain this for me • ₹199
-            <ArrowRight className="ml-2 w-5 h-5" />
-          </Link>
-        </motion.div>
+            <motion.span
+              variants={lineVariants}
+              initial="hidden"
+              animate="visible"
+              transition={{ delay: 0.25 }}
+              className="block"
+            >
+              Emotional clarity,
+            </motion.span>
 
-        {/* 7-DAY RESET */}
-       {/* 7-DAY RECOVERY */}
-<motion.div
-  whileHover={{ y: -6 }}
-  className="bg-white/90 backdrop-blur-xl border border-rose-200/40
-             rounded-3xl p-8 shadow-lg hover:shadow-xl transition"
->
-  <div className="flex items-center gap-3 mb-4 text-rose-600">
-    <span className="text-xs font-semibold tracking-widest uppercase">
-      <span className="text-4xl animate-pulse">💔</span>
-      Emotional Recovery
-    </span>
-  </div>
+            <motion.span
+              variants={lineVariants}
+              initial="hidden"
+              animate="visible"
+              transition={{ delay: 0.5 }}
+              className="block text-amber-700 font-semibold mt-2"
+            >
+              grounded in psychology and Indian wisdom
+            </motion.span>
+          </motion.h1>
 
-  <h2 className="font-serif text-2xl md:text-3xl font-bold text-slate-900 mb-4">
-    A 7-Day Emotional Recovery
-  </h2>
+          {/* CLARITY DIVIDER */}
+          <motion.div
+            initial={{ width: 0 }}
+            animate={{ width: '160px' }}
+            transition={{ duration: 1, delay: 0.8 }}
+            className="h-[2px] mx-auto mt-6 bg-gradient-to-r from-transparent via-amber-500 to-transparent"
+          />
 
-  <p className="text-slate-600 mb-6 leading-relaxed">
-    A gentle, day-by-day recovery space to help your nervous system settle,
-    soften emotional overwhelm,
-    and bring you back to steadiness — without pressure to “move on”.
-  </p>
+          {/* SUBTEXT */}
+          <motion.p
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 1.1, duration: 0.6 }}
+            className="mt-6 text-lg text-slate-600 max-w-2xl mx-auto"
+          >
+            Thoughtful tools for healing emotional pain,
+            finding the right words,
+            and restoring inner balance — without overwhelm.
+          </motion.p>
 
-  <ul className="text-sm text-slate-600 space-y-2 mb-6">
-    <li>• 10–12 minutes of guided daily grounding</li>
-    <li>• Neuroscience-informed + Gita-based reflection</li>
-    <li>• PDF + Audio "Pills" (instant access)</li>
-    <li style={{ color: '#e07a9c', fontWeight: '900' }}>• An Online Coffee Date with Us!</li>
-  </ul>
+          {/* Situation badges directly under hero copy */}
+          <motion.div
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 1.3, duration: 0.5 }}
+            className="mt-6 flex flex-wrap justify-center gap-3 text-l"
+          >
+            <span className="px-3 py-1 rounded-full bg-rose-50 text-rose-700 border border-rose-100">
+              Going through heartbreak?
+            </span>
+            <span className="px-3 py-1 rounded-full bg-amber-50 text-amber-800 border border-amber-100">
+              Preparing for a tough conversation?
+            </span>
+            <span className="px-3 py-1 rounded-full bg-slate-50 text-slate-700 border border-slate-200">
+              Feeling stuck in a draining relationship?
+            </span>
+          </motion.div>
 
-  <Link
-    href="/prescription/preview"
-    className="inline-flex items-center justify-center w-full
-               px-6 py-4 rounded-2xl bg-gradient-to-r
-               from-rose-500 to-pink-500 text-white
-               font-semibold text-lg
-               hover:shadow-lg transition"
-  >
-    Begin a calm recovery
-    <ArrowRight className="ml-2 w-5 h-5" />
-  </Link>
-</motion.div>
+          {/* BIG CENTRAL CTA: 7-DAY RECOVERY */}
+          <motion.div
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 1.5, duration: 0.5 }}
+            className="mt-10 max-w-xl mx-auto"
+          >
+            <div className="bg-white/90 backdrop-blur-xl border border-rose-200/60 rounded-3xl p-6 shadow-lg">
+              <p className="text-sm font-semibold tracking-widest uppercase text-rose-600 mb-2">
+                Featured path
+              </p>
+              <h2 className="font-serif text-2xl md:text-3xl text-slate-900 mb-3">
+                A 7-Day Emotional Recovery
+              </h2>
+              <p className="text-sm text-slate-600 mb-4">
+                A gentle, day-by-day recovery space to help your nervous system settle,
+                soften emotional overwhelm,
+                and bring you back to steadiness — without pressure to “move on”.
+              </p>
+               <ul className="text-sm text-slate-600 space-y-2 mb-6">
+                <li>• 10–12 minutes of guided daily grounding</li>
+                <li>• Neuroscience-informed + Gita-based reflection</li>
+                <li>• PDF + Audio "Pills" (instant access)</li>
+                <li className="text-rose-400 font-bold text-base tracking-wide animate-pulse [animation-duration:3s] gap-2">
+  • ✨ And one special online Coffee Date with Us!
+</li>
 
+                </ul>
 
+              <Link
+                href="/prescription/preview"
+                className="inline-flex items-center justify-center w-full px-6 py-4 rounded-2xl bg-gradient-to-r from-rose-500 to-pink-500 text-white font-semibold text-lg hover:shadow-lg transition"
+              >
+                Begin a calm recovery
+                <ArrowRight className="ml-2 w-5 h-5" />
+              </Link>
+            </div>
+          </motion.div>
 
-               {/* SANKALPA CTA */}
-<motion.div
-  whileHover={{ y: -6 }}
-  className="bg-white/90 backdrop-blur-xl border border-amber-200/40
-             rounded-3xl p-8 shadow-lg hover:shadow-xl transition"
->
-  <div className="flex items-center gap-3 mb-4 text-amber-500">
-    <span className="text-xs font-semibold tracking-widest uppercase">
-      <span className="text-4xl animate-pulse">🧘‍♂️</span>
-      Sankalpa Manifestation
-    </span>
-    <span className="ml-2 px-2 py-1 text-xs font-bold text-amber-700 bg-amber-100 rounded-full">
-    Alpha Trial Version
-  </span>
-  </div>
-
-  <h2 className="font-serif text-2xl md:text-3xl font-bold text-slate-900 mb-4">
-   Karma Theory Aligned Manifestation
-  </h2>
-
-  <p className="text-slate-600 mb-6 leading-relaxed">
-    Try our new manifestation module grounded in Karma Theory.
-    Receive AI-assisted reflections that gently guide you toward conscious alignment of Karma with your Manifestation.
-  </p>
-
-  <ul className="text-sm text-slate-600 space-y-2 mb-6">
-    <li>• Set your Sankalpa (intention)</li>
-    <li>• Record your thoughts, words, and actions</li>
-    <li>• Receive AI reflections to notice patterns</li>
-  </ul>
-
-  <Link
-    href="/sankalpa"
-    className="inline-flex items-center justify-center w-full
-               px-6 py-4 rounded-2xl bg-gradient-to-r
-               from-amber-300/90 to-amber-500 text-white
-               font-semibold text-lg
-               hover:shadow-lg transition"
-  >
-    Start Free Manifestation
-    <ArrowRight className="ml-2 w-5 h-5" />
-  </Link>
-</motion.div>
-        
-        {/* 1-1 COUNSELLING CTA */}
-<motion.div
-  whileHover={{ y: -6 }}
-  className="bg-white/90 backdrop-blur-xl border border-rose-300/40
-             rounded-3xl p-8 shadow-lg hover:shadow-xl transition"
->
-  <div className="flex items-center gap-3 mb-4 text-rose-700">
-    <span className="text-xs font-semibold tracking-widest uppercase">
-      <span className="text-4xl animate-pulse">🕊️</span>
-      Relationship Saarthi
-    </span>
-  </div>
-
-  <h2 className="font-serif text-2xl md:text-3xl font-bold text-slate-900 mb-4">
-    1-1 Counselling Sessions
-  </h2>
-
-  <p className="text-slate-600 mb-6 leading-relaxed">
-    For moments when self-guided tools are not enough.
-    A calm, confidential space to speak openly,
-    reflect deeply, and regain clarity.
-  </p>
-
-  <ul className="text-sm text-slate-600 space-y-2 mb-6">
-    <li>• 45-minute private session</li>
-    <li>• Emotion-focused, clarity-oriented</li>
-    <li>• No judgements, No Labels</li>
-  </ul>
-
-  <Link
-    href="/counselling"
-    className="inline-flex items-center justify-center w-full
-               px-6 py-4 rounded-2xl bg-gradient-to-r
-               from-rose-500 to-pink-600 text-white
-               font-semibold text-lg
-               hover:shadow-lg transition"
-  >
-    Book 1-1 Session
-    <ArrowRight className="ml-2 w-5 h-5" />
-  </Link>
-</motion.div>
-
-
+          {/* SYMBOL */}
+          <motion.div
+            animate={{ y: [0, -4, 0] }}
+            transition={{ duration: 3, repeat: Infinity, ease: 'easeInOut' }}
+            className="flex justify-center mt-8 text-amber-600"
+          >
+            <EarthenLamp className="w-7 h-7 opacity-80" />
+          </motion.div>
+        </div>
       </section>
 
+      {/* SECONDARY OPTIONS STRIP: smaller cards */}
+      <Reveal>
+        <section className="max-w-5xl mx-auto px-6 pb-20">
+          <h3 className="text-center text-sm font-semibold tracking-widest uppercase text-slate-500 mb-6">
+            Or choose what you need right now
+          </h3>
+          <div className="grid md:grid-cols-3 gap-6">
+            {/* Explain This mini card */}
+            <Link
+              href="/explain-this-for-me"
+              className="group bg-white/90 backdrop-blur-xl border border-amber-200/40 rounded-2xl p-5 shadow hover:shadow-md transition flex flex-col justify-between"
+            >
+              <div>
+                <p className="text-[11px] font-semibold tracking-widest uppercase text-amber-600 mb-2">
+                  ✍🏻 Communication clarity
+                </p>
+                <h4 className="font-serif text-lg text-slate-900 mb-2">
+                  Explain This For Me
+                </h4>
+                 <ul className="text-sm text-slate-600 space-y-2 mb-6">
+                  <li>• You describe the situation</li>
+                  <li>• Choose a tone: soft / neutral / firm</li>
+                  <li>• Receive a carefully worded response by email</li>
+                </ul>
+                <p className="text-xs text-slate-600">
+                  Preparing for a tough conversation with parents, bosses, or family.
+                </p>
+              </div>
+              <span className="mt-4 inline-flex items-center text-sm font-semibold text-amber-700 group-hover:text-amber-800">
+                Explain this for me • ₹199
+                <ArrowRight className="ml-2 w-5 h-5" />
+                
+              </span>
+            </Link>
 
- 
+            {/* Sankalpa mini card */}
+            <Link
+              href="/sankalpa"
+              className="group bg-white/90 backdrop-blur-xl border border-amber-200/40 rounded-2xl p-5 shadow hover:shadow-md transition flex flex-col justify-between"
+            >
+              <div>
+                <p className="text-[11px] font-semibold tracking-widest uppercase text-amber-500 mb-2">
+                  🧘‍♂️ Sankalpa • Alpha
+                </p>
+                <h4 className="font-serif text-lg text-slate-900 mb-2">
+                  Karma-aligned Manifestation
+                </h4>
+                <ul className="text-sm text-slate-600 space-y-2 mb-6">
+                <li>• Set your Sankalpa (intention)</li>
+                <li>• Record your thoughts, words, and actions</li>
+                <li>• Receive AI reflections to notice patterns</li>
+                </ul>
+
+                <p className="text-xs text-slate-600">
+                  Track thoughts, words, and actions around a core intention, with AI reflections.
+                </p>
+              </div>
+              <span className="mt-4 inline-flex items-center text-sm font-semibold text-amber-700 group-hover:text-amber-800">
+                Try the free alpha version
+                <ArrowRight className="ml-2 w-5 h-5" />
+              </span>
+            </Link>
+
+            {/* Counselling mini card */}
+            <Link
+              href="/counselling"
+              className="group bg-white/90 backdrop-blur-xl border border-rose-200/40 rounded-2xl p-5 shadow hover:shadow-md transition flex flex-col justify-between"
+            >
+              <div>
+                <p className="text-[11px] font-semibold tracking-widest uppercase text-rose-600 mb-2">
+                  🕊️ Relationship Saarthi
+                </p>
+                <h4 className="font-serif text-lg text-slate-900 mb-2">
+                  1-1 Counselling
+                </h4>
+                <ul className="text-sm text-slate-600 space-y-2 mb-6">
+                  <li>• 45-minute private session</li>
+                  <li>• Emotion-focused, clarity-oriented</li>
+                  <li>• No judgements, No Labels</li>
+                </ul>
+                <p className="text-xs text-slate-600">
+                  When you feel stuck in a draining relationship and need a human guide.
+                </p>
+              </div>
+              <span className="mt-4 inline-flex items-center text-sm font-semibold text-rose-700 group-hover:text-rose-800">
+                Book a calm space
+                <ArrowRight className="ml-2 w-5 h-5" />
+              </span>
+            </Link>
+          </div>
+        </section>
       </Reveal>
 
-
+      {/* You can now keep the rest of your sections mostly as-is, 
+          minus the duplicated big cards you had before. */}
 
       <ClarityFlow />
 
-      
-
-
-
-      {/* CREDIBILITY STRIP */}
       <Reveal>
-      <section className="py-8 text-center bg-white/60 border-y border-slate-200">
-        <p className="text-xl text-amber-600">
-          Rooted in cognitive psychology • CBT principles • Indian Knowledge Systems  
-          <br />
-          Not therapy. Not diagnosis. Just clarity and support.
-        </p>
-      </section>
+        <section className="py-8 text-center bg-white/60 border-y border-slate-200">
+          <p className="text-xl text-amber-600">
+            Rooted in cognitive psychology • CBT principles • Indian Knowledge Systems
+            <br />
+            Not therapy. Not diagnosis. Just clarity and support.
+          </p>
+        </section>
       </Reveal>
 
       <Reveal>
-      <section className="max-w-5xl mx-auto px-6 py-20 grid md:grid-cols-2 gap-12">
-    <div>
-    <h3 className="font-serif text-2xl text-amber-700 mb-4">
-      Who this is for
-    </h3>
-    <ul className="space-y-2 text-slate-600">
-      <li>• You feel emotionally overwhelmed but want clarity</li>
-      <li>• You prefer calm structure over motivational hype</li>
-      <li>• You value psychological and philosophical grounding</li>
-    </ul>
-  </div>
-
-  <div>
-    <h3 className="font-serif text-2xl text-red-900 mb-4">
-      Who this is not for
-    </h3>
-    <ul className="space-y-2 text-slate-600">
-      <li>• Crisis situations or severe mental health distress</li>
-      <li>• People looking for instant emotional fixes</li>
-      <li>• Therapy replacement or diagnosis</li>
-    </ul>
-  </div>
-</section>
-  </Reveal>
-
-      {/* TESTIMONIALS */}
-<Reveal>
-  <section className="max-w-5xl mx-auto px-6 py-20">
-    <h3 className="text-center text-xl font-semibold tracking-widest uppercase text-amber-700 mb-12">
-      Quiet support, when it mattered
-    </h3>
-
-    <div className="grid md:grid-cols-2 gap-8">
-      {testimonials.map((t, i) => (
-        <article
-          key={i}
-          className="relative h-full bg-white/90 backdrop-blur border border-slate-200/70 rounded-3xl p-6 shadow-sm hover:shadow-md transition-shadow"
-        >
-          {/* subtle quote mark */}
-          <span className="pointer-events-none absolute -top-4 left-6 inline-flex h-8 w-8 items-center justify-center rounded-full bg-amber-50 text-amber-700 text-xl">
-            &ldquo;
-          </span>
-
-          {/* content */}
-          <p className="mt-4 text-slate-800 leading-relaxed">
-            {t.text}
-          </p>
-
-          {/* person row */}
-          <div className="mt-6 flex items-center gap-4">
-            <div className="relative h-20 w-20 overflow-hidden rounded-full border border-amber-100 bg-amber-50">
-              <Image
-                src={t.img}
-                alt={`${t.name} from ${t.location}`}
-                fill
-                sizes="80px"
-                className="object-cover"
-              />
-            </div>
-
-            <div className="flex flex-col">
-              <span className="text-sm font-semibold text-slate-900">
-                {t.name}
-              </span>
-              <span className="text-xs text-slate-500">
-                {t.role} · {t.location}
-              </span>
-            </div>
+        <section className="max-w-5xl mx-auto px-6 py-20 grid md:grid-cols-2 gap-12">
+          <div>
+            <h3 className="font-serif text-2xl text-amber-700 mb-4">
+              Who this is for
+            </h3>
+            <ul className="space-y-2 text-slate-600">
+              <li>• You feel emotionally overwhelmed but want clarity</li>
+              <li>• You prefer calm structure over motivational hype</li>
+              <li>• You value psychological and philosophical grounding</li>
+            </ul>
           </div>
-        </article>
-      ))}
-    </div>
-  </section>
-</Reveal>
 
-     
+          <div>
+            <h3 className="font-serif text-2xl text-red-900 mb-4">
+              Who this is not for
+            </h3>
+            <ul className="space-y-2 text-slate-600">
+              <li>• Crisis situations or severe mental health distress</li>
+              <li>• People looking for instant emotional fixes</li>
+              <li>• Therapy replacement or diagnosis</li>
+            </ul>
+          </div>
+        </section>
+      </Reveal>
+
       <Reveal>
-      <section className="max-w-4xl mx-auto px-6 pb-24 text-slate-600 leading-relaxed">
-  <h2 className="text-center font-serif text-2xl text-rose-700 mb-4">
-    A science-grounded approach to emotional clarity
-  </h2>
+        <section className="max-w-5xl mx-auto px-6 py-20">
+          <h3 className="text-center text-xl font-semibold tracking-widest uppercase text-amber-700 mb-12">
+            Quiet support, when it mattered
+          </h3>
 
-  <p className="text-center text-sm" >
-    The Relationships Lab combines principles from cognitive psychology,
-    nervous system regulation, and Indian contemplative traditions
-    to help people process emotional pain without overwhelm.
-  </p>
-</section>
-    </Reveal>
+          <div className="grid md:grid-cols-2 gap-8">
+            {testimonials.map((t, i) => (
+              <article
+                key={i}
+                className="relative h-full bg-white/90 backdrop-blur border border-slate-200/70 rounded-3xl p-6 shadow-sm hover:shadow-md transition-shadow"
+              >
+                <span className="pointer-events-none absolute -top-4 left-6 inline-flex h-8 w-8 items-center justify-center rounded-full bg-amber-50 text-amber-700 text-xl">
+                  &ldquo;
+                </span>
 
-    <HelpFunnel />
+                <p className="mt-4 text-slate-800 leading-relaxed">
+                  {t.text}
+                </p>
 
+                <div className="mt-6 flex items-center gap-4">
+                  <div className="relative h-20 w-20 overflow-hidden rounded-full border border-amber-100 bg-amber-50">
+                    <Image
+                      src={t.img}
+                      alt={`${t.name} from ${t.location}`}
+                      fill
+                      sizes="80px"
+                      className="object-cover"
+                    />
+                  </div>
+
+                  <div className="flex flex-col">
+                    <span className="text-sm font-semibold text-slate-900">
+                      {t.name}
+                    </span>
+                    <span className="text-xs text-slate-500">
+                      {t.role} · {t.location}
+                    </span>
+                  </div>
+                </div>
+              </article>
+            ))}
+          </div>
+        </section>
+      </Reveal>
+
+      <Reveal>
+        <section className="max-w-4xl mx-auto px-6 pb-24 text-slate-600 leading-relaxed">
+          <h2 className="text-center font-serif text-2xl text-rose-700 mb-4">
+            A science-grounded approach to emotional clarity
+          </h2>
+
+          <p className="text-center text-sm">
+            The Relationships Lab combines principles from cognitive psychology,
+            nervous system regulation, and Indian contemplative traditions
+            to help people process emotional pain without overwhelm.
+          </p>
+        </section>
+      </Reveal>
+
+      <HelpFunnel />
     </div>
   );
 }
