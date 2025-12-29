@@ -61,7 +61,7 @@ function handleStartRelease() {
   setTimeout(() => {
     setRitualStep('done');
     setRitualComplete(true);
-  }, 1500);
+  }, 3000);
 }
 
 
@@ -87,7 +87,7 @@ function handleStartRelease() {
               <div className="w-20 h-20 bg-rose-100 rounded-2xl flex items-center justify-center mx-auto mb-4">
                 <span className="text-2xl">🙏</span>
               </div>
-              <h2 className="font-serif text-2xl text-slate-900">Set your Sankalpa</h2>
+              <h2 className="font-serif text-2xl text-slate-900">First, let us Commit to Healing. </h2>
               <p className="text-slate-600 text-sm">Choose a vow to yourself for healing.</p>
               <div className="space-y-3">
                 {sankalpaOptions.map((option, i) => (
@@ -153,9 +153,9 @@ function handleStartRelease() {
           ) : ritualStep === 'releasing' ? (
             <>
               <div className="w-20 h-20 bg-emerald-100 rounded-2xl flex items-center justify-center mx-auto mb-4">
-                <span className="text-2xl">✨</span>
+                <span className="text-5xl">✨</span>
               </div>
-              <h2 className="font-serif text-xl text-slate-900 text-center">Releasing...</h2>
+              <h2 className="font-serif text-3xl text-rose-300 text-center">Releasing...</h2>
               <div className="h-24 flex items-center justify-center mb-6">
                 <div className="text-xl font-medium transition-all duration-1500 ease-out opacity-0 scale-75 translate-y-4">
                   {relationshipName || 'this chapter'}
