@@ -304,14 +304,12 @@ page.drawText(
   }
 );
 
+/* ---------- DAY CONTENT ---------- */
 
-
-  /* ---------- DAY CONTENT ---------- */
-
-  const days: DayProtocol[] = [
+const days: DayProtocol[] = [
     {
     title: 'Day 1 — Stabilising the System',
-    anchor: 'Nothing needs to be decided today.',
+    anchor: 'Anchor- Nothing needs to be decided today.',
     felt: [
       'Your chest may feel tight even when nothing is happening.',
       'Thoughts may loop without resolution.',
@@ -340,7 +338,7 @@ page.drawText(
   },
   {
     title: 'Day 2 — Reducing Emotional Reactivity',
-    anchor: 'Feelings can move without being acted on.',
+    anchor: 'Anchor- Feelings can move without being acted on.',
     felt: [
       'Emotions may feel urgent and overwhelming.',
       'Small triggers can create strong internal reactions.',
@@ -366,7 +364,7 @@ page.drawText(
   },
     {
       title: 'Day 3 — Restoring Perspective',
-      anchor: 'This feeling is part of my experience, not all of it.',
+      anchor: 'Anchor- This feeling is part of my experience, not all of it.',
       felt: [
       'The mind may obsess over specific memories or what-if scenarios.',
       'The world outside the loss may feel gray, distant, or irrelevant.',
@@ -389,7 +387,7 @@ page.drawText(
     },
     {
       title: 'Day 4 — Reclaiming Inner Agency',
-      anchor: 'I can influence my state, one step at a time.',
+      anchor: 'Anchor- I can influence my state, one step at a time.',
       felt: [
       'You may feel powerless, as if your happiness is entirely in someone elses hands.',
       'Routine tasks may feel surprisingly heavy or pointless.',
@@ -412,7 +410,7 @@ page.drawText(
     },
     {
       title: 'Day 5 — Language & Meaning',
-      anchor: 'I will speak to myself without harm.',
+      anchor: 'Anchor- I will speak to myself with grace and love.',
        felt: [
       'The inner critic may be loud, blaming you for the past.',
       'You may feel a desperate urge to vent or explain your side of the story.',
@@ -437,7 +435,7 @@ page.drawText(
     },
     {
       title: 'Day 6 — Forward Orientation',
-      anchor: 'Small actions today support my future self.',
+      anchor: 'Anchor- Small actions today support my future self.',
       felt: [
       'Looking forward may feel exhausting or empty.',
       'Nostalgia may try to pull you backward into idealized memories.',
@@ -461,7 +459,7 @@ page.drawText(
     },
     {
       title: 'Day 7 — Integration & Continuity',
-      anchor: 'I trust my ability to meet what arises.',
+      anchor: 'Anchor- I trust my ability to meet what arises.',
       felt: [
       'You may feel lighter, but also fragile—like an innocent child',
       'There is a fear that the pain will return with full force.',

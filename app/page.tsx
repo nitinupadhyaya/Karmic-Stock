@@ -267,7 +267,7 @@ export default function Home() {
                 Featured path
               </p>
               <h2 className="font-serif text-2xl md:text-3xl text-slate-900 mb-3">
-                A 7-Day Emotional Recovery
+                A 7-Day Heartbreak Recovery
               </h2>
               <p className="text-sm text-slate-600 mb-4">
                 A gentle, day-by-day recovery space to help your nervous system settle,
