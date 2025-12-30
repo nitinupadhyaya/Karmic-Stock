@@ -36,6 +36,28 @@ export default function AboutPage() {
           </div>
         </motion.section>
 
+         {/* Dedication */}
+         <motion.section
+          initial={{ opacity: 0, y: 30 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          className="bg-white/90 backdrop-blur-2xl rounded-4xl p-8 lg:p-10 shadow-[0_18px_60px_rgba(15,23,42,0.08)] border border-amber-100/70 space-y-6"
+        >
+          <h3 className="font-serif text-xl md:text-2xl text-slate-900 font-bold tracking-tight">
+            Dedication
+          </h3>
+          <p className="text-base md:text-lg text-slate-700 leading-relaxed space-y-4">
+  The Relationships Lab is humbly dedicated to the memory of Dr. Sankata Prasad Upadhyaya, Shrimati Kanti Upadhyaya, Dr. Krishna Mohan Tripathi, Shrimati Lila Tripathi, and Namrata Upadhyaya.
+  <br /><br />
+  We carry forward your love, your strength, and the unseen guidance you continue to offer.
+  <br /><br />
+  This Lab is our offering to the Divine and to our ancestors, in whose grace we stand.
+  <br /><br />
+  Jai Siya Ram.
+</p>
+
+        </motion.section>
+
         {/* Why this lab exists */}
         <motion.section
           initial={{ opacity: 0, y: 30 }}
