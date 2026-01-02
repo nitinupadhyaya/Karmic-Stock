@@ -78,6 +78,27 @@ export default function Terms() {
               </ul>
             </div>
           </motion.div>
+
+          <motion.div
+  initial={{ opacity: 0, y: 20 }}
+  whileInView={{ opacity: 1, y: 0 }}
+  viewport={{ once: true }}
+  className="group relative bg-white/90 backdrop-blur-xl border border-slate-300/50 shadow-xl hover:shadow-3xl rounded-3xl p-8 lg:p-10 hover:-translate-y-2 transition-all duration-500 overflow-hidden"
+>
+  <div className="absolute inset-0 bg-gradient-to-br from-slate-50/60 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+  <div className="relative z-10">
+    <ShieldCheckIcon className="w-12 h-12 text-slate-500 mx-auto mb-6" />
+    <h3 className="text-2xl font-serif font-bold text-slate-900 mb-4">Cancellations & Refunds</h3>
+    <ul className="text-sm text-slate-700 space-y-2">
+      <li>• All programs and digital materials are delivered instantly after payment, so cancellations are generally not possible.</li>
+      <li>• Refunds are only considered in the case of technical issues preventing access or accidental duplicate payments.</li>
+      <li>• To request a refund or report a payment issue, email <strong>admin@therelationshipslab.com</strong> within 7 days of purchase.</li>
+      <li>• We may ask for proof of payment or screenshots to verify your request.</li>
+      <li>• Any approved refunds will be processed via the original payment method within 5–10 business days.</li>
+    </ul>
+  </div>
+</motion.div>
+          
         </div>
 
         {/* IP & Termination */}
