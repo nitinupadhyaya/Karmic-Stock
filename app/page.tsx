@@ -25,7 +25,7 @@ const testimonials = [
       'The Relationship Lab effectively uses simple application of trusted techniques to resolve  complex issues. I especially like the set up of the 7-day programs. When one is experiencing a pre- or active mental health issue, taking small steps in set increments is less stressful on the mind as it creates new habits. The Relationship Lab has multiple ways to interact. Choose the way that feels the most comfortable for you.',
     name: 'Dr. Michelle Mras',
     location: 'Denver, USA',
-    role: 'Life Coach, https://michellemras.com',
+    role: 'Life Coach, Keynote Speaker, Best Selling Author, https://michellemras.com',
     img: '/testimonials/Michelle.png',
   },
   {
@@ -319,12 +319,25 @@ export default function Home() {
           <h3 className="text-center text-sm font-semibold tracking-widest uppercase text-slate-500 mb-6">
             Or choose what you need right now
           </h3>
-          <div className="grid md:grid-cols-3 gap-6">
-            {/* Explain This mini card */}
+          {/* <div className="grid md:grid-cols-3 gap-6">*/}
+          <div className="flex gap-6 overflow-x-auto scroll-smooth pb-4
+                [-ms-overflow-style:none] [scrollbar-width:none]
+                [&::-webkit-scrollbar]:hidden">
+  
+            {/* Explain This mini card 
             <Link
               href="/explain-this-for-me"
               className="group bg-white/90 backdrop-blur-xl border border-amber-200/40 rounded-2xl p-5 shadow hover:shadow-md transition flex flex-col justify-between"
             >
+            */}
+            <Link
+              href="/explain-this-for-me"
+              className="min-w-[280px] max-w-[320px] flex-shrink-0
+             group bg-white/90 backdrop-blur-xl border
+             border-amber-200/40 rounded-2xl p-5 shadow
+             hover:shadow-md transition flex flex-col justify-between"
+            >
+  
               <div>
                 <p className="text-[11px] font-semibold tracking-widest uppercase text-amber-600 mb-2">
                   ✍🏻 Communication clarity
@@ -378,47 +391,56 @@ export default function Home() {
             </Link>
              */}
 
-           <Link
-  href="/shakti-rythm/preview"
-  className="group bg-white/90 backdrop-blur-xl border border-amber-200/40 rounded-2xl p-5 shadow hover:shadow-md transition flex flex-col justify-between"
->
-  <div>
-    <p className="text-[11px] font-semibold tracking-widest uppercase text-amber-500 mb-2">
-      🌺 Shakti Rhythm · 3-Day
-    </p>
+           
+            <Link
+              href="/shakti-rythm/preview"
+              className="min-w-[280px] max-w-[320px] flex-shrink-0
+             group bg-white/90 backdrop-blur-xl border
+             border-amber-200/40 rounded-2xl p-5 shadow
+             hover:shadow-md transition flex flex-col justify-between"
+            >
+            <div>
+            <p className="text-[11px] font-semibold tracking-widest uppercase text-amber-500 mb-2">
+            🌺 Shakti Rhythm · 3-Day
+            </p>
 
-    <h4 className="font-serif text-lg text-slate-900 mb-2">
-      Understand Her Monthly Rhythm
-    </h4>
+            <h4 className="font-serif text-lg text-slate-900 mb-2">
+              Understand Her Monthly Rhythm
+            </h4>
 
-    <ul className="text-sm text-slate-600 space-y-2 mb-6">
-      <li>• Learn how your partner's emotional needs shift across the cycle</li>
-      <li>• Recognise when to listen, hold yourself, or step back</li>
-      <li>• Reduce conflict by responding instead of reacting</li>
-      <li className="text-rose-700 font-bold text-sm tracking-wide animate-pulse [animation-duration:3s] gap-2">
-  • ✨ Complementary 45-min know-your-partner online session with us.
-</li>
-    </ul>
+          <ul className="text-sm text-slate-600 space-y-2 mb-6">
+          <li>• Learn how your partner's emotional needs shift across the cycle</li>
+          <li>• Recognise when to listen, hold yourself, or step back</li>
+          <li>• Reduce conflict by responding instead of reacting</li>
+          <li className="text-rose-700 font-bold text-sm tracking-wide animate-pulse [animation-duration:3s] gap-2">
+          • ✨ Complementary 45-min know-your-partner online session with us.
+          </li>
+          </ul>
 
-    <p className="text-xs text-slate-600">
-      A calm, practical 3-day guide for men to relate with their female partner with clarity,
-      respect, and emotional steadiness.
-    </p>
-  </div>
+          <p className="text-xs text-slate-600">
+            A calm, practical 3-day guide for men to relate with their female partner with clarity,
+            respect, and emotional steadiness.
+          </p>
+          </div>
 
-  <span className="mt-4 inline-flex items-center text-sm font-semibold text-amber-700 group-hover:text-amber-800">
-     3-Day Shakti Rythm • ₹599 
-    <ArrowRight className="ml-2 w-5 h-5" />
-  </span>
-</Link>
+          <span className="mt-4 inline-flex items-center text-sm font-semibold text-amber-700 group-hover:text-amber-800">
+            3-Day Shakti Rythm • ₹599 
+            <ArrowRight className="ml-2 w-5 h-5" />
+          </span>
+          </Link>
 
 
 
             {/* Counselling mini card */}
             <Link
               href="/counselling"
-              className="group bg-white/90 backdrop-blur-xl border border-rose-200/40 rounded-2xl p-5 shadow hover:shadow-md transition flex flex-col justify-between"
-            >
+              className="min-w-[280px] max-w-[320px] flex-shrink-0
+              group bg-white/90 backdrop-blur-xl border
+              border-amber-200/40 rounded-2xl p-5 shadow
+              hover:shadow-md transition flex flex-col justify-between"
+              >
+
+
               <div>
                 <p className="text-[11px] font-semibold tracking-widest uppercase text-rose-600 mb-2">
                   🕊️ Relationship Saarthi
@@ -440,6 +462,10 @@ export default function Home() {
                 <ArrowRight className="ml-2 w-5 h-5" />
               </span>
             </Link>
+
+
+            
+            
           </div>
         </section>
       </Reveal>
