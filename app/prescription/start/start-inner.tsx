@@ -35,14 +35,16 @@ export default function StartPrescriptionInner() {
         email: email.trim() || null,
         allowContact,
         startDate,
-        accessMode: 'early',
+        accessMode: 'paid',
         sankalpa, // Save their vow
         ritualComplete: true,
       })
     );
 
     // ✅ Skip payment for now
-    router.push('/prescription/success');
+    //router.push('/prescription/success');
+    // Enable payment
+    router.push('/prescription/pay');
   }
 
   // NEW FUNCTIONS
@@ -180,14 +182,21 @@ function handleStartRelease() {
           Before we begin
         </h1>
 
+        {/*
         <p className="text-slate-600 text-center text-sm">
           This prescription will be personalised for you.
         </p>
+        */}
+        
+        <div className="text-center text-xs font-medium text-amber-700 bg-amber-50 border border-amber-200 rounded-lg py-2">
+          This prescription will be personalised for you.
+        </div>
 
-        {/* Early access banner */}
+        {/* Early access banner 
         <div className="text-center text-xs font-medium text-amber-700 bg-amber-50 border border-amber-200 rounded-lg py-2">
           Early Access • Feedback Program
         </div>
+        */}
 
         {ritualComplete && (
           <div className="text-center p-4 bg-emerald-50 border border-emerald-200 rounded-xl">

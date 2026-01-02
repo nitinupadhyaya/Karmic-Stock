@@ -3,6 +3,10 @@
 import { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import Link from 'next/link';
+import { useRouter } from "next/navigation";
+
+
+
 
 type Faculty = 'manas' | 'buddhi' | 'ahamkara' | 'citta';
 
@@ -15,6 +19,7 @@ const heatColor = (score: number) => {
 };
 
 export default function AntahkaranaResultPage() {
+  const router = useRouter();
   const [scores, setScores] = useState<Record<Faculty, number> | null>(null);
   const [primary, setPrimary] = useState<Faculty | null>(null);
 
@@ -135,13 +140,16 @@ export default function AntahkaranaResultPage() {
             If you’d like, we can remember this configuration and support its natural evolution.
           </p>
 
-          <Link
-            href="/auth?redirect=/antahkarana/result"
-            className="inline-block px-10 py-4 rounded-3xl bg-gradient-to-r from-amber-500 to-rose-500
-              text-white font-serif font-bold shadow-xl hover:scale-[1.03] transition"
-          >
-            Continue this journey
-          </Link>
+          <button
+  onClick={() => {
+    localStorage.setItem("auth:returnTo", "/antahkarana/result");
+    router.push("/auth");
+  }}
+  className="inline-block px-10 py-4 rounded-3xl bg-gradient-to-r from-amber-500 to-rose-500
+    text-white font-serif font-bold shadow-xl hover:scale-[1.03] transition"
+>
+  Continue this journey
+</button>
         </motion.section>
 
       </div>

@@ -7,7 +7,7 @@ type PrescriptionSession = {
   name?: string;
   email?: string;
   allowContact?: boolean;
-  startDate?: string;
+  startDate?: string; 
   accessMode?: 'early' | 'paid';
   paymentConfirmed?: boolean;
 };

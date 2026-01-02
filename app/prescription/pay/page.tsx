@@ -29,7 +29,7 @@ export default function PayPage() {
     }
 
     const paymentUrl =
-      'https://pages.razorpay.com/pl_RqENm5EFfwlrZc/view';
+      'https://rzp.io/rzp/HQp3jYiz';
 
     window.location.href = paymentUrl;
   }, [router]);

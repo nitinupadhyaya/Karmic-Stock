@@ -22,6 +22,14 @@ const lineVariants: Variants = {
 const testimonials = [
   {
     text:
+      'The Relationship Lab effectively uses simple application of trusted techniques to resolve  complex issues. I especially like the set up of the 7-day programs. When one is experiencing a pre- or active mental health issue, taking small steps in set increments is less stressful on the mind as it creates new habits. The Relationship Lab has multiple ways to interact. Choose the way that feels the most comfortable for you.',
+    name: 'Dr. Michelle Mras',
+    location: 'Denver, USA',
+    role: 'Life Coach, https://michellemras.com',
+    img: '/testimonials/Michelle.png',
+  },
+  {
+    text:
       'I truly believe that relationship counselling has become one of the most important needs of our time. Whether in our professional or personal lives, we are all navigating immense pressure and emotional stress. In such moments, having a guiding hand—someone who helps us gain clarity and move forward with confidence—can make a world of difference. That is exactly what The Relationships Lab is doing: addressing a real and urgent need of today’s world. I genuinely wish their mission great success and hope that many people find strength, healing, and direction through their work.',
     name: 'Amitabh Srivastava',
     location: 'New Delhi',
@@ -278,8 +286,8 @@ export default function Home() {
                 <li>• 10–12 minutes of guided daily grounding</li>
                 <li>• Neuroscience-informed + Gita-based reflection</li>
                 <li>• PDF + Audio "Pills" (instant access)</li>
-                <li className="text-rose-400 font-bold text-base tracking-wide animate-pulse [animation-duration:3s] gap-2">
-  • ✨ And one special online Coffee Date with Us!
+                <li className="text-rose-700 font-bold text-sm tracking-wide animate-pulse [animation-duration:3s] gap-2">
+  • ✨ Special 45-min online coffee date with us!
 </li>
 
                 </ul>
@@ -288,7 +296,7 @@ export default function Home() {
                 href="/prescription/preview"
                 className="inline-flex items-center justify-center w-full px-6 py-4 rounded-2xl bg-gradient-to-r from-rose-500 to-pink-500 text-white font-semibold text-lg hover:shadow-lg transition"
               >
-                Begin a calm recovery
+                Begin your calm recovery• ₹1,199 Early Access Price 
                 <ArrowRight className="ml-2 w-5 h-5" />
               </Link>
             </div>
@@ -341,6 +349,7 @@ export default function Home() {
             </Link>
 
             {/* Sankalpa mini card */}
+            {/*
             <Link
               href="/sankalpa"
               className="group bg-white/90 backdrop-blur-xl border border-amber-200/40 rounded-2xl p-5 shadow hover:shadow-md transition flex flex-col justify-between"
@@ -367,6 +376,43 @@ export default function Home() {
                 <ArrowRight className="ml-2 w-5 h-5" />
               </span>
             </Link>
+             */}
+
+           <Link
+  href="/shakti-rythm/preview"
+  className="group bg-white/90 backdrop-blur-xl border border-amber-200/40 rounded-2xl p-5 shadow hover:shadow-md transition flex flex-col justify-between"
+>
+  <div>
+    <p className="text-[11px] font-semibold tracking-widest uppercase text-amber-500 mb-2">
+      🌺 Shakti Rhythm · 3-Day
+    </p>
+
+    <h4 className="font-serif text-lg text-slate-900 mb-2">
+      Understand Her Monthly Rhythm
+    </h4>
+
+    <ul className="text-sm text-slate-600 space-y-2 mb-6">
+      <li>• Learn how your partner's emotional needs shift across the cycle</li>
+      <li>• Recognise when to listen, hold yourself, or step back</li>
+      <li>• Reduce conflict by responding instead of reacting</li>
+      <li className="text-rose-700 font-bold text-sm tracking-wide animate-pulse [animation-duration:3s] gap-2">
+  • ✨ Complementary 45-min know-your-partner online session with us.
+</li>
+    </ul>
+
+    <p className="text-xs text-slate-600">
+      A calm, practical 3-day guide for men to relate with their female partner with clarity,
+      respect, and emotional steadiness.
+    </p>
+  </div>
+
+  <span className="mt-4 inline-flex items-center text-sm font-semibold text-amber-700 group-hover:text-amber-800">
+     3-Day Shakti Rythm • ₹599 
+    <ArrowRight className="ml-2 w-5 h-5" />
+  </span>
+</Link>
+
+
 
             {/* Counselling mini card */}
             <Link
@@ -390,7 +436,7 @@ export default function Home() {
                 </p>
               </div>
               <span className="mt-4 inline-flex items-center text-sm font-semibold text-rose-700 group-hover:text-rose-800">
-                Book a calm space
+                Book a calm space 
                 <ArrowRight className="ml-2 w-5 h-5" />
               </span>
             </Link>

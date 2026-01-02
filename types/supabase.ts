@@ -270,6 +270,7 @@ export type Database = {
           created_at: string | null
           event_type: string
           id: string
+          module_id: string | null
           region: string | null
           session_id: string | null
           user_email: string | null
@@ -283,6 +284,7 @@ export type Database = {
           created_at?: string | null
           event_type: string
           id?: string
+          module_id?: string | null
           region?: string | null
           session_id?: string | null
           user_email?: string | null
@@ -296,6 +298,7 @@ export type Database = {
           created_at?: string | null
           event_type?: string
           id?: string
+          module_id?: string | null
           region?: string | null
           session_id?: string | null
           user_email?: string | null

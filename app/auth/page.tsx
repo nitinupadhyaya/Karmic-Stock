@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { browserClient } from "@/lib/supabase/browserClient";
 import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
@@ -8,6 +8,7 @@ import { motion } from "framer-motion";
 export default function AuthPage() {
   const supabase = browserClient;
   const router = useRouter();
+
   const [email, setEmail] = useState("");
   const [otp, setOtp] = useState("");
   const [step, setStep] = useState<"email" | "otp">("email");
@@ -29,9 +30,7 @@ export default function AuthPage() {
       email,
       options: {
         shouldCreateUser: true,
-        //emailRedirectTo: `${window.location.origin}/dashboard`,
         emailRedirectTo: `${window.location.origin}/auth`,
-
       },
     });
 
@@ -39,7 +38,7 @@ export default function AuthPage() {
       setError(supabaseError.message);
     } else {
       setStep("otp");
-      setMessage("We've sent a 6-digit code to your email. Enter it below.");
+      setMessage("We've sent a 6-digit code to your email.");
     }
   };
 
@@ -70,12 +69,13 @@ export default function AuthPage() {
       return;
     }
 
-    // ✅ Load pending Sankalpa from localStorage
+    /* ----------------------------------
+       ✅ EXISTING SANKALPA SAVE (UNCHANGED)
+    ---------------------------------- */
     const pendingStr = localStorage.getItem("pendingSankalpa");
     if (pendingStr) {
       const pending = JSON.parse(pendingStr);
 
-      // Save to Supabase
       const { error: insertError } = await supabase.from("sankalpas").insert([
         {
           user_id: userId,
@@ -95,30 +95,41 @@ export default function AuthPage() {
       localStorage.removeItem("pendingSankalpa");
     }
 
-    // Show celebration
+    /* ----------------------------------
+       🔁 GENERIC RETURN REDIRECT
+    ---------------------------------- */
+    const returnTo = localStorage.getItem("auth:returnTo");
+    if (returnTo) {
+      localStorage.removeItem("auth:returnTo");
+    }
+
     setCelebration(true);
+
     setTimeout(() => {
-      //router.push("/dashboard");
-      router.push("/sankalpa");
-    }, 2500); // 2.5s celebration
+      router.replace(returnTo || "/sankalpa");
+    }, 2000);
   };
 
   return (
     <main className="min-h-screen flex items-center justify-center bg-gradient-to-b from-white to-teal-50 px-6">
       <div className="w-full max-w-md bg-white rounded-2xl shadow-lg p-8 relative">
         <h1 className="text-3xl font-bold text-gray-900 mb-6 text-center">
-          Sign In to Your Program
+          Sign In to Continue
         </h1>
 
         {celebration && (
           <motion.div
             initial={{ scale: 0 }}
             animate={{ scale: 1 }}
-            transition={{ duration: 0.5 }}
-            className="absolute inset-0 bg-white bg-opacity-80 flex flex-col items-center justify-center rounded-2xl"
+            transition={{ duration: 0.4 }}
+            className="absolute inset-0 bg-white bg-opacity-90 flex flex-col items-center justify-center rounded-2xl"
           >
-            <p className="text-3xl text-amber-600 font-bold mb-4">🎉 Sankalpa Witnessed! 🎉</p>
-            <p className="text-gray-800">You’re now ready to start your journey.</p>
+            <p className="text-3xl text-amber-600 font-bold mb-3">
+              ✨ You’re Signed In ✨
+            </p>
+            <p className="text-gray-700 text-center">
+              Returning you to your journey…
+            </p>
           </motion.div>
         )}
 
@@ -131,9 +142,9 @@ export default function AuthPage() {
                   placeholder="Enter your email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="w-full px-4 py-3 rounded-xl border border-gray-300 text-gray-900 focus:outline-none focus:ring-2 focus:ring-teal-400"
+                  className="w-full px-4 py-3 rounded-xl border border-gray-300 focus:ring-2 focus:ring-teal-400"
                 />
-                <button type="submit" className="bg-teal-600 text-white rounded-xl py-3 hover:bg-teal-700">
+                <button className="bg-teal-600 text-white rounded-xl py-3">
                   Send OTP
                 </button>
               </form>
@@ -143,19 +154,19 @@ export default function AuthPage() {
               <form onSubmit={handleVerifyOtp} className="flex flex-col gap-4">
                 <input
                   type="text"
-                  placeholder="Enter 6-digit code"
+                  placeholder="6-digit code"
                   value={otp}
                   onChange={(e) => setOtp(e.target.value)}
-                  className="w-full px-4 py-3 rounded-xl border border-gray-300 text-gray-900 focus:outline-none focus:ring-2 focus:ring-teal-400 tracking-widest text-center"
+                  className="w-full px-4 py-3 rounded-xl border tracking-widest text-center"
                 />
-                <button type="submit" className="bg-teal-600 text-white rounded-xl py-3 hover:bg-teal-700">
-                  Verify & Start Program
+                <button className="bg-teal-600 text-white rounded-xl py-3">
+                  Verify & Continue
                 </button>
               </form>
             )}
 
-            {message && <p className="mt-4 text-green-600 text-center font-medium">{message}</p>}
-            {error && <p className="mt-4 text-red-600 text-center font-medium">{error}</p>}
+            {message && <p className="mt-4 text-green-600 text-center">{message}</p>}
+            {error && <p className="mt-4 text-red-600 text-center">{error}</p>}
           </>
         )}
       </div>
@@ -164,3 +175,4 @@ export default function AuthPage() {
 }
 
 export const dynamic = "force-dynamic";
+

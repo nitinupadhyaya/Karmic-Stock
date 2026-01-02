@@ -40,7 +40,10 @@ export default function SankalpaCommitPage() {
     localStorage.setItem("pendingSankalpa", JSON.stringify(pendingSankalpa));
 
     // Redirect to auth flow
-    router.push("/auth?next=/sankalpa/commit");
+    localStorage.setItem("auth:returnTo", "/shakti-rhythm/pay");
+    router.push("/auth");
+
+    //router.push("/auth?next=/sankalpa/commit");
   }
 
   return (

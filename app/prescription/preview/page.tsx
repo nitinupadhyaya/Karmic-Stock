@@ -42,7 +42,7 @@ export default function PrescriptionPreviewPage() {
       whitespace-nowrap
     "
     >
-      Begin Your 7-Day Reset
+      Begin Your 7-Day Emotional Makeover Now!
       <span aria-hidden className="text-lg">→</span>
       </Link>
     </div>
