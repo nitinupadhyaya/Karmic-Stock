@@ -6,19 +6,21 @@ import { usePrescriptionFlow } from '@/app/_modules/prescription-engine/usePresc
 
 export default function ShaktiRhythmStartPage() {
   const router = useRouter();
-  const flow = usePrescriptionFlow('shakti-rhythm');
+
+  // 🔒 IMPORTANT: standardize module ID
+  const flow = usePrescriptionFlow('shakti-rythm');
 
   const [name, setName] = useState('');
-  const [email, setEmail] = useState(''); // ← NEW: Optional email
+  const [email, setEmail] = useState('');
   const [startDate, setStartDate] = useState('');
 
-  // NEW: Checkbox states
   const [termsAgreed, setTermsAgreed] = useState(false);
   const [allowContact, setAllowContact] = useState(false);
 
-  // Ritual state (unchanged)
   const [showRitual, setShowRitual] = useState(false);
-  const [ritualStep, setRitualStep] = useState<'intention' | 'release' | 'done'>('intention');
+  const [ritualStep, setRitualStep] =
+    useState<'intention' | 'release' | 'done'>('intention');
+
   const [intention, setIntention] = useState('');
   const [assumption, setAssumption] = useState('');
   const [ritualComplete, setRitualComplete] = useState(false);
@@ -47,24 +49,25 @@ export default function ShaktiRhythmStartPage() {
   }
 
   function handleContinue() {
-    // UPDATED: Validation + new fields
-    if (!name.trim() || !startDate || !termsAgreed) return;
+  if (!name.trim() || !startDate || !termsAgreed) return;
 
-    flow.saveState({
-      name: name.trim(),
-      email: email.trim() || null,      // ← NEW: Optional email
-      startDate,
-      intention,
-      notedAssumption: assumption || null,
-      ritualComplete,
-      allowContact,                     // ← NEW: Contact consent
-      program: '3-day-shakti',
-    });
+  flow.saveState({
+    name: name.trim(),
+    email: email.trim() || null,
+    startDate,
+    intention,
+    notedAssumption: assumption || null,
+    ritualComplete,
+    allowContact,
+    program: '3-day-shakti',
+  });
 
-    router.push('/shakti-rythm/pay');
-  }
+  router.push('/shakti-rythm/pay');
+}
 
-  /* ---------------- RITUAL MODAL (unchanged) ---------------- */
+
+  /* ---------------- RITUAL MODAL ---------------- */
+
   if (showRitual && ritualStep !== 'done') {
     return (
       <div className="min-h-screen bg-gradient-to-br from-amber-50 to-rose-50 flex items-center justify-center px-6">
@@ -97,7 +100,7 @@ export default function ShaktiRhythmStartPage() {
                     onClick={() => handleChooseIntention(opt)}
                     className="w-full p-4 text-left border border-slate-200 rounded-xl hover:border-amber-300 hover:bg-amber-50 transition"
                   >
-                    "{opt}"
+                    “{opt}”
                   </button>
                 ))}
               </div>
@@ -136,7 +139,7 @@ export default function ShaktiRhythmStartPage() {
                 onClick={handleCompleteRitual}
                 className="w-full py-3 rounded-xl bg-emerald-500 text-white font-medium hover:bg-emerald-600 transition"
               >
-                I'm willing to notice this
+                I’m willing to notice this
               </button>
             </div>
           )}
@@ -145,7 +148,8 @@ export default function ShaktiRhythmStartPage() {
     );
   }
 
-  /* ---------------- MAIN FORM (UPDATED) ---------------- */
+  /* ---------------- MAIN FORM ---------------- */
+
   return (
     <div className="min-h-screen bg-gradient-to-br from-amber-50 to-rose-50 flex items-center justify-center px-6">
       <div className="bg-white rounded-3xl shadow-xl max-w-md w-full p-8 space-y-6">
@@ -163,12 +167,11 @@ export default function ShaktiRhythmStartPage() {
               Intention set
             </div>
             <p className="text-xs text-emerald-700 mt-1">
-              "{intention}"
+              “{intention}”
             </p>
           </div>
         )}
 
-        {/* UPDATED: Added email field */}
         <div className="space-y-2">
           <label className="text-sm text-slate-700">
             Your name <span className="text-rose-500">*</span>
@@ -176,86 +179,72 @@ export default function ShaktiRhythmStartPage() {
           <input
             value={name}
             onChange={(e) => setName(e.target.value)}
-            placeholder="e.g. Arjun"
             className="w-full px-4 py-3 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-amber-300"
-            required
           />
         </div>
 
-        {/* NEW: Optional email */}
         <div className="space-y-2">
-          <label className="text-sm text-slate-700">
-            Email (optional)
-          </label>
+          <label className="text-sm text-slate-700">Email (optional)</label>
           <input
             type="email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            placeholder="you@example.com"
             className="w-full px-4 py-3 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-amber-300"
           />
         </div>
 
         <div className="space-y-2">
           <label className="text-sm text-slate-700">
-            When do you want to begin? <span className="text-rose-500">*</span>
+            Start date <span className="text-rose-500">*</span>
           </label>
           <input
             type="date"
             value={startDate}
             onChange={(e) => setStartDate(e.target.value)}
             className="w-full px-4 py-3 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-amber-300"
-            required
           />
         </div>
 
-        {/* NEW: Terms checkbox (REQUIRED) */}
-        <label className="flex items-start space-x-3 p-3 border border-slate-200 rounded-xl hover:border-amber-300 cursor-pointer group">
+        <label className="flex items-start space-x-3 p-3 border border-slate-200 rounded-xl">
           <input
             type="checkbox"
             checked={termsAgreed}
             onChange={(e) => setTermsAgreed(e.target.checked)}
-            className="mt-1 h-5 w-5 text-rose-500 focus:ring-rose-400 rounded border-slate-300"
-            required
+            className="mt-1"
           />
-          <div className="text-sm text-slate-700 leading-relaxed group-hover:text-slate-900">
-            I agree to the <a href="/terms" target="_blank" className="text-rose-500 hover:underline font-medium">Terms & Conditions</a> and understand this is educational content, not medical/therapy advice.
-          </div>
+          <span className="text-sm text-slate-700">
+            I agree to the Terms & Conditions
+          </span>
         </label>
 
-        {/* NEW: Contact consent checkbox (OPTIONAL) */}
-        <label className="flex items-start space-x-3 p-3 border border-slate-200 rounded-xl hover:border-rose-300 cursor-pointer group bg-rose-50/50">
+        <label className="flex items-start space-x-3 p-3 border border-slate-200 rounded-xl bg-rose-50/50">
           <input
             type="checkbox"
             checked={allowContact}
             onChange={(e) => setAllowContact(e.target.checked)}
-            className="mt-1 h-5 w-5 text-rose-500 focus:ring-rose-400 rounded border-slate-300"
+            className="mt-1"
           />
-          <div className="text-sm text-slate-700 leading-relaxed group-hover:text-slate-900">
-            ✅ I consent to being contacted for support/follow-up (optional)
-          </div>
+          <span className="text-sm text-slate-700">
+            I consent to optional follow-up
+          </span>
         </label>
 
-          <button
-  onClick={ritualComplete ? handleContinue : handleStartRitual}
-  disabled={!name.trim() || !startDate || !termsAgreed}
-  className="w-full py-3 rounded-xl bg-rose-500 text-white font-semibold hover:bg-rose-600 transition disabled:opacity-50 disabled:cursor-not-allowed"
->
-  {ritualComplete ? 'Continue → Payment' : 'Set My Intention'}
-</button>
+        <button
+          onClick={ritualComplete ? handleContinue : handleStartRitual}
+          disabled={!name.trim() || !startDate || !termsAgreed}
+          className="w-full py-3 rounded-xl bg-rose-500 text-white font-semibold disabled:opacity-50"
+        >
+          {ritualComplete ? 'Continue → Payment' : 'Set My Intention'}
+        </button>
 
-{/* Skip ritual: go directly to payment */}
-<button
-  type="button"
-  onClick={handleContinue}
-  className="mt-2 text-xs text-slate-500 hover:text-slate-700 underline"
->
-  Skip ritual and continue to payment
-</button>
-
-
+        <button
+          type="button"
+          onClick={handleContinue}
+          className="text-xs text-slate-500 underline"
+        >
+          Skip ritual and continue
+        </button>
       </div>
     </div>
   );
 }
-

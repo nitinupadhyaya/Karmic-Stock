@@ -166,6 +166,39 @@ export type Database = {
         }
         Relationships: []
       }
+      checkout_sessions: {
+        Row: {
+          created_at: string | null
+          email: string | null
+          id: string
+          module_id: string
+          name: string
+          razorpay_payment_id: string | null
+          start_date: string
+          status: string
+        }
+        Insert: {
+          created_at?: string | null
+          email?: string | null
+          id: string
+          module_id: string
+          name: string
+          razorpay_payment_id?: string | null
+          start_date: string
+          status?: string
+        }
+        Update: {
+          created_at?: string | null
+          email?: string | null
+          id?: string
+          module_id?: string
+          name?: string
+          razorpay_payment_id?: string | null
+          start_date?: string
+          status?: string
+        }
+        Relationships: []
+      }
       daily_checkins: {
         Row: {
           created_at: string | null
@@ -271,6 +304,7 @@ export type Database = {
           event_type: string
           id: string
           module_id: string | null
+          program_days: number | null
           region: string | null
           session_id: string | null
           user_email: string | null
@@ -285,6 +319,7 @@ export type Database = {
           event_type: string
           id?: string
           module_id?: string | null
+          program_days?: number | null
           region?: string | null
           session_id?: string | null
           user_email?: string | null
@@ -299,6 +334,7 @@ export type Database = {
           event_type?: string
           id?: string
           module_id?: string | null
+          program_days?: number | null
           region?: string | null
           session_id?: string | null
           user_email?: string | null
