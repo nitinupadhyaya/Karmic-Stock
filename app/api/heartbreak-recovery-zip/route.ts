@@ -33,30 +33,49 @@ function buildAudioUrl(path: string) {
 }
 
 
-function getAudioFiles() {
-  const audioRoot = path.join(process.cwd(), 'public', 'Audio');
+function getAudioFiles(moduleName: string) {
+  const audioRoot = path.join(process.cwd(), 'public', 'Audio', moduleName);
   const files: { filePath: string; zipPath: string }[] = [];
 
-  const dayDirs = fs.readdirSync(audioRoot, { withFileTypes: true })
-    .filter(dirent => dirent.isDirectory());
+  if (!fs.existsSync(audioRoot)) {
+    console.warn(`⚠️ Audio module folder not found: ${audioRoot}`);
+    return files;
+  }
 
-  dayDirs.forEach(dayDir => {
-    const dayPath = path.join(audioRoot, dayDir.name);
+  const entries = fs.readdirSync(audioRoot, { withFileTypes: true });
 
-    const audioFiles = fs.readdirSync(dayPath, { withFileTypes: true })
-      .filter(f => f.isFile() && f.name.endsWith('.mp3'));
+  entries.forEach(entry => {
+    const entryPath = path.join(audioRoot, entry.name);
 
-    audioFiles.forEach(file => {
-      const relativePath = `/Audio/${dayDir.name}/${file.name}`; // e.g. "/Audio/Day1/D1Morning.mp3"
-      const fullUrl = buildAudioUrl(relativePath); // generates full URL for QR
-      
+    // ✅ Case 1: audio files directly inside module folder (Shakti)
+    if (entry.isFile() && /\.(mp3|aac)$/i.test(entry.name)) {
+      const relativePath = `/Audio/${moduleName}/${entry.name}`;
+
       files.push({
-        filePath: path.join(dayPath, file.name),
-        zipPath: relativePath, // use relative path in ZIP
+        filePath: entryPath,
+        zipPath: relativePath,
       });
-      
-      console.log(`Audio: ${relativePath} → ${fullUrl}`); // debug
-    });
+
+      console.log(`Audio: ${relativePath}`);
+    }
+
+    // ✅ Case 2: day folders inside module (Heartbreak)
+    if (entry.isDirectory()) {
+      const dayFiles = fs
+        .readdirSync(entryPath, { withFileTypes: true })
+        .filter(f => f.isFile() && /\.(mp3|aac)$/i.test(f.name));
+
+      dayFiles.forEach(file => {
+        const relativePath = `/Audio/${moduleName}/${entry.name}/${file.name}`;
+
+        files.push({
+          filePath: path.join(entryPath, file.name),
+          zipPath: relativePath,
+        });
+
+        console.log(`Audio: ${relativePath}`);
+      });
+    }
   });
 
   return files;
@@ -956,7 +975,7 @@ page.drawText(
   const archive = archiver('zip', { zlib: { level: 9 } });
   archive.append(pdfBuffer, { name: '7-day-prescription.pdf' });
 
-  const audioFiles = getAudioFiles();
+  const audioFiles = getAudioFiles('Heartbreak');
   audioFiles.forEach(f => archive.file(f.filePath, { name: f.zipPath }));
 
   const zipBuffer: Buffer = await new Promise((resolve, reject) => {

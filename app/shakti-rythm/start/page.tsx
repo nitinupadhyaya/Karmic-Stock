@@ -154,13 +154,21 @@ export default function ShaktiRhythmStartPage() {
   return (
     <div className="min-h-screen bg-gradient-to-br from-amber-50 to-rose-50 flex items-center justify-center px-6">
       <div className="bg-white rounded-3xl shadow-xl max-w-md w-full p-8 space-y-6">
-        <h1 className="font-serif text-3xl text-slate-900 text-center">
-          Before we begin
-        </h1>
+        
+        <div className="text-center space-y-3">
+  <div className="w-14 h-14 mx-auto rounded-2xl bg-rose-100 flex items-center justify-center shadow-sm">
+    <span className="text-2xl">🌸</span>
+  </div>
 
-        <p className="text-slate-600 text-center text-sm">
-          This rhythm is most effective when you start with clarity and consent.
-        </p>
+  <h1 className="font-serif text-3xl text-slate-900">
+    Before we begin
+  </h1>
+
+  <p className="text-slate-600 text-sm leading-relaxed max-w-xs mx-auto">
+    A few small details help this rhythm land with steadiness and care.
+  </p>
+</div>
+
 
         {ritualComplete && (
           <div className="text-center p-4 bg-emerald-50 border border-emerald-200 rounded-xl">
@@ -173,12 +181,14 @@ export default function ShaktiRhythmStartPage() {
           </div>
         )}
 
+       <div className="space-y-4 bg-slate-50/60 border border-slate-200 rounded-2xl p-5">
         <div className="space-y-2">
           <label className="text-sm text-slate-700">
             Your name <span className="text-rose-500">*</span>
           </label>
           <input
             value={name}
+            placeholder="e.g. Krishna"
             onChange={(e) => setName(e.target.value)}
             className="w-full px-4 py-3 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-amber-300"
           />
@@ -189,6 +199,7 @@ export default function ShaktiRhythmStartPage() {
           <input
             type="email"
             value={email}
+            placeholder="you@example.com"
             onChange={(e) => setEmail(e.target.value)}
             className="w-full px-4 py-3 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-amber-300"
           />
@@ -205,8 +216,10 @@ export default function ShaktiRhythmStartPage() {
             className="w-full px-4 py-3 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-amber-300"
           />
         </div>
+        </div>
 
-        <label className="flex items-start space-x-3 p-3 border border-slate-200 rounded-xl">
+        <label className="flex items-start gap-3 p-4 rounded-2xl border border-slate-200 bg-white hover:bg-slate-50 transition">
+
           <input
             type="checkbox"
             checked={termsAgreed}
@@ -225,33 +238,41 @@ export default function ShaktiRhythmStartPage() {
           </span>
         </label>
 
-        <label className="flex items-start space-x-3 p-3 border border-slate-200 rounded-xl bg-rose-50/50">
+        <label className="flex items-start gap-3 p-4 rounded-2xl border border-rose-200 bg-rose-50/60">
+
           <input
             type="checkbox"
             checked={allowContact}
             onChange={(e) => setAllowContact(e.target.checked)}
             className="mt-1"
           />
-          <span className="text-sm text-slate-700">
-            I consent to optional follow-up
+          <span className="text-sm text-slate-700 leading-relaxed">
+            I consent to optional follow-up that supports my learning journey
           </span>
+
         </label>
 
         <button
           onClick={ritualComplete ? handleContinue : handleStartRitual}
           disabled={!name.trim() || !startDate || !termsAgreed}
-          className="w-full py-3 rounded-xl bg-rose-500 text-white font-semibold disabled:opacity-50"
+          className="w-full py-3.5 rounded-2xl bg-gradient-to-r from-rose-500 to-amber-500
+text-white font-semibold shadow-lg hover:shadow-xl hover:scale-[1.01]
+transition disabled:opacity-50 disabled:hover:scale-100"
         >
           {ritualComplete ? 'Continue → Payment' : 'Set My Intention'}
         </button>
+        <p className="text-center text-xs text-slate-500">
+          You won’t be charged until the next step
+        </p>
 
         <button
-          type="button"
-          onClick={handleContinue}
-          className="text-xs text-slate-500 underline"
+         type="button"
+         onClick={handleContinue}
+         className="text-xs text-slate-400 hover:text-slate-600 underline transition text-center"
         >
-          Skip ritual and continue
+          I’ll reflect later — continue
         </button>
+
       </div>
     </div>
   );

@@ -27,27 +27,49 @@ function buildAudioUrl(p: string) {
   return new URL(p, base).toString();
 }
 
-function getAudioFiles() {
-  const audioRoot = path.join(process.cwd(), 'public', 'Audio','Shakti');
+function getAudioFiles(moduleName: string) {
+  const audioRoot = path.join(process.cwd(), 'public', 'Audio', moduleName);
   const files: { filePath: string; zipPath: string }[] = [];
 
-  const dayDirs = fs.readdirSync(audioRoot, { withFileTypes: true })
-    .filter(dirent => dirent.isDirectory());
+  if (!fs.existsSync(audioRoot)) {
+    console.warn(`⚠️ Audio module folder not found: ${audioRoot}`);
+    return files;
+  }
 
-  dayDirs.forEach(dayDir => {
-    const dayPath = path.join(audioRoot, dayDir.name);
-    const audioFiles = fs.readdirSync(dayPath, { withFileTypes: true })
-      .filter(f => f.isFile() && f.name.endsWith('.mp3'));
+  const entries = fs.readdirSync(audioRoot, { withFileTypes: true });
 
-    audioFiles.forEach(file => {
-      const relativePath = `/Audio/Shakti/${file.name}`;
-      const fullUrl = buildAudioUrl(relativePath);
+  entries.forEach(entry => {
+    const entryPath = path.join(audioRoot, entry.name);
+
+    // ✅ Case 1: audio files directly inside module folder (Shakti)
+    if (entry.isFile() && /\.(mp3|aac)$/i.test(entry.name)) {
+      const relativePath = `/Audio/${moduleName}/${entry.name}`;
 
       files.push({
-        filePath: path.join(dayPath, file.name),
+        filePath: entryPath,
         zipPath: relativePath,
       });
-    });
+
+      console.log(`Audio: ${relativePath}`);
+    }
+
+    // ✅ Case 2: day folders inside module (Heartbreak)
+    if (entry.isDirectory()) {
+      const dayFiles = fs
+        .readdirSync(entryPath, { withFileTypes: true })
+        .filter(f => f.isFile() && /\.(mp3|aac)$/i.test(f.name));
+
+      dayFiles.forEach(file => {
+        const relativePath = `/Audio/${moduleName}/${entry.name}/${file.name}`;
+
+        files.push({
+          filePath: path.join(entryPath, file.name),
+          zipPath: relativePath,
+        });
+
+        console.log(`Audio: ${relativePath}`);
+      });
+    }
   });
 
   return files;
@@ -312,7 +334,7 @@ export async function GET(req: NextRequest) {
   /* ---------- DAY CONTENT ---------- */
   const days: DayProtocol[] = [
     {
-      title: 'Day 1 — Her Body Is Working Hard',
+      title: 'Day 1—Her Body Is Working Hard',
       anchor: 'Theme - Energy conservation & physical compassion',
       felt: [
         'You may feel confused by sudden emotional shifts.',
@@ -356,7 +378,7 @@ export async function GET(req: NextRequest) {
         'Day 1: Hormonal shifts increase emotional sensitivity across the cycle.',
     },
     {
-      title: 'Day 2 — The Mind Is More Permeable',
+      title: 'Day 2—The Mind Is More Permeable',
       anchor: 'Theme - Meaning amplifies, words land deeper',
       felt: [
         'You may feel blamed even when no blame is spoken.',
@@ -397,7 +419,7 @@ export async function GET(req: NextRequest) {
       visualCaption: 'Day 2: Co-regulation stabilizes through calm presence.',
     },
     {
-      title: 'Day 3 — The Need Is Safety, Not Performance',
+      title: 'Day 3—The Need Is Safety',
       anchor: 'Theme - Connection without demand',
       felt: [
         'You may feel unsure how to stay connected without losing yourself.',
@@ -862,7 +884,7 @@ export async function GET(req: NextRequest) {
   const archive = archiver('zip', { zlib: { level: 9 } });
   archive.append(pdfBuffer, { name: '3-day-Shakti.pdf' });
 
-  const audioFiles = getAudioFiles();
+  const audioFiles = getAudioFiles('Shakti');
   audioFiles.forEach((f) => archive.file(f.filePath, { name: f.zipPath }));
 
   const zipBuffer: Buffer = await new Promise((resolve, reject) => {
