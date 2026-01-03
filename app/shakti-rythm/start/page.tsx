@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { usePrescriptionFlow } from '@/app/_modules/prescription-engine/usePrescriptionFlow';
+import Link from 'next/link';
 
 export default function ShaktiRhythmStartPage() {
   const router = useRouter();
@@ -212,8 +213,15 @@ export default function ShaktiRhythmStartPage() {
             onChange={(e) => setTermsAgreed(e.target.checked)}
             className="mt-1"
           />
-          <span className="text-sm text-slate-700">
-            I agree to the Terms & Conditions
+           <span>
+            I have read and agree to the{' '}
+            <Link href="/terms" target="_blank" className="underline text-rose-600">
+              Terms of Service
+            </Link>{' '}
+            and{' '}
+            <Link href="/privacy" target="_blank" className="underline text-rose-600">
+              Privacy Policy
+            </Link>.
           </span>
         </label>
 

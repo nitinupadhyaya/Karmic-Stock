@@ -1,79 +1,68 @@
 import { NextRequest, NextResponse } from 'next/server';
+import Razorpay from 'razorpay';
 import { createClient } from '@supabase/supabase-js';
-import fetch from 'node-fetch';
+
+const razorpay = new Razorpay({
+  key_id: process.env.RAZORPAY_KEY_ID!,
+  key_secret: process.env.RAZORPAY_KEY_SECRET!,
+});
 
 export async function POST(req: NextRequest) {
   try {
-    const { sessionId } = await req.json();
+    const { paymentId, moduleId, orderId } = await req.json(); // ✅ moduleId from frontend
+    
+    console.log('Verify:', { paymentId, moduleId, orderId });
 
-    if (!sessionId) {
-      return NextResponse.json({ error: 'Missing sessionId' }, { status: 400 });
+    if (!paymentId || !moduleId) {
+      return NextResponse.json({ paid: false, error: 'Missing paymentId/moduleId' }, { status: 400 });
     }
 
-    // 1️⃣ Initialize Supabase Admin
+    // Fetch payment from Razorpay
+    const payment = await razorpay.payments.fetch(paymentId);
+    console.log('Payment status:', payment.status, 'order_id:', payment.order_id);
+    
+    if (payment.status !== 'captured' || !payment.captured) {
+      return NextResponse.json({ paid: false, error: `Status: ${payment.status}` });
+    }
+
+    if (orderId && payment.order_id !== orderId) {
+      return NextResponse.json({ paid: false, error: 'Order mismatch' });
+    }
+
+    // Update Supabase (recent pending for this module)
     const supabaseAdmin = createClient(
       process.env.NEXT_PUBLIC_SUPABASE_URL!,
       process.env.SUPABASE_SERVICE_ROLE_KEY!
     );
 
-    // 2️⃣ Fetch session record from Supabase
-    const { data: session, error: sessionError } = await supabaseAdmin
+    const { data: session } = await supabaseAdmin
       .from('checkout_sessions')
-      .select('id, status, module_id, razorpay_payment_id')
-      .eq('id', sessionId)
-      .single();
+      .select('id')
+      .eq('module_id', moduleId)  // ✅ Generic: shakti-rythm OR prescription
+      .eq('status', 'pending')
+      .gte('created_at', new Date(Date.now() - 60 * 60 * 1000).toISOString()) // 1hr window
+      .order('created_at', { ascending: false })
+      .limit(1)
+      .maybeSingle(); // Allow null
 
-    if (sessionError || !session) {
-      return NextResponse.json({ paid: false, error: 'Session not found' }, { status: 404 });
+    if (session?.id) {
+      const { error } = await supabaseAdmin
+        .from('checkout_sessions')
+        .update({ 
+          razorpay_payment_id: paymentId,
+          status: 'paid' 
+        })
+        .eq('id', session.id);
+      
+      if (error) console.error('Supabase update error:', error);
+      else console.log(`✅ Updated ${moduleId} session ${session.id}`);
+    } else {
+      console.log('No matching session for', moduleId);
     }
 
-    // 3️⃣ Optional: Verify payment with Razorpay API
-    if (session.razorpay_payment_id) {
-      const razorpayKey = process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID!;
-      const razorpaySecret = process.env.RAZORPAY_KEY_SECRET!;
-
-      const auth = Buffer.from(`${razorpayKey}:${razorpaySecret}`).toString('base64');
-
-      // After fetching from Razorpay
-const res = await fetch(
-  `https://api.razorpay.com/v1/payments/${session.razorpay_payment_id}`,
-  {
-    headers: {
-      Authorization: `Basic ${auth}`,
-    },
-  }
-);
-
-// Tell TS the expected shape
-interface RazorpayPayment {
-  status: string;
-  id: string;
-  [key: string]: any; // allow other fields we don't care about
-}
-
-const paymentData = (await res.json()) as RazorpayPayment;
-
-if (paymentData.status !== 'captured') {
-  return NextResponse.json({ paid: false });
-}
-
-
-
-      // ✅ Optionally update Supabase status if not already
-      if (session.status !== 'paid') {
-        await supabaseAdmin
-          .from('checkout_sessions')
-          .update({ status: 'paid' })
-          .eq('id', sessionId);
-      }
-    }
-
-    return NextResponse.json({
-      paid: true,
-      moduleId: session.module_id,
-    });
-  } catch (err) {
-    console.error('Verify session error:', err);
-    return NextResponse.json({ paid: false, error: 'Internal server error' }, { status: 500 });
+    return NextResponse.json({ paid: true });
+  } catch (err: any) {
+    console.error('Verify full error:', err.message || err);
+    return NextResponse.json({ paid: false, error: err.message || 'Server error' }, { status: 500 });
   }
 }

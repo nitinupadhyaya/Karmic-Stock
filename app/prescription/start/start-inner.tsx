@@ -3,6 +3,8 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
+import { PrescriptionState } from '@/app/_modules/prescription-engine/types';
+
 
 export default function StartPrescriptionInner() {
   const [name, setName] = useState('');
@@ -26,26 +28,26 @@ export default function StartPrescriptionInner() {
   const isEarlyAccess = true;
   
   function handleContinue() {
-    if (!name.trim() || !startDate || !agreed) return;
+  if (!name.trim() || !startDate || !agreed || !ritualComplete) return;  // ✅ ritualComplete check
 
-    sessionStorage.setItem(
-      'prescription_data',
-      JSON.stringify({
-        name: name.trim(),
-        email: email.trim() || null,
-        allowContact,
-        startDate,
-        accessMode: 'paid',
-        sankalpa, // Save their vow
-        ritualComplete: true,
-      })
-    );
+  // ✅ Use localStorage + PrescriptionState shape (matches pay/page.tsx)
+  localStorage.setItem(
+    'activePrescription',  // ✅ Same key as pay/success!
+    JSON.stringify({
+      moduleId: 'heartbreak-recovery',  // ✅ Required!
+      name: name.trim(),
+      email: email.trim() || null,
+      startDate,
+      intention: sankalpa,  // ✅ Vow as intention
+      ritualComplete: true,  // ✅ Matches pay check
+      allowContact,
+    } as PrescriptionState)  // ✅ Type-safe
+  );
 
-    // ✅ Skip payment for now
-    //router.push('/prescription/success');
-    // Enable payment
-    router.push('/prescription/pay');
-  }
+  console.log('Saved to localStorage, going to pay');  // ✅ Debug
+  router.push('/prescription/pay');
+}
+
 
   // NEW FUNCTIONS
 function handleStartRitual() {

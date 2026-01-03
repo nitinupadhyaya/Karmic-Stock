@@ -28,7 +28,7 @@ function buildAudioUrl(p: string) {
 }
 
 function getAudioFiles() {
-  const audioRoot = path.join(process.cwd(), 'public', 'Audio');
+  const audioRoot = path.join(process.cwd(), 'public', 'Audio','Shakti');
   const files: { filePath: string; zipPath: string }[] = [];
 
   const dayDirs = fs.readdirSync(audioRoot, { withFileTypes: true })

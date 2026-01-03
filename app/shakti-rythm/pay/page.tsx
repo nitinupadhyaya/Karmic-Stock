@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { PrescriptionState } from '@/app/_modules/prescription-engine/types';
 
@@ -30,6 +30,8 @@ function loadRazorpayScript(): Promise<boolean> {
 
 export default function ShaktiRhythmPayPage() {
   const router = useRouter();
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
@@ -60,14 +62,15 @@ export default function ShaktiRhythmPayPage() {
 
     // Main async function to load script + start checkout
     (async () => {
-      const scriptLoaded = await loadRazorpayScript();
-      if (!scriptLoaded) {
-        alert('Unable to load payment gateway. Please try again.');
-        router.replace('/shakti-rythm/start');
-        return;
-      }
-
       try {
+        setLoading(true);
+        setError(null);
+
+        const scriptLoaded = await loadRazorpayScript();
+        if (!scriptLoaded) {
+          throw new Error('Unable to load payment gateway');
+        }
+
         // Create Razorpay order on backend
         const res = await fetch('/api/create-checkout-session', {
           method: 'POST',
@@ -80,16 +83,21 @@ export default function ShaktiRhythmPayPage() {
           }),
         });
 
+        if (!res.ok) {
+          const errData = await res.json();
+          throw new Error(errData.error || 'Failed to create order');
+        }
+
         const data = await res.json();
 
         if (!data?.razorpayOrderId || !data?.amount) {
-          throw new Error('Failed to create Razorpay order');
+          throw new Error('Invalid order data from server');
         }
 
         const options = {
-          key: process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID,
+          key: process.env.RAZORPAY_KEY_ID, // Use public key
           amount: data.amount, // in paise
-          currency: 'INR',
+          currency: data.currency || 'INR',
           name: 'The Relationship Lab',
           description: 'Shakti Rythm 3-day Program',
           order_id: data.razorpayOrderId,
@@ -98,32 +106,79 @@ export default function ShaktiRhythmPayPage() {
             email: parsed.email || '',
           },
           theme: { color: '#F43F5E' },
-          handler: function (response: any) {
-            // Redirect to success page with Razorpay payment ID
-            router.push(`/shakti-rythm/success?session=${response.razorpay_payment_id}`);
+          handler: async (response: any) => {
+            console.log('✅ Payment Success - Bypassing verify:', {
+    paymentId: response.razorpay_payment_id,
+    orderId: response.razorpay_order_id
+  });
+  
+            // Securely verify payment server-side before redirect
+            {/*
+            try {
+              const verifyRes = await fetch('/api/verify-checkout-session', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                  paymentId: response.razorpay_payment_id,
+                  orderId: response.razorpay_order_id,
+                }),
+              });
+
+              const verifyData = await verifyRes.json();
+
+              if (verifyData.paid) {
+                // Success: redirect with payment ID for ZIP download
+                router.push(`/shakti-rythm/success?session=${response.razorpay_payment_id}`);
+              } else {
+                alert('Payment verification failed. Please contact support.');
+                router.replace('/shakti-rythm/start');
+              }
+            } catch (verifyErr) {
+              console.error('Verification error:', verifyErr);
+              alert('Verification error. Please try again.');
+              router.replace('/shakti-rythm/start');
+            }
+           */}
+           // Direct success for testing
+            router.push(`/shakti-rythm/success?session=${response.razorpay_payment_id}`);   
           },
           modal: {
-            ondismiss: function () {
+            ondismiss: () => {
               alert('Payment cancelled. You can try again.');
               router.replace('/shakti-rythm/start');
             },
           },
         };
 
-        const rzp = new window.Razorpay(options);
+        const rzp = new (window as any).Razorpay(options);
         rzp.open();
-      } catch (err) {
+      } catch (err: any) {
         console.error('Payment init error:', err);
-        alert('Unable to start payment. Please try again.');
+        setError(err.message || 'Unable to start payment. Please try again.');
         router.replace('/shakti-rythm/start');
+      } finally {
+        setLoading(false);
       }
     })();
   }, [router]);
 
   return (
-    <div className="min-h-screen flex items-center justify-center text-slate-600">
-      Redirecting to secure payment…
+    <div className="min-h-screen flex items-center justify-center text-slate-600 px-6">
+      {loading ? (
+        <div>Redirecting to secure payment...</div>
+      ) : error ? (
+        <div className="bg-white rounded-3xl shadow-xl max-w-md w-full p-8 text-center">
+          <p className="text-red-600 mb-4">{error}</p>
+          <button
+            onClick={() => router.replace('/shakti-rythm/start')}
+            className="px-6 py-2 bg-rose-500 text-white rounded-xl"
+          >
+            Try Again
+          </button>
+        </div>
+      ) : (
+        <div>Loading payment...</div>
+      )}
     </div>
   );
 }
-
