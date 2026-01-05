@@ -88,6 +88,16 @@ function HelpFunnel() {
       return 'reset';
     }
 
+     if (
+      text.includes('women') ||
+      text.includes('menstruation') ||
+      text.includes('moods') ||
+      text.includes('swings') ||
+      text.includes('arguments')
+    ) {
+      return 'shakti';
+    }
+
     return 'explain';
   };
 
@@ -148,6 +158,15 @@ function HelpFunnel() {
                 className="block text-center bg-rose-500 text-white py-4 rounded-xl font-semibold"
               >
                 Start the 7-Day Emotional Recovery
+              </Link>
+            )}
+
+            {suggestion === 'shakti' && (
+              <Link
+                href="/shakti-rythm/preview"
+                className="block text-center bg-rose-500 text-white py-4 rounded-xl font-semibold"
+              >
+                Start the 3-Day Shakti Rhythm
               </Link>
             )}
 

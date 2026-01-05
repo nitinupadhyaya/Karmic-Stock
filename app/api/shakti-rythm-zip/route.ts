@@ -310,7 +310,7 @@ export async function GET(req: NextRequest) {
 
   // Cover description
   const coverPara =
-    'This short-term protocol is designed for men to better understand their female partners during menstrual cycle phases, and improve relationships. During the days before and during bleeding, hormonal shifts and inflammatory signals can amplify pain, fatigue, and emotional sensitivity — this is biology, not drama.';
+    'This short guide is meant to help men better understand and support their partners through different phases of the menstrual cycle. In the days before and during bleeding, natural hormonal changes can heighten pain, tiredness, and emotional sensitivity. Every woman’s cycle is unique—this PDF offers gentle, general guidance based on a typical 3-day cycle.';
   y = drawWrappedText(
     page,
     coverPara,
