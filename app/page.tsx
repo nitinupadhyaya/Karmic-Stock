@@ -22,7 +22,7 @@ const lineVariants: Variants = {
 const testimonials = [
   {
     text:
-      'The Relationship Lab effectively uses simple application of trusted techniques to resolve  complex issues. I especially like the set up of the 7-day programs. When one is experiencing a pre- or active mental health issue, taking small steps in set increments is less stressful on the mind as it creates new habits. The Relationship Lab has multiple ways to interact. Choose the way that feels the most comfortable for you.',
+      'The Relationships Lab effectively uses simple application of trusted techniques to resolve  complex issues. I especially like the set up of the 7-day programs. When one is experiencing a pre- or active mental health issue, taking small steps in set increments is less stressful on the mind as it creates new habits. The Relationship Lab has multiple ways to interact. Choose the way that feels the most comfortable for you.',
     name: 'Dr. Michelle Mras',
     location: 'Denver, USA',
     role: 'Life Coach, Keynote Speaker, Best Selling Author, https://michellemras.com',

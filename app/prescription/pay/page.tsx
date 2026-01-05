@@ -98,7 +98,7 @@ export default function PrescriptionPayPage() {
           key: process.env.RAZORPAY_KEY_ID, // Use public key
           amount: data.amount, // in paise
           currency: data.currency || 'INR',
-          name: 'The Relationship Lab',
+          name: 'The Relationships Lab',
           description: 'Heartbreak Recovery 7-day Program',
           order_id: data.razorpayOrderId,
           prefill: {

@@ -98,7 +98,7 @@ export default function ShaktiRhythmPayPage() {
           key: process.env.RAZORPAY_KEY_ID, // Use public key
           amount: data.amount, // in paise
           currency: data.currency || 'INR',
-          name: 'The Relationship Lab',
+          name: 'The Relationships Lab',
           description: 'Shakti Rythm 3-day Program',
           order_id: data.razorpayOrderId,
           prefill: {
