@@ -172,10 +172,10 @@ function HelpFunnel() {
 
             {suggestion === 'explain' && (
               <Link
-                href="/explain-this-for-me"
+                href="/explain-me"
                 className="block text-center bg-amber-500 text-white py-4 rounded-xl font-semibold"
               >
-                Get Help Explaining a Difficult Situation
+                Get Clarity
               </Link>
             )}
 
@@ -350,7 +350,7 @@ export default function Home() {
             >
             */}
             <Link
-              href="/explain-this-for-me"
+              href="/explain-me"
               className="min-w-[280px] max-w-[320px] flex-shrink-0
              group bg-white/90 backdrop-blur-xl border
              border-amber-200/40 rounded-2xl p-5 shadow
@@ -359,25 +359,39 @@ export default function Home() {
   
               <div>
                 <p className="text-[11px] font-semibold tracking-widest uppercase text-amber-600 mb-2">
-                  ✍🏻 Communication clarity
+                  🧠 Human + AI Insight · Situation clarity
                 </p>
+                <p className="mt-2 text-sm text-slate-500">
+  Sometimes clarity comes before the right words.
+</p>
+
                 <h4 className="font-serif text-lg text-slate-900 mb-2">
-                  Explain This For Me
+                 Help Me Understand This
                 </h4>
+
+                <ul className="text-sm text-slate-600 space-y-2 mb-6">
+  <li>• You describe what’s happening</li>
+  <li>• AI reflects the emotional dynamics</li>
+  <li>• You gain clarity before responding</li>
+</ul>
+
+<p className="text-xs text-slate-600">
+  For confusing conversations, mixed signals, or emotionally charged situations.
+</p>
+
                  <ul className="text-sm text-slate-600 space-y-2 mb-6">
                   <li>• You describe the situation</li>
-                  <li>• Choose a tone: soft / neutral / firm</li>
-                  <li>• Receive a carefully worded response by email</li>
+                  <li>• Choose how heavy you are feeling</li>
+                  <li>• Receive a clarity report</li>
                 </ul>
                 <p className="text-xs text-slate-600">
                   Preparing for a tough conversation with parents, bosses, or family.
                 </p>
               </div>
-              <span className="mt-4 inline-flex items-center text-sm font-semibold text-amber-700 group-hover:text-amber-800">
-                Explain this for me • ₹199
-                <ArrowRight className="ml-2 w-5 h-5" />
-                
-              </span>
+             <span className="mt-4 inline-flex items-center text-sm font-semibold text-amber-700 group-hover:text-amber-800">
+  Get Human + AI Insight • ₹999
+  <ArrowRight className="ml-2 w-5 h-5" />
+</span>
             </Link>
 
             {/* Sankalpa mini card */}

@@ -199,6 +199,57 @@ export type Database = {
         }
         Relationships: []
       }
+      clarity_requests: {
+        Row: {
+          ai_preview: string | null
+          attempts: string | null
+          audio_url: string | null
+          clarity_hope: string | null
+          created_at: string | null
+          email: string
+          heaviness: number | null
+          id: string
+          input_type: string
+          name: string | null
+          payment_id: string | null
+          preview_insight: string | null
+          situation: string | null
+          status: string | null
+        }
+        Insert: {
+          ai_preview?: string | null
+          attempts?: string | null
+          audio_url?: string | null
+          clarity_hope?: string | null
+          created_at?: string | null
+          email: string
+          heaviness?: number | null
+          id?: string
+          input_type: string
+          name?: string | null
+          payment_id?: string | null
+          preview_insight?: string | null
+          situation?: string | null
+          status?: string | null
+        }
+        Update: {
+          ai_preview?: string | null
+          attempts?: string | null
+          audio_url?: string | null
+          clarity_hope?: string | null
+          created_at?: string | null
+          email?: string
+          heaviness?: number | null
+          id?: string
+          input_type?: string
+          name?: string | null
+          payment_id?: string | null
+          preview_insight?: string | null
+          situation?: string | null
+          status?: string | null
+        }
+        Relationships: []
+      }
       daily_checkins: {
         Row: {
           created_at: string | null
