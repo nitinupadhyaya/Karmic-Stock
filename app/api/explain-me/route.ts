@@ -123,22 +123,6 @@ try {
   }
 }
 
-
-  const { error: updateError } = await supabase
-  .from('clarity_requests')
-  .update({
-    preview_insight,
-    status: 'preview_ready',
-  })
-  .eq('id', requestId);
-
-
-  if (updateError) {
-    console.error('❌ SUPABASE UPDATE ERROR:', updateError);
-  } else {
-    console.log('✅ Supabase preview_insight saved');
-  }
-
 } catch (err) {
   console.error('❌ Groq insight failed (outer):', err);
 }
@@ -167,6 +151,7 @@ try {
     }
 
     /* 5️⃣ Admin notification */
+  {/*
     const transporter = nodemailer.createTransport({
       host: process.env.SMTP_HOST,
       port: Number(process.env.SMTP_PORT),
@@ -192,14 +177,17 @@ Email: ${email}
 Request ID:
 ${requestId}
 `,
-    });
+});
+
+*/}
 
     /* 6️⃣ Success */
    return NextResponse.json({
-  success: true,
-  id: requestId,
-  status: preview_insight ? 'preview_ready' : 'submitted',
-});
+    success: true,
+    id: requestId,
+    preview_insight,
+  });
+
 
 
   } catch (err) {

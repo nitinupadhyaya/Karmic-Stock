@@ -359,39 +359,30 @@ export default function Home() {
   
               <div>
                 <p className="text-[11px] font-semibold tracking-widest uppercase text-amber-600 mb-2">
-                  🧠 Human + AI Insight · Situation clarity
+                  🦉 Human + AI Insight · Situation clarity
                 </p>
-                <p className="mt-2 text-sm text-slate-500">
-  Sometimes clarity comes before the right words.
-</p>
+                
 
                 <h4 className="font-serif text-lg text-slate-900 mb-2">
                  Help Me Understand This
                 </h4>
 
                 <ul className="text-sm text-slate-600 space-y-2 mb-6">
-  <li>• You describe what’s happening</li>
-  <li>• AI reflects the emotional dynamics</li>
-  <li>• You gain clarity before responding</li>
-</ul>
-
-<p className="text-xs text-slate-600">
-  For confusing conversations, mixed signals, or emotionally charged situations.
-</p>
-
-                 <ul className="text-sm text-slate-600 space-y-2 mb-6">
-                  <li>• You describe the situation</li>
-                  <li>• Choose how heavy you are feeling</li>
-                  <li>• Receive a clarity report</li>
+                  <li>• You describe what’s happening</li>
+                  <li>• AI reflects the emotional dynamics</li>
+                  <li>• You gain clarity before responding</li>
                 </ul>
-                <p className="text-xs text-slate-600">
-                  Preparing for a tough conversation with parents, bosses, or family.
+              
+                <p className="mt-2 text-sm text-slate-500">
+                  Sometimes clarity comes before the right words.
                 </p>
+              
               </div>
+
              <span className="mt-4 inline-flex items-center text-sm font-semibold text-amber-700 group-hover:text-amber-800">
-  Get Human + AI Insight • ₹999
-  <ArrowRight className="ml-2 w-5 h-5" />
-</span>
+              Get Human + AI Insight • ₹999
+            <ArrowRight className="ml-2 w-5 h-5" />
+            </span>
             </Link>
 
             {/* Sankalpa mini card */}
