@@ -10,6 +10,68 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
 
+interface PillarProps {
+  title: string;
+  subtitle: string;
+  desc: string;
+  module: string;
+  icon: string;
+}
+
+interface GenerationItem {
+  name: string;
+  years: string;
+  theme: string;
+  relationWord: string;
+}
+
+const generations: GenerationItem[] = [
+  {
+    name: 'Lost Generation',
+    years: '1883–1900',
+    theme: 'Silence',
+    relationWord: 'Duty',
+  },
+  {
+    name: 'Greatest Generation',
+    years: '1901–1927',
+    theme: 'Survival',
+    relationWord: 'Commitment',
+  },
+  {
+    name: 'Baby Boomers',
+    years: '1946–1964',
+    theme: 'Sacrifice',
+    relationWord: 'Adjustment',
+  },
+  {
+    name: 'Generation X',
+    years: '1965–1980',
+    theme: 'Suppression',
+    relationWord: 'Stability',
+  },
+  {
+    name: 'Millennials',
+    years: '1981–1996',
+    theme: 'Anxiety',
+    relationWord: 'Compatibility',
+  },
+  {
+    name: 'Generation Z',
+    years: '1997–2012',
+    theme: 'Overwhelm',
+    relationWord: 'Boundaries',
+  },
+  {
+    name: 'Generation Beta',
+    years: '2013–',
+    theme: 'Early Awareness',
+    relationWord: 'Healing',
+  },
+];
+
+
+
 const lineVariants: Variants = {
   hidden: { opacity: 0, y: 14 },
   visible: {
@@ -117,13 +179,13 @@ function HelpFunnel() {
             {/* Situational prompts row */}
             <div className="flex flex-wrap gap-2 mb-4 text-xs">
               <span className="px-3 py-1 rounded-full bg-rose-50 text-rose-700 border border-rose-100">
-                Going through heartbreak?
+                Going through heartbreak or tough situationship?
               </span>
               <span className="px-3 py-1 rounded-full bg-amber-50 text-amber-800 border border-amber-100">
-                Preparing for a tough conversation?
+                Have you been Ghosted, Benched or Breadcrumbed?
               </span>
               <span className="px-3 py-1 rounded-full bg-slate-50 text-slate-700 border border-slate-200">
-                Feeling stuck in a draining relationship?
+                Do you fear missing out or struggle with tough conversations?
               </span>
             </div>
 
@@ -193,12 +255,41 @@ function HelpFunnel() {
   );
 }
 
+function Pillar({
+  title,
+  subtitle,
+  desc,
+  module,
+  icon,
+}: PillarProps) {
+  return (
+    <motion.div
+      whileHover={{ y: -6 }}
+      className="bg-white/80 backdrop-blur
+                 border border-amber-100 rounded-2xl
+                 p-6 text-center shadow-sm"
+    >
+      <div className="text-4xl mb-4">{icon}</div>
+      <h4 className="font-serif text-xl text-slate-900">{title}</h4>
+      <p className="text-xs uppercase tracking-wider text-amber-600 mb-3">
+        {subtitle}
+      </p>
+      <p className="text-sm text-slate-600 mb-4">{desc}</p>
+      <span className="text-xs font-semibold text-rose-600">
+        → {module}
+      </span>
+    </motion.div>
+  );
+}
+
+
 export default function Home() {
   return (
     <div className="min-h-screen bg-gradient-to-br from-amber-50/70 via-white to-rose-50/30">
       {/* HERO */}
       <section className="relative max-w-5xl mx-auto px-6 pt-24 pb-16 text-center overflow-hidden">
         {/* HERO BACKGROUND AURA */}
+        
         <div className="absolute inset-0 pointer-events-none">
           <motion.div
             initial={{ opacity: 0 }}
@@ -207,11 +298,20 @@ export default function Home() {
             className="absolute -top-24 left-1/2 -translate-x-1/2 w-[600px] h-[600px] rounded-full bg-gradient-to-br from-amber-200/30 via-rose-200/20 to-transparent blur-3xl"
           />
 
-          <motion.div
-            animate={{ scale: [1, 1.05, 1] }}
-            transition={{ duration: 8, repeat: Infinity, ease: 'easeInOut' }}
-            className="absolute top-10 right-1/4 w-[400px] h-[400px] rounded-full bg-gradient-to-br from-rose-200/20 to-transparent blur-3xl"
-          />
+         <motion.div
+  className="absolute inset-0
+             bg-[linear-gradient(120deg,rgba(251,191,36,0.18),rgba(244,63,94,0.12),rgba(251,191,36,0.18))]
+             bg-[length:200%_200%]"
+  animate={{
+    backgroundPosition: ['0% 50%', '100% 50%', '0% 50%'],
+  }}
+  transition={{
+    duration: 18,
+    repeat: Infinity,
+    ease: 'easeInOut',
+  }}
+/>
+
         </div>
 
         {/* HERO CONTENT */}
@@ -258,9 +358,9 @@ export default function Home() {
             transition={{ delay: 1.1, duration: 0.6 }}
             className="mt-6 text-lg text-slate-600 max-w-2xl mx-auto"
           >
-            Thoughtful tools for healing emotional pain,
-            finding the right words,
-            and restoring inner balance — without overwhelm.
+           Thoughtful, affordable tools for healing emotional pain —
+grounded, practical, and structured for self-healing.
+
           </motion.p>
 
           {/* Situation badges directly under hero copy */}
@@ -271,15 +371,17 @@ export default function Home() {
             className="mt-6 flex flex-wrap justify-center gap-3 text-l"
           >
             <span className="px-3 py-1 rounded-full bg-rose-50 text-rose-700 border border-rose-100">
-              Going through heartbreak?
+              Going through heartbreak, tough situationship, or feel friendzoned?
             </span>
             <span className="px-3 py-1 rounded-full bg-amber-50 text-amber-800 border border-amber-100">
-              Preparing for a tough conversation?
+              Have you been ghosted, benched or breadcrumbed?
             </span>
             <span className="px-3 py-1 rounded-full bg-slate-50 text-slate-700 border border-slate-200">
-              Feeling stuck in a draining relationship?
+              Do you have fear of missing out or wonder if you only live once?
             </span>
           </motion.div>
+
+          
 
           {/* BIG CENTRAL CTA: 7-DAY RECOVERY */}
           <motion.div
@@ -496,6 +598,72 @@ export default function Home() {
       {/* You can now keep the rest of your sections mostly as-is, 
           minus the duplicated big cards you had before. */}
 
+       <Reveal>
+  <section className="relative max-w-6xl mx-auto px-6 py-24 overflow-hidden">
+    
+    {/* animated aura */}
+    <motion.div
+      className="absolute inset-0
+                 bg-[radial-gradient(circle_at_30%_20%,rgba(251,191,36,0.18),transparent_60%),
+                     radial-gradient(circle_at_70%_70%,rgba(244,63,94,0.15),transparent_60%)]"
+      animate={{ opacity: [0.6, 0.85, 0.6] }}
+      transition={{ duration: 10, repeat: Infinity }}
+    />
+
+    <div className="relative z-10">
+      <h3 className="text-center font-serif text-4xl text-amber-700 mb-4">
+        The Four Inner Pillars
+      </h3>
+
+      <p className="text-center text-slate-600 max-w-2xl mx-auto mb-16">
+        Our work is rooted in the Antahkarna — the four inner faculties through which
+        human beings experience, process, and heal relationships.
+      </p>
+
+      <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-8">
+        
+        {/* MANAS */}
+        <Pillar
+          title="Manas"
+          subtitle="Emotional Mind"
+          desc="Stabilising emotional turbulence after heartbreak or relational shock."
+          module="7-Day Heartbreak Healing"
+          icon="🌊"
+        />
+
+        {/* BUDDHI */}
+        <Pillar
+          title="Buddhi"
+          subtitle="Discernment"
+          desc="Seeing situations clearly before reacting or deciding."
+          module="Clarity Seeking"
+          icon="🔍"
+        />
+
+        {/* AHAMKARA */}
+        <Pillar
+          title="Ahamkāra"
+          subtitle="Sense of Self"
+          desc="Working through identity wounds, attachment, and self-worth."
+          module="1-1 Counselling"
+          icon="🪞"
+        />
+
+        {/* CHITTA */}
+        <Pillar
+          title="Citta"
+          subtitle="Stored Patterns"
+          desc="Understanding cyclic emotional memory and relational rhythms."
+          module="Shakti Rhythm"
+          icon="🌺"
+        />
+
+      </div>
+    </div>
+  </section>
+</Reveal>
+
+
       <ClarityFlow />
 
       <Reveal>
@@ -518,6 +686,7 @@ export default function Home() {
               <li>• You feel emotionally overwhelmed but want clarity</li>
               <li>• You prefer calm structure over motivational hype</li>
               <li>• You value psychological and philosophical grounding</li>
+              <li>• You prefer non judgemental healing </li>
             </ul>
           </div>
 
@@ -528,11 +697,98 @@ export default function Home() {
             <ul className="space-y-2 text-slate-600">
               <li>• Crisis situations or severe mental health distress</li>
               <li>• People looking for instant emotional fixes</li>
-              <li>• Therapy replacement or diagnosis</li>
+              <li>• Therapy replacement</li>
             </ul>
           </div>
         </section>
       </Reveal>
+
+      <Reveal>
+  <section className="max-w-6xl mx-auto px-6 py-24">
+    <h3 className="text-center font-serif text-3xl text-rose-700 mb-4">
+      Across Generations
+    </h3>
+
+    <p className="text-center text-slate-600 max-w-2xl mx-auto mb-16">
+      Relationships evolve with time — from duty to awareness, from survival to choice.
+      Each generation carries its own emotional language.
+    </p>
+
+    <div
+      className="flex gap-10 overflow-x-auto pb-6
+                 [&::-webkit-scrollbar]:hidden"
+    >
+      {generations.map((gen, index) => (
+        <motion.div
+          key={gen.name}
+          initial={{ opacity: 0, y: 12 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          transition={{ delay: index * 0.08 }}
+          className="min-w-[190px] flex flex-col items-center text-center"
+        >
+          {/* line-art node */}
+          <div className="w-14 h-14 rounded-full
+                          border border-amber-300
+                          flex items-center justify-center
+                          text-amber-600 mb-3">
+            ─◯─
+          </div>
+
+          <p className="font-semibold text-slate-800">
+            {gen.name}
+          </p>
+
+          <p className="text-xs text-slate-500 mb-1">
+            {gen.years}
+          </p>
+
+          <p className="text-xs italic text-slate-500 mb-2">
+            {gen.theme}
+          </p>
+
+          <span className="text-sm font-medium text-rose-600">
+            “{gen.relationWord}”
+          </span>
+        </motion.div>
+      ))}
+    </div>
+
+    {/* Bridging presence */}
+<div className="mt-10 flex flex-col items-center">
+  <motion.div
+    className="h-px w-3/4
+               bg-gradient-to-r
+               from-transparent via-amber-400/60 to-transparent"
+    animate={{ opacity: [0.4, 0.8, 0.4] }}
+    transition={{ duration: 4, repeat: Infinity }}
+  />
+
+  <p className="mt-6 max-w-xl text-center text-sm text-slate-600 leading-relaxed">
+    At <span className="font-semibold text-rose-600">The Relationships Lab</span>,
+    we hold space for every generation —
+    translating emotional wisdom across time,
+    so conversations can soften,
+    understanding can deepen,
+    and relationships can breathe again.
+  </p>
+</div>
+
+
+    {/* Evolution hint */}
+    <p className="mt-10 text-center text-xs text-slate-500">
+      Relationship language gently evolved from <span className="italic">duty</span> →
+      <span className="italic"> commitment</span> →
+      <span className="italic"> adjustment</span> →
+      <span className="italic"> compatibility</span> →
+      <span className="italic"> boundaries</span> →
+      <span className="italic"> healing</span>.
+    </p>
+  
+  </section>
+</Reveal>
+
+
 
       <Reveal>
         <section className="max-w-5xl mx-auto px-6 py-20">
