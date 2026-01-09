@@ -61,6 +61,7 @@ export default function Footer() {
                 <p className="text-sm text-slate-500 dark:text-slate-400">
                   © {new Date().getFullYear()} The Relationships Lab. All rights reserved.
                 </p>
+                 <span className="ml-1 text-sm text-amber-700">In gratitude to the divine and our ancestors.</span>
               </div>
         
       </div>

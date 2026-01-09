@@ -124,6 +124,7 @@
     max-width: 70ch;
     margin: 0 auto;
   }
+  
 
   .blog-content h1 {
     font-size: 2rem;
@@ -190,3 +191,4 @@
     @apply bg-white text-gray-900;
   }
 }
+

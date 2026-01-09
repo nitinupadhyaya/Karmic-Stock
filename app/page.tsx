@@ -114,7 +114,6 @@ function HelpFunnel() {
             <p className="text-slate-600 mb-4">
               Share what you’re dealing with-
             </p>
-
             {/* Situational prompts row */}
             <div className="flex flex-wrap gap-2 mb-4 text-xs">
               <span className="px-3 py-1 rounded-full bg-rose-50 text-rose-700 border border-rose-100">
@@ -429,7 +428,7 @@ export default function Home() {
             </p>
 
             <h4 className="font-serif text-lg text-slate-900 mb-2">
-              Understand Her Monthly Rhythm
+              Understand Her Monthly Rhythm · This is Biology · Not Drama
             </h4>
 
           <ul className="text-sm text-slate-600 space-y-2 mb-6">
