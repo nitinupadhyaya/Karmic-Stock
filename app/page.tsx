@@ -23,53 +23,60 @@ interface GenerationItem {
   years: string;
   theme: string;
   relationWord: string;
+  offset:number;
 }
 
 const generations: GenerationItem[] = [
-  {
-    name: 'Lost Generation',
-    years: '1883–1900',
-    theme: 'Silence',
-    relationWord: 'Duty',
+ {
+    name: "Silent Generation",
+    years: "1928–1945",
+    theme: "Survival & Duty",
+    relationWord: "dharma",
+    offset: 0,
   },
   {
-    name: 'Greatest Generation',
-    years: '1901–1927',
-    theme: 'Survival',
-    relationWord: 'Commitment',
+    name: "Baby Boomers",
+    years: "1946–1964",
+    theme: "Responsibility & Stability",
+    relationWord: "sacrifice",
+    offset: 40,
   },
   {
-    name: 'Baby Boomers',
-    years: '1946–1964',
-    theme: 'Sacrifice',
-    relationWord: 'Adjustment',
+    name: "Gen X",
+    years: "1965–1980",
+    theme: "Adjustment & Balance",
+    relationWord: "compromise",
+    offset: 80,
   },
   {
-    name: 'Generation X',
-    years: '1965–1980',
-    theme: 'Suppression',
-    relationWord: 'Stability',
+    name: "Millennials",
+    years: "1981–1996",
+    theme: "Compatibility & Meaning",
+    relationWord: "connection",
+    offset: 120,
   },
   {
-    name: 'Millennials',
-    years: '1981–1996',
-    theme: 'Anxiety',
-    relationWord: 'Compatibility',
+    name: "Gen Z",
+    years: "1997–2012",
+    theme: "Boundaries & Identity",
+    relationWord: "authenticity",
+    offset: 80,
   },
   {
-    name: 'Generation Z',
-    years: '1997–2012',
-    theme: 'Overwhelm',
-    relationWord: 'Boundaries',
+    name: "Gen Alpha",
+    years: "2013–2024",
+    theme: "Emotional Literacy",
+    relationWord: "expression",
+    offset: 40,
   },
   {
-    name: 'Generation Beta',
-    years: '2013–',
-    theme: 'Early Awareness',
-    relationWord: 'Healing',
+    name: "Gen Beta",
+    years: "2025+",
+    theme: "Integration & Awareness",
+    relationWord: "presence",
+    offset: 0,
   },
 ];
-
 
 
 const lineVariants: Variants = {
@@ -182,7 +189,7 @@ function HelpFunnel() {
                 Going through heartbreak or tough situationship?
               </span>
               <span className="px-3 py-1 rounded-full bg-amber-50 text-amber-800 border border-amber-100">
-                Have you been Ghosted, Benched or Breadcrumbed?
+                Have you been ghosted, benched or breadcrumbed?
               </span>
               <span className="px-3 py-1 rounded-full bg-slate-50 text-slate-700 border border-slate-200">
                 Do you fear missing out or struggle with tough conversations?
@@ -465,17 +472,17 @@ grounded, practical, and structured for self-healing.
                 
 
                 <h4 className="font-serif text-lg text-slate-900 mb-2">
-                 Help Me Understand This
+                 Emotional Clarity Report
                 </h4>
 
                 <ul className="text-sm text-slate-600 space-y-2 mb-6">
-                  <li>• You describe what’s happening</li>
-                  <li>• AI reflects the emotional dynamics</li>
-                  <li>• You gain clarity before responding</li>
+                  <li>• You describe what’s weighing on you</li>
+                  <li>• You share optional details for a deeper analysis</li>
+                  <li>• Our expert human counselors collaborates with AI to prepare your emotional report</li>
                 </ul>
               
                 <p className="mt-2 text-sm text-slate-500">
-                  Sometimes clarity comes before the right words.
+                  Untangling relational dynamics across generations- from dharma to YOLO.
                 </p>
               
               </div>
@@ -703,6 +710,15 @@ grounded, practical, and structured for self-healing.
         </section>
       </Reveal>
 
+      <div className="absolute inset-0 pointer-events-none">
+  <div className="mx-auto h-full w-[2px]
+                  bg-gradient-to-b
+                  from-transparent
+                  via-amber-300/40
+                  to-transparent" />
+</div>
+
+
       <Reveal>
   <section className="max-w-6xl mx-auto px-6 py-24">
     <h3 className="text-center font-serif text-3xl text-rose-700 mb-4">
@@ -710,49 +726,66 @@ grounded, practical, and structured for self-healing.
     </h3>
 
     <p className="text-center text-slate-600 max-w-2xl mx-auto mb-16">
-      Relationships evolve with time — from duty to awareness, from survival to choice.
+      Relationships evolve with time — from duty to awareness, from survival to presence.
       Each generation carries its own emotional language.
     </p>
 
-    <div
-      className="flex gap-10 overflow-x-auto pb-6
-                 [&::-webkit-scrollbar]:hidden"
-    >
-      {generations.map((gen, index) => (
-        <motion.div
-          key={gen.name}
-          initial={{ opacity: 0, y: 12 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ delay: index * 0.08 }}
-          className="min-w-[190px] flex flex-col items-center text-center"
-        >
-          {/* line-art node */}
-          <div className="w-14 h-14 rounded-full
-                          border border-amber-300
-                          flex items-center justify-center
-                          text-amber-600 mb-3">
-            ─◯─
-          </div>
+<div className="relative max-w-5xl mx-auto py-16">
+  <div className="flex flex-wrap justify-center gap-x-16 gap-y-20">
+    {generations.map((gen, index) => (
+      <motion.div
+        key={gen.name}
+        initial={{ opacity: 0, y: 12 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true }}
+        transition={{ delay: index * 0.08 }}
+        style={{ marginTop: gen.offset }}
+        className="w-[180px] flex flex-col items-center text-center"
+      >
+        <div className="w-14 h-14 rounded-full
+                        border border-amber-300
+                        flex items-center justify-center
+                        text-amber-600 mb-3">
+          ◯
+        </div>
 
-          <p className="font-semibold text-slate-800">
-            {gen.name}
-          </p>
+        <p className="font-semibold text-slate-800">
+          {gen.name}
+        </p>
 
-          <p className="text-xs text-slate-500 mb-1">
-            {gen.years}
-          </p>
+        <p className="text-xs text-slate-500">
+          {gen.years}
+        </p>
 
-          <p className="text-xs italic text-slate-500 mb-2">
-            {gen.theme}
-          </p>
+        <p className="text-xs italic text-slate-500 mb-2">
+          {gen.theme}
+        </p>
 
-          <span className="text-sm font-medium text-rose-600">
-            “{gen.relationWord}”
-          </span>
-        </motion.div>
-      ))}
-    </div>
+        <span className="text-sm font-medium text-rose-600">
+          “{gen.relationWord}”
+        </span>
+      </motion.div>
+    ))}
+  </div>
+</div>
+ {/* Evolution hint */}
+    <p className="mt-10 text-center text-xs text-slate-500">
+      Relationship language gently evolved from <span className="italic">dharma</span> →
+      <span className="italic"> sacrifice</span> →
+      <span className="italic"> compromise</span> →
+      <span className="italic"> connection</span> →
+      <span className="italic"> authenticity</span> →
+      <span className="italic"> expression</span> →
+      <span className="italic"> presence</span>.
+    </p>
+  
+
+<p className="mt-12 text-center text-sm text-slate-600 max-w-xl mx-auto">
+  Time in relationships is not linear.
+  What one generation learns, another remembers —
+  in new language, with deeper awareness.
+</p>
+
 
     {/* Bridging presence */}
 <div className="mt-10 flex flex-col items-center">
@@ -775,16 +808,7 @@ grounded, practical, and structured for self-healing.
 </div>
 
 
-    {/* Evolution hint */}
-    <p className="mt-10 text-center text-xs text-slate-500">
-      Relationship language gently evolved from <span className="italic">duty</span> →
-      <span className="italic"> commitment</span> →
-      <span className="italic"> adjustment</span> →
-      <span className="italic"> compatibility</span> →
-      <span className="italic"> boundaries</span> →
-      <span className="italic"> healing</span>.
-    </p>
-  
+   
   </section>
 </Reveal>
 

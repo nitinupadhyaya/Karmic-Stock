@@ -46,6 +46,10 @@ export async function POST(req: Request) {
     const name = formData.get('name') as string;
     const email = formData.get('email') as string;
     const heaviness = Number(formData.get('heaviness'));
+     const dob = formData.get('dob') as string;
+    const tob = formData.get('tob') as string;
+    const pob = formData.get('pob') as string;
+
 
     let situation: string | null = null;
     let attempts: string | null = null;
@@ -69,6 +73,9 @@ export async function POST(req: Request) {
         situation,
         attempts,
         clarity_hope,
+        dob,
+        tob,
+        pob,
         status: 'submitted',
       })
       .select()
