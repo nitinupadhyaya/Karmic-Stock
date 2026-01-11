@@ -34,9 +34,9 @@ export default function PaymentSuccess() {
           
           <Link
             href="/blog"
-            className="block w-full bg-white border-2 border-slate-200 hover:border-slate-300 text-slate-700 py-4 px-8 rounded-xl font-semibold hover:bg-slate-50 transition-all duration-200"
+            className="block w-full bg-gradient-to-r from-rose-500 to-rose-600 hover:from-rose-600 hover:to-rose-700 text-white py-4 px-8 rounded-xl font-semibold shadow-lg hover:shadow-xl transition-all duration-200"
           >
-            Explore our emotional clarity blogs 
+            Explore our emotional clarity blogs →
           </Link>
         </div>
       </div>

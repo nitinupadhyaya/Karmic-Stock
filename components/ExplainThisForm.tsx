@@ -466,7 +466,7 @@ export function ExplainMeForm() {
           console.log('🔙 Back from birth step');
           back();
         }} 
-        className="px-6 py-3 text-slate-600 hover:text-slate-900 font-medium transition-colors pointer-events-auto"
+        className="bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white px-8 py-3 rounded-xl font-semibold shadow-lg hover:shadow-xl transform hover:-translate-y-0.5 transition-all duration-200 pointer-events-auto active:translate-y-0"
       >
         Back
       </button>
