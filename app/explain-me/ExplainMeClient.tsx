@@ -18,7 +18,7 @@ export default function ExplainMeClient() {
   Clarity Report
 </h1>
 
-<p className="text-md text-rose-600 leading-relaxed max-w-2xl mx-auto">
+<p className="text-md text-amber-700 leading-relaxed max-w-2xl mx-auto">
   That FOMO keeping you up at 2 AM?<br />
   Overthinking every text? Feeling stuck in the scroll? <br />
   Or maybe you're asking deeper questions—what's my <strong>Dharma</strong>, my purpose, why this heaviness now? <br />

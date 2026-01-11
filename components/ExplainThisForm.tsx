@@ -7,6 +7,12 @@ const STORAGE_KEY = 'clarity_request_draft_v2';
 
 type Mode = 'text' | 'audio';
 
+const isValidEmail = (email: string): boolean => {
+  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  return emailRegex.test(email);
+};
+
+
 export function ExplainMeForm() {
   const [step, setStep] = useState(0);
   const [mode, setMode] = useState<Mode>('text');
@@ -171,10 +177,10 @@ export function ExplainMeForm() {
         </div>
 
         <div className="flex gap-3">
-          <button onClick={() => setShowPreview(false)} className="btn-secondary">
+          <button onClick={() => setShowPreview(false)} className="bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 disabled:from-slate-300 disabled:to-slate-400 text-white px-8 py-3 rounded-xl font-semibold shadow-lg hover:shadow-xl transform hover:-translate-y-0.5 transition-all duration-200 disabled:cursor-not-allowed disabled:shadow-none pointer-events-auto">
             Back
           </button>
-          <button onClick={submitForm} disabled={submitting} className="btn-primary">
+          <button onClick={submitForm} disabled={submitting} className="bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 disabled:from-slate-300 disabled:to-slate-400 text-white px-8 py-3 rounded-xl font-semibold shadow-lg hover:shadow-xl transform hover:-translate-y-0.5 transition-all duration-200 disabled:cursor-not-allowed disabled:shadow-none pointer-events-auto">
             {submitting ? 'Submitting…' : 'Confirm & Submit'}
           </button>
         </div>
@@ -231,15 +237,35 @@ export function ExplainMeForm() {
                 </h2>
 <input
   type="email"
-  className="input w-full h-12 px-4 py-3 border-2 border-slate-200 rounded-xl mt-3"
-  placeholder="Your email (required for insights)"
+  className={`input w-full h-12 px-4 py-3 border-2 rounded-xl mt-3 transition-all ${
+    draft.email && !isValidEmail(draft.email)
+      ? 'border-red-300 bg-red-50 focus:border-red-400'
+      : 'border-slate-200 focus:border-indigo-400 hover:border-slate-300'
+  }`}
+  placeholder="your.email@example.com"
   value={draft.email}
   onChange={(e) => setDraft({ ...draft, email: e.target.value })}
 />
 
-                <button onClick={next} className="btn-primary ml-auto block">
-                  Continue
-                </button>
+{!draft.email && (
+  <p className="text-sm text-slate-500 mt-1">Email required for insights delivery</p>
+)}
+{draft.email && !isValidEmail(draft.email) && (
+  <p className="text-sm text-red-600 mt-1">Please enter a valid email address</p>
+)}
+
+                <button 
+  onClick={next}
+  disabled={!draft.email || !isValidEmail(draft.email)}  // ✅ DISABLES UNTIL VALID EMAIL
+  className={`bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white px-8 py-3 rounded-xl font-semibold shadow-lg hover:shadow-xl transform hover:-translate-y-0.5 transition-all duration-200 ${
+    !draft.email || !isValidEmail(draft.email)
+      ? 'disabled:from-slate-300 disabled:to-slate-400 disabled:cursor-not-allowed disabled:shadow-none opacity-50'
+      : ''
+  }`}
+>
+  Continue
+</button>
+
               </>
             )}
 
@@ -250,10 +276,10 @@ export function ExplainMeForm() {
                   How would you like to share?
                 </h2>
                 <div className="flex flex-col sm:flex-row gap-3">
-                  <button onClick={() => { setMode('text'); next(); }} className="btn-secondary w-full">
+                  <button onClick={() => { setMode('text'); next(); }} className="bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 disabled:from-slate-300 disabled:to-slate-400 text-white px-8 py-3 rounded-xl font-semibold shadow-lg hover:shadow-xl transform hover:-translate-y-0.5 transition-all duration-200 disabled:cursor-not-allowed disabled:shadow-none pointer-events-auto">
                     Write
                   </button>
-                  <button onClick={() => { setMode('audio'); next(); }} className="btn-secondary w-full">
+                  <button onClick={() => { setMode('audio'); next(); }} className="bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 disabled:from-slate-300 disabled:to-slate-400 text-white px-8 py-3 rounded-xl font-semibold shadow-lg hover:shadow-xl transform hover:-translate-y-0.5 transition-all duration-200 disabled:cursor-not-allowed disabled:shadow-none pointer-events-auto">
                     Record voice
                   </button>
                 </div>
@@ -314,7 +340,7 @@ export function ExplainMeForm() {
           e.preventDefault(); 
           back();
         }} 
-        className="px-6 py-3 text-slate-600 hover:text-slate-900 font-medium"
+        className="bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 disabled:from-slate-300 disabled:to-slate-400 text-white px-8 py-3 rounded-xl font-semibold shadow-lg hover:shadow-xl transform hover:-translate-y-0.5 transition-all duration-200 disabled:cursor-not-allowed disabled:shadow-none pointer-events-auto"
       >
         Back
       </button>
@@ -364,8 +390,8 @@ export function ExplainMeForm() {
       />
     </div>
     <div className="flex justify-between mt-6">
-      <button onClick={back} className="btn-ghost px-6 py-2">Back</button>
-      <button onClick={next} className="btn-primary px-8 py-3">
+      <button onClick={back} className="bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 disabled:from-slate-300 disabled:to-slate-400 text-white px-8 py-3 rounded-xl font-semibold shadow-lg hover:shadow-xl transform hover:-translate-y-0.5 transition-all duration-200 disabled:cursor-not-allowed disabled:shadow-none pointer-events-auto">Back</button>
+      <button onClick={next} className="bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 disabled:from-slate-300 disabled:to-slate-400 text-white px-8 py-3 rounded-xl font-semibold shadow-lg hover:shadow-xl transform hover:-translate-y-0.5 transition-all duration-200 disabled:cursor-not-allowed disabled:shadow-none pointer-events-auto">
         Continue →
       </button>
     </div>
@@ -480,8 +506,8 @@ export function ExplainMeForm() {
                   placeholder="e.g., 'Talked to friends, read self-help books, tried meditation apps...'"
                 />
                 <div className="flex justify-between">
-                  <button onClick={back} className="btn-ghost">Back</button>
-                  <button onClick={next} className="btn-primary">
+                  <button onClick={back} className="bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 disabled:from-slate-300 disabled:to-slate-400 text-white px-8 py-3 rounded-xl font-semibold shadow-lg hover:shadow-xl transform hover:-translate-y-0.5 transition-all duration-200 disabled:cursor-not-allowed disabled:shadow-none pointer-events-auto">Back</button>
+                  <button onClick={next} className="bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 disabled:from-slate-300 disabled:to-slate-400 text-white px-8 py-3 rounded-xl font-semibold shadow-lg hover:shadow-xl transform hover:-translate-y-0.5 transition-all duration-200 disabled:cursor-not-allowed disabled:shadow-none pointer-events-auto">
                     Continue
                   </button>
                 </div>
@@ -507,8 +533,8 @@ export function ExplainMeForm() {
                   placeholder="e.g., 'Understand why I feel stuck, clear next steps...'"
                 />
                 <div className="flex justify-between">
-                  <button onClick={back} className="btn-ghost">Back</button>
-                  <button onClick={goToPreview} className="btn-primary">
+                  <button onClick={back} className="bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 disabled:from-slate-300 disabled:to-slate-400 text-white px-8 py-3 rounded-xl font-semibold shadow-lg hover:shadow-xl transform hover:-translate-y-0.5 transition-all duration-200 disabled:cursor-not-allowed disabled:shadow-none pointer-events-auto">Back</button>
+                  <button onClick={goToPreview} className="bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 disabled:from-slate-300 disabled:to-slate-400 text-white px-8 py-3 rounded-xl font-semibold shadow-lg hover:shadow-xl transform hover:-translate-y-0.5 transition-all duration-200 disabled:cursor-not-allowed disabled:shadow-none pointer-events-auto">
                     Preview & Submit
                   </button>
                 </div>

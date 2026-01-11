@@ -14,7 +14,7 @@ export async function GET(
 
   const { data, error } = await supabase
     .from('clarity_requests')
-    .select('name, preview_insight')
+    .select('name, preview_insight, email')
     .eq('id', id)
     .single();
 
@@ -25,6 +25,7 @@ export async function GET(
 
   return NextResponse.json({
     name: data.name,
+    mail: data.email,  // ✅ Add this
     preview_insight: data.preview_insight,
   });
 }
