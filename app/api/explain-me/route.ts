@@ -46,9 +46,17 @@ export async function POST(req: Request) {
     const name = formData.get('name') as string;
     const email = formData.get('email') as string;
     const heaviness = Number(formData.get('heaviness'));
-     const dob = formData.get('dob') as string;
-    const tob = formData.get('tob') as string;
-    const pob = formData.get('pob') as string;
+
+    const dob_raw = formData.get('dob') as string;
+    const tob_raw = formData.get('tob') as string;
+    const pob_raw = formData.get('pob') as string;
+
+    // ✅ Convert empty strings to NULL for optional date fields
+    const dob = dob_raw ? dob_raw : null;
+    const tob = tob_raw ? tob_raw : null;
+    const pob = pob_raw ? pob_raw : null;
+
+    console.log('Date fields:', { dob_raw, dob, tob_raw, tob, pob_raw, pob }); // Debug
 
 
     let situation: string | null = null;
@@ -64,22 +72,22 @@ export async function POST(req: Request) {
 
     /* 1️⃣ Insert base record */
     const { data: row, error } = await supabase
-      .from('clarity_requests')
-      .insert({
-        input_type,
-        name,
-        email,
-        heaviness,
-        situation,
-        attempts,
-        clarity_hope,
-        dob,
-        tob,
-        pob,
-        status: 'submitted',
-      })
-      .select()
-      .single();
+  .from('clarity_requests')
+  .insert({
+    input_type,
+    name,
+    email,
+    heaviness,
+    situation,
+    attempts,
+    clarity_hope,
+    dob,      // ✅ Now NULL when empty
+    tob,      // ✅ Now NULL when empty
+    pob,      // ✅ Now NULL when empty
+    status: 'submitted',
+  })
+  .select()
+  .single();
 
     if (error || !row) throw error;
 

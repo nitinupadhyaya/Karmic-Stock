@@ -5,7 +5,7 @@ import { ExplainMeForm } from '@/components/ExplainThisForm';
 
 export default function ExplainMeClient() {
   return (
-    <div className="max-w-3xl mx-auto">
+    <div className="max-w-3xl mx-auto from-white via-rose-50/60 to-indigo-50/40">
 
       {/* Header */}
       <motion.div
@@ -14,47 +14,49 @@ export default function ExplainMeClient() {
         transition={{ duration: 0.8 }}
         className="text-center mb-12"
       >
-        <h1 className="font-serif text-4xl md:text-5xl text-slate-900 font-black mb-6">
-          Explain-Me
-        </h1>
+       <h1 className="font-serif text-4xl md:text-5xl text-slate-900 font-black mb-6">
+  Clarity Report
+</h1>
 
-        <p className="text-lg text-slate-600 leading-relaxed max-w-2xl mx-auto">
-          When something feels heavy, tangled, or impossible to name —
-          this is a space to slow it down and see it clearly.
-        </p>
+<p className="text-md text-rose-600 leading-relaxed max-w-2xl mx-auto">
+  That FOMO keeping you up at 2 AM?<br />
+  Overthinking every text? Feeling stuck in the scroll? <br />
+  Or maybe you're asking deeper questions—what's my <strong>Dharma</strong>, my purpose, why this heaviness now? <br />
+  No matter your age or stage, this is your space to slow down, untangle, and see clearly.
+</p>
+
       </motion.div>
 
       {/* Preview */}
       <div className="bg-white/80 border border-slate-200 rounded-3xl p-8 mb-10 shadow-md">
+        
         <h2 className="font-serif text-2xl font-semibold mb-4 text-slate-800">
-          Sample Clarity Report (Preview)
-        </h2>
+  What Your Full Report Looks Like
+</h2>
 
-        <div className="space-y-4 text-sm text-slate-700 leading-relaxed">
-          <p><strong>1. What you’re actually dealing with</strong><br />
-            This situation is not just about the surface problem. It reflects competing
-            pressures on security, responsibility, and emotional safety.
-          </p>
+<div className="space-y-4 text-sm text-slate-700 leading-relaxed">
+  <p><strong>1. The real issue (not just surface stuff)</strong><br />
+    Cuts through the noise to show what's <em>actually</em> weighing on you.
+  </p>
 
-          <p><strong>2. Why this feels heavy</strong><br />
-            When uncertainty and emotional obligation overlap, the mind remains in
-            a low-grade state of threat, draining clarity.
-          </p>
+  <p><strong>2. Why it feels so heavy</strong><br />
+    Explains the emotional + mental drain in simple terms.
+  </p>
 
-          <p><strong>3. The repeating pattern</strong><br />
-            A loop of responsibility → guilt → over-extension → resentment
-            quietly sustains the confusion.
-          </p>
+  <p><strong>3. Your hidden pattern</strong><br />
+    Spots the quiet loop keeping you stuck (like guilt → over-giving → resentment).
+  </p>
 
-          <p><strong>4. What clarity actually means here</strong><br />
-            Not answers yet — but seeing which pressures belong to you,
-            and which do not.
-          </p>
-        </div>
+  <p><strong>4. True clarity</strong><br />
+    Helps you see what’s yours to carry, what’s not. 
+    (The real freedom step.)
+  </p>
+</div>
 
-        <p className="text-xs text-slate-500 mt-4">
-          This is a sample preview. Your report will be written specifically for your situation.
-        </p>
+<p className="text-xs text-slate-500 mt-4 bg-amber-50 p-3 rounded-lg border border-amber-100">
+  ✨ This is a preview. Yours will be written just for <em>your</em> situation.
+</p>
+
       </div>
 
       {/* Submission Options */}

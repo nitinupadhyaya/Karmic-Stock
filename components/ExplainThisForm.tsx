@@ -27,7 +27,6 @@ export function ExplainMeForm() {
     attempts: '',
     clarityHope: '',
     heaviness: 5,
-    happiness: 5, // Added for new slider
     dob: '',
     tob: '',
     pob: '',
@@ -88,21 +87,17 @@ export function ExplainMeForm() {
 
   // Map frontend fields to exact Supabase column names
   formData.append('name', draft.name || '');
-  formData.append('email', draft.email || ''); // Add email field to form if missing
+  formData.append('email', draft.email || '');
   formData.append('situation', draft.situation || '');
   formData.append('attempts', draft.attempts || '');
-  formData.append('clarity_hope', draft.clarityHope || ''); // Note: camelCase → snake_case
+  formData.append('clarity_hope', draft.clarityHope || '');  // ✅ snake_case
   formData.append('heaviness', draft.heaviness.toString());
-  
-  // Map happiness to heaviness or add happiness column to table
-  // formData.append('happiness', draft.happiness.toString()); // Only if you add this column
-  
   formData.append('dob', draft.dob || '');
   formData.append('tob', draft.tob || '');
   formData.append('pob', draft.pob || '');
-  
   formData.append('input_type', mode);
-
+  
+  
   if (mode === 'audio' && audioBlob) {
     formData.append('audio', audioBlob, 'recording.webm');
   }
@@ -160,8 +155,7 @@ export function ExplainMeForm() {
         <div className="text-sm space-y-3 text-slate-700">
           <p><strong>Name:</strong> {draft.name || '—'}</p>
           <p><strong>Current heaviness:</strong> {draft.heaviness} / 10</p>
-          <p><strong>Heavenliness:</strong> {draft.happiness} / 10</p>
-
+          
           {mode === 'text' ? (
             <p className="whitespace-pre-wrap">{draft.situation}</p>
           ) : (
@@ -232,7 +226,9 @@ export function ExplainMeForm() {
                     setDraft({ ...draft, name: e.target.value })
                   }
                 />
-                
+                <h2 className="text-xl font-serif text-indigo-800">
+                  Your email
+                </h2>
 <input
   type="email"
   className="input w-full h-12 px-4 py-3 border-2 border-slate-200 rounded-xl mt-3"
@@ -338,41 +334,46 @@ export function ExplainMeForm() {
   </>
 )}
 
-            {/* STEP 3: Happiness Slider (NEW) */}
-            {step === 3 && (
-              <>
-                <h2 className="text-xl font-serif text-indigo-800">
-                  How heavenly does it feel right now? (1-10)
-                </h2>
-                <p className="text-sm text-slate-600">
-                  Rate your current happiness level. This helps contextualize your situation.
-                </p>
-                <div className="space-y-4">
-                  <div className="flex items-center justify-between text-sm font-medium text-slate-700">
-                    <span>Heavy / Low</span>
-                    <span>{draft.happiness}/10</span>
-                    <span>Heavenly / High</span>
-                  </div>
-                  <input
-                    type="range"
-                    min="1"
-                    max="10"
-                    step="1"
-                    value={draft.happiness}
-                    onChange={(e) => setDraft({ ...draft, happiness: parseInt(e.target.value) })}
-                    className="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-indigo-500 hover:accent-indigo-600"
-                  />
-                </div>
-                <div className="flex justify-between">
-                  <button onClick={back} className="btn-ghost">Back</button>
-                  <button onClick={next} className="btn-primary">
-                    Continue
-                  </button>
-                </div>
-              </>
-            )}
+           {/* STEP 3: Heaviness Slider */}
+{step === 3 && (
+  <>
+    <h2 className="text-xl font-serif text-indigo-800">
+      How heavy does it feel right now? (1-10)
+    </h2>
+    <p className="text-sm text-slate-600">
+      Rate emotional heaviness. 1 = light/heavenly, 10 = very heavy.
+    </p>
+    <div className="space-y-4">
+      <div className="flex items-center justify-between text-sm font-medium text-slate-700">
+        <span>Light (1)</span>
+        <span>{draft.heaviness}/10</span>  {/* ✅ Use heaviness */}
+        <span>Heavy (10)</span>
+      </div>
+      <input
+        type="range"
+        min="1"
+        max="10"
+        step="1"
+        value={draft.heaviness}  
+        onChange={(e) => {
+          const value = parseInt(e.target.value);
+          console.log('Slider updated:', value);  // ✅ Debug
+          setDraft({ ...draft, heaviness: value });
+        }}
+        className="w-full h-3 bg-gradient-to-r from-slate-200 to-indigo-200 rounded-lg appearance-none cursor-pointer accent-indigo-500 hover:accent-indigo-600 shadow-sm"
+      />
+    </div>
+    <div className="flex justify-between mt-6">
+      <button onClick={back} className="btn-ghost px-6 py-2">Back</button>
+      <button onClick={next} className="btn-primary px-8 py-3">
+        Continue →
+      </button>
+    </div>
+  </>
+)}
 
-            {/* STEP 4: Birth context (MOVED & OPTIONAL) */}
+
+{/* STEP 4: Birth context (MOVED & OPTIONAL) */}
             
 
 {step === 4 && (

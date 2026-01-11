@@ -42,11 +42,12 @@ export default async function InsightPage({ params }: InsightPageProps) {
           Ready for your full clarity report? (Human-reviewed)
         </p>
         <a
-          href={`/explain-me/payment/${id}`}
-          className="inline-block px-8 py-4 bg-rose-500 text-white rounded-xl font-medium hover:bg-rose-600 transition"
+          href={`/explain-me/payment/${id}`}  // ✅ Now dynamic with [id]
+          className="inline-block px-8 py-4 bg-gradient-to-r from-rose-500 to-rose-600 hover:from-rose-600 hover:to-rose-700 text-white rounded-xl font-semibold shadow-lg hover:shadow-xl transition-all duration-200"
         >
-          Get Full Report (₹299)
+          Unlock Full Report (₹999)
         </a>
+
       </div>
     </div>
   );

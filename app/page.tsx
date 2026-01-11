@@ -730,6 +730,18 @@ grounded, practical, and structured for self-healing.
       Each generation carries its own emotional language.
     </p>
 
+     {/* Evolution hint */}
+    <p className="mt-10 text-center text-m text-amber-700">
+      Relationship language gently evolved from <span className="italic">dharma</span> →
+      <span className="italic"> sacrifice</span> →
+      <span className="italic"> compromise</span> →
+      <span className="italic"> connection</span> →
+      <span className="italic"> authenticity</span> →
+      <span className="italic"> expression</span> →
+      <span className="italic"> presence</span>.
+    </p>
+  
+
 <div className="relative max-w-5xl mx-auto py-16">
   <div className="flex flex-wrap justify-center gap-x-16 gap-y-20">
     {generations.map((gen, index) => (
@@ -768,17 +780,8 @@ grounded, practical, and structured for self-healing.
     ))}
   </div>
 </div>
- {/* Evolution hint */}
-    <p className="mt-10 text-center text-xs text-slate-500">
-      Relationship language gently evolved from <span className="italic">dharma</span> →
-      <span className="italic"> sacrifice</span> →
-      <span className="italic"> compromise</span> →
-      <span className="italic"> connection</span> →
-      <span className="italic"> authenticity</span> →
-      <span className="italic"> expression</span> →
-      <span className="italic"> presence</span>.
-    </p>
-  
+
+ 
 
 <p className="mt-12 text-center text-sm text-slate-600 max-w-xl mx-auto">
   Time in relationships is not linear.
