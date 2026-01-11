@@ -476,9 +476,9 @@ grounded, practical, and structured for self-healing.
                 </h4>
 
                 <ul className="text-sm text-slate-600 space-y-2 mb-6">
-                  <li>• You describe what’s weighing on you</li>
+                  <li>• You describe what is weighing on you</li>
                   <li>• You share optional details for a deeper analysis</li>
-                  <li>• Our expert human counselors collaborates with AI to prepare your emotional report</li>
+                  <li>• Our expert human counselors in collaboration with AI prepare your detailed emotional report</li>
                 </ul>
               
                 <p className="mt-2 text-sm text-slate-500">
