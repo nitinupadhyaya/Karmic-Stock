@@ -25,7 +25,7 @@ export async function POST(req: NextRequest) {
 
     // ✅ FIXED: receipt ≤ 40 chars
     const razorpayOrder = await razorpay.orders.create({
-      amount: 100, // ₹999
+      amount: 99900, // ₹999
       currency: 'INR',
       receipt: `exp-${crypto.randomUUID().slice(0, 8)}`, // ✅ 12 chars max
       notes: {
