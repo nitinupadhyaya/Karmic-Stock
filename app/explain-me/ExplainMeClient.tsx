@@ -18,12 +18,15 @@ export default function ExplainMeClient() {
   Clarity Report
 </h1>
 
-<p className="text-md text-rose-300 leading-relaxed max-w-2xl mx-auto">
+<p className="text-md text-rose-500 leading-relaxed max-w-3xl mx-auto">
   That FOMO keeping you up at 2 AM?<br />
   Overthinking every text? Feeling stuck in the scroll? <br />
-  Or maybe you're asking deeper questions—what's my <strong>Dharma</strong>, my purpose, why this heaviness now? <br />
-  No matter your age or stage, this is your space to slow down, untangle, and see clearly.
+  Or maybe you're asking deeper questions—what's my <strong>Dharma</strong>, my purpose, why this heaviness now? <br /><br />
+  <span className="px-3 py-1 rounded-full bg-rose-50 text-rose-800 border border-rose-100">
+    No matter your age or stage, this is your space to slow down, untangle, and see clearly.
+  </span>  
 </p>
+
 
       </motion.div>
 

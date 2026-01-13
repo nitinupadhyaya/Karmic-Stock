@@ -447,9 +447,11 @@ grounded, practical, and structured for self-healing.
             Or choose what you need right now
           </h3>
           {/* <div className="grid md:grid-cols-3 gap-6">*/}
-          <div className="flex gap-6 overflow-x-auto scroll-smooth pb-4
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+
+          {/*<div className="flex gap-6 overflow-x-auto scroll-smooth pb-4
                 [-ms-overflow-style:none] [scrollbar-width:none]
-                [&::-webkit-scrollbar]:hidden">
+                [&::-webkit-scrollbar]:hidden"> */}
   
             {/* Explain This mini card 
             <Link
