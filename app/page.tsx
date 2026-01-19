@@ -20,6 +20,16 @@ interface PillarProps {
   icon: string;
 }
 
+
+
+const MODULE_ROUTES: Record<string, string> = {
+  "7-Day Heartbreak Healing": "/prescription/preview",
+  "Explain Me": "/explain-me",
+  "Shakti Rhythm": "/shakti-rythm/preview",
+  "Counselling": "/counselling",
+};
+
+
 interface GenerationItem {
   name: string;
   years: string;
@@ -271,23 +281,40 @@ function Pillar({
   module,
   icon,
 }: PillarProps) {
+
+  const href = MODULE_ROUTES[module];
+
   return (
-    <motion.div
-      whileHover={{ y: -6 }}
-      className="bg-white/80 backdrop-blur
-                 border border-amber-100 rounded-2xl
-                 p-6 text-center shadow-sm"
+    <Link
+      href={href ?? "#"}
+      className="block focus:outline-none"
     >
-      <div className="text-4xl mb-4">{icon}</div>
-      <h4 className="font-serif text-xl text-slate-900">{title}</h4>
-      <p className="text-xs uppercase tracking-wider text-amber-600 mb-3">
-        {subtitle}
-      </p>
-      <p className="text-sm text-slate-600 mb-4">{desc}</p>
-      <span className="text-xs font-semibold text-rose-600">
-        → {module}
-      </span>
-    </motion.div>
+      <motion.div
+        whileHover={{ y: -6 }}
+        className="cursor-pointer bg-white/80 backdrop-blur
+                   border border-amber-100 rounded-2xl
+                   p-6 text-center shadow-sm
+                   hover:shadow-md transition"
+      >
+        <div className="text-4xl mb-4">{icon}</div>
+
+        <h4 className="font-serif text-xl text-slate-900">
+          {title}
+        </h4>
+
+        <p className="text-xs uppercase tracking-wider text-amber-600 mb-3">
+          {subtitle}
+        </p>
+
+        <p className="text-sm text-slate-600 mb-4">
+          {desc}
+        </p>
+
+        <span className="text-xs font-semibold text-rose-600">
+          → {module}
+        </span>
+      </motion.div>
+    </Link>
   );
 }
 
@@ -704,25 +731,24 @@ grounded, practical, and structured for self-healing.
           desc="Stabilising emotional turbulence after heartbreak or relational shock."
           module="7-Day Heartbreak Healing"
           icon="🌊"
+          
         />
+<Pillar
+  title="Buddhi"
+  subtitle="Discernment"
+  desc="Seeing situations clearly before reacting or deciding."
+  module="Explain Me"
+  icon="🔍"
+/>
 
-        {/* BUDDHI */}
-        <Pillar
-          title="Buddhi"
-          subtitle="Discernment"
-          desc="Seeing situations clearly before reacting or deciding."
-          module="Clarity Seeking"
-          icon="🔍"
-        />
+<Pillar
+  title="Ahamkāra"
+  subtitle="Sense of Self"
+  desc="Working through identity wounds, attachment, and self-worth."
+  module="Counselling"
+  icon="🪞"
+/>
 
-        {/* AHAMKARA */}
-        <Pillar
-          title="Ahamkāra"
-          subtitle="Sense of Self"
-          desc="Working through identity wounds, attachment, and self-worth."
-          module="1-1 Counselling"
-          icon="🪞"
-        />
 
         {/* CHITTA */}
         <Pillar
@@ -731,6 +757,7 @@ grounded, practical, and structured for self-healing.
           desc="Understanding cyclic emotional memory and relational rhythms."
           module="Shakti Rhythm"
           icon="🌺"
+          
         />
 
       </div>

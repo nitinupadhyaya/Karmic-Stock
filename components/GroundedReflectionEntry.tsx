@@ -76,7 +76,7 @@ function getSuggestedPath(dimension: Dimension) {
     case "chitta":
       return {
         label: "Sometimes patterns are biological",
-        route: "/shakti-rhythm/preview",
+        route: "/shakti-rythm/preview",
       };
     case "ahamkara":
       return {
