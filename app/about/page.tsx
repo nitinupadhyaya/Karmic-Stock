@@ -4,6 +4,8 @@ import { motion } from 'framer-motion';
 import Link from 'next/link';
 import Image from 'next/image';
 import { Heart, Sparkles, Users, Layers } from 'lucide-react';
+import { Linkedin } from "lucide-react";
+
 
 export default function AboutPage() {
   return (
@@ -116,23 +118,35 @@ export default function AboutPage() {
       <p className="text-xs text-slate-600">
         Counsellor · Emotional Educator · Spiritual Healing Practitioner
       </p>
+      <a
+    href="https://www.linkedin.com/in/gurlleen-khhokhr-77499618/" // replace with real URL
+    target="_blank"
+    rel="noopener noreferrer"
+    className="mt-1 inline-flex items-center gap-1 text-xs text-slate-500 hover:text-blue-600 transition"
+  >
+    <Linkedin className="w-3.5 h-3.5" />
+    <span className="text-xs">View professional background</span>
+  </a>
     </div>
   </div>
 
   <p className="text-sm text-slate-700 leading-relaxed">
-    Gurleen works at the heart of emotional healing — offering one-to-one counselling,
-    spiritual guidance, and emotionally safe spaces for deep inner work. Alongside her
-    formal qualifications as a counsellor and educator, her practice is rooted in lived
-    responsibility and long-term caregiving.
-    <br /><br />
-    Through years of supporting her mother through bipolar illness, Gurleen developed a
-    grounded spiritual approach that emphasizes presence, steadiness, and compassionate
-    strength. She is also a widely appreciated talk-show host, known for holding honest,
-    humane conversations around emotional pain and relationships.
-    <br /><br />
-    At The Relationships Lab, she anchors the work in emotional safety, attuned listening,
-    and the human warmth that makes healing possible.
-  </p>
+  Gurleen works at the heart of emotional healing — offering one-to-one counselling,
+  spiritual guidance, and emotionally safe spaces for deep inner work. Alongside her
+  formal qualifications as a counsellor and educator, her practice is rooted in lived
+  responsibility and long-term caregiving.
+  <br /><br />
+  Through her childhood years of supporting a close family member through deep emotional and psychological
+  challenges, Gurleen developed a grounded spiritual approach that emphasizes presence,
+  steadiness, and compassionate strength. These experiences shaped her ability to sit with
+  pain without urgency — and to guide others with patience and care.
+  <br /><br />
+  She is also a widely appreciated talk-show host, known for holding honest, humane
+  conversations around emotional pain, relationships, and healing. At The Relationships Lab,
+  she anchors the work in emotional safety, attuned listening, and the human warmth that makes
+  healing possible.
+</p>
+
 </div>
 
 
@@ -143,15 +157,24 @@ export default function AboutPage() {
       <Image src="/Nitin.jpeg" alt="Nitin Upadhyaya" fill className="object-cover" />
     </div>
     <div>
-      <p className="font-semibold text-slate-900">Nitin Upadhyaya</p>
+      <p className="font-semibold text-slate-900">Dr. Nitin Upadhyaya</p>
       <p className="text-xs text-slate-600">
         Emotional Learning Architect · Systems Designer · Educator
       </p>
+      <a
+    href="https://www.linkedin.com/in/nitin-upadhyay-565797112/" // replace with real URL
+    target="_blank"
+    rel="noopener noreferrer"
+    className="mt-1 inline-flex items-center gap-1 text-xs text-slate-500 hover:text-blue-600 transition"
+  >
+    <Linkedin className="w-3.5 h-3.5" />
+     <span className="text-xs">View professional background</span>
+  </a>
     </div>
   </div>
 
   <p className="text-sm text-slate-700 leading-relaxed">
-    Nitin designs the structure beneath emotional growth. With over a decade of experience
+    Dr. Nitin designs the structure beneath emotional growth. With over a decade of experience
     in higher education teaching mathematics, physics, and systems thinking, his work focuses
     on translating emotional and relational complexity into clear, learnable frameworks.
     <br /><br />

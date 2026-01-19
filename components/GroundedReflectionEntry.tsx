@@ -91,6 +91,8 @@ function getSuggestedPath(dimension: Dimension) {
 // --------------------------------------------------
 export default function GroundedReflectionEntry() {
   const [step, setStep] = useState(0);
+  const [selectedLevel, setSelectedLevel] = useState<number | null>(null);
+
   const [scores, setScores] = useState<Record<Dimension, number>>({
     manas: 0,
     buddhi: 0,
@@ -99,6 +101,7 @@ export default function GroundedReflectionEntry() {
   });
 
   const isComplete = step >= PANELS.length;
+
 
   const primaryDimension = isComplete
     ? getPrimaryDimension(scores)
@@ -109,10 +112,17 @@ export default function GroundedReflectionEntry() {
     : null;
 
   function handleSelect(level: number) {
-    const current = PANELS[step];
-    setScores((prev) => ({ ...prev, [current.id]: level }));
-    setTimeout(() => setStep((s) => s + 1), 300);
-  }
+  const current = PANELS[step];
+  setSelectedLevel(level);
+
+  setScores((prev) => ({ ...prev, [current.id]: level }));
+
+  setTimeout(() => {
+    setSelectedLevel(null);
+    setStep((s) => s + 1);
+  }, 450);
+}
+
 
   return (
     <section className="mx-auto max-w-4xl px-4 py-16">
@@ -173,32 +183,55 @@ export default function GroundedReflectionEntry() {
   </span>
 </div>
 
-            {/* Resonance Selector */}
-            <div className="mt-4 flex items-end justify-center gap-4">
+           {/* Resonance Selector */}
+<div className="mt-6 flex flex-col items-center">
+  <div className="flex items-end justify-center gap-4">
+    {levels.map((level) => {
+      const isSelected = selectedLevel === level;
 
-              {levels.map((level) => (
-                <motion.button
-                  key={level}
-                  whileHover={{ scale: 1.05, y: -2 }}
-                  whileTap={{ scale: 0.95 }}
-                  onClick={() => handleSelect(level)}
-                  className="flex w-9 items-end justify-center rounded-lg bg-gradient-to-t from-amber-300/60 to-amber-200/30 hover:from-rose-400/70 hover:to-rose-300/40 border border-amber-300/40 shadow-sm transition-all duration-200"
+      return (
+        <motion.button
+          key={level}
+          onClick={() => handleSelect(level)}
+          whileTap={{ scale: 0.9 }}
+          initial={false}
+          animate={{ scale: isSelected ? 1.08 : 1 }}
+          className={`
+            flex w-9 items-end justify-center rounded-lg
+            transition-all duration-300
+            border shadow-sm
+            ${
+              isSelected
+                ? "bg-gradient-to-t from-rose-500 to-rose-400 border-rose-400 shadow-md"
+                : "bg-gradient-to-t from-amber-300/70 to-amber-200/40 border-amber-300/40"
+            }
+          `}
+          style={{ height: `${level * 12 + 16}px` }}
+          aria-label={`Resonance level ${level}`}
+        >
+          <span className="sr-only">{level}</span>
+        </motion.button>
+      );
+    })}
+  </div>
 
-                  style={{ height: `${level * 12 + 16}px` }}
+  {/* Micro-confirmation */}
+  {selectedLevel && (
+    <motion.p
+      initial={{ opacity: 0, y: 4 }}
+      animate={{ opacity: 1, y: 0 }}
+      className="mt-2 text-xs text-emerald-600 text-center"
+    >
+      Noted.
+    </motion.p>
+  )}
 
-                  aria-label={`Resonance level ${level}`}
-                  
+  {/* Instruction */}
+  <p className="mt-3 text-sm text-slate-500 text-center max-w-xs">
+    Short bar = less disturbing · Taller bar = more strongly felt
+  </p>
+</div>
 
-                >
-                  <span className="sr-only">{level}</span>
-                </motion.button>
-              ))}
-            </div>
-
-            <p className="mt-4 text-sm text-slate-400">
-              Choose what feels closest — gently and honestly.
-
-            </p>
           </motion.div>
         ) : (
           <motion.div
