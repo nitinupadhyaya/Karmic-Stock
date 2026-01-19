@@ -9,6 +9,8 @@ import Image from 'next/image';
 import { useState } from 'react';
 import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
+import GroundedReflectionEntry from '@/components/GroundedReflectionEntry';
+
 
 interface PillarProps {
   title: string;
@@ -178,7 +180,7 @@ function HelpFunnel() {
         {step === 'ask' && (
           <>
             <h3 className="font-serif text-2xl text-amber-700 mb-4">
-              Not sure where to begin?
+             Still unsure what would help most?
             </h3>
             <p className="text-slate-600 mb-4">
               Share what you’re dealing with-
@@ -350,6 +352,50 @@ export default function Home() {
             </motion.span>
           </motion.h1>
 
+                    {/* GROUNDED REFLECTION ENTRY */}
+         <motion.h2
+  initial={{ opacity: 0, y: 8 }}
+  animate={{ opacity: 1, y: 0 }}
+  transition={{ duration: 0.8, ease: "easeOut" }}
+  className="
+    mt-12
+    text-center
+    text-base
+    leading-relaxed
+    text-slate-700
+    max-w-xl
+    mx-auto
+    text-xl
+  "
+>
+  Many people arrive here unsure where to begin. This may help you <span className="text-amber-600/80 font-medium">notice</span> what matters most right now.
+
+</motion.h2>
+
+<section className="relative">
+  {/* soft divider */}
+  <div className="mx-auto h-px w-3/4
+                  bg-gradient-to-r
+                  from-transparent
+                  via-amber-300/40
+                  to-transparent" />
+
+  <Reveal>
+    <div className="mt-16">
+      <GroundedReflectionEntry />
+    </div>
+  </Reveal>
+</section>
+
+{/* TRANSITION PAUSE */}
+<section className="relative py-24">
+  <div className="mx-auto h-px w-1/3
+                  bg-gradient-to-r
+                  from-transparent
+                  via-slate-200
+                  to-transparent" />
+</section>
+
           {/* CLARITY DIVIDER */}
           <motion.div
             initial={{ width: 0 }}
@@ -388,7 +434,25 @@ grounded, practical, and structured for self-healing.
             </span>
           </motion.div>
 
-          
+
+
+          {/* TRANSITION PAUSE */}
+<section className="relative py-24">
+  <div className="mx-auto h-px w-1/3
+                  bg-gradient-to-r
+                  from-transparent
+                  via-slate-200
+                  to-transparent" />
+</section>
+
+
+
+
+
+ <h3 className="text-center text-sm font-semibold tracking-widest uppercase text-slate-500 mb-6">
+            Our Featured Heartbreak Recovery Path
+          </h3>
+
 
           {/* BIG CENTRAL CTA: 7-DAY RECOVERY */}
           <motion.div
@@ -443,9 +507,11 @@ grounded, practical, and structured for self-healing.
       {/* SECONDARY OPTIONS STRIP: smaller cards */}
       <Reveal>
         <section className="max-w-5xl mx-auto px-6 pb-20">
+        
           <h3 className="text-center text-sm font-semibold tracking-widest uppercase text-slate-500 mb-6">
             Or choose what you need right now
           </h3>
+          
           {/* <div className="grid md:grid-cols-3 gap-6">*/}
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
 
