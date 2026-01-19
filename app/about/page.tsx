@@ -106,57 +106,64 @@ export default function AboutPage() {
           <div className="grid md:grid-cols-2 gap-8">
 
             {/* Gurleen */}
-            <div className="bg-rose-50/60 rounded-3xl p-6 border border-rose-100 space-y-4">
-              <div className="flex items-center gap-4">
-                <div className="relative w-20 h-20 rounded-full overflow-hidden border border-rose-200 bg-rose-100">
-                  {/* Replace src when ready */}
-                  <Image src="/Gurleen.jpeg" alt="Gurleen Khokhar" fill className="object-cover" />
-                </div>
-                <div>
-                  <p className="font-semibold text-slate-900">Gurleen Khokhar</p>
-                  <p className="text-xs text-slate-600">
-                    Counsellor · Educator · Spiritual Healing Practitioner
-                  </p>
-                </div>
-              </div>
-              <p className="text-sm text-slate-700 leading-relaxed">
-                Gurleen brings years of experience in counselling, emotional guidance,
-                and spiritual practice. Alongside her formal training as a counsellor
-                and educator, her work has been shaped by deep personal responsibility —
-                including years of caring for and supporting her mother through bipolar illness,
-                where spiritual grounding became a vital source of resilience.
-                <br /><br />
-                She is also a widely appreciated talk-show host, known for creating safe,
-                honest conversations around emotional pain, relationships, and healing.
-                At The Relationships Lab, she anchors the work in emotional safety,
-                presence, and compassionate listening.
-              </p>
-            </div>
+<div className="bg-rose-50/60 rounded-3xl p-6 border border-rose-100 space-y-4">
+  <div className="flex items-center gap-4">
+    <div className="relative w-20 h-20 rounded-full overflow-hidden border border-rose-200 bg-rose-100">
+      <Image src="/Gurleen.jpeg" alt="Gurleen Khokhar" fill className="object-cover" />
+    </div>
+    <div>
+      <p className="font-semibold text-slate-900">Gurleen Khokhar</p>
+      <p className="text-xs text-slate-600">
+        Counsellor · Emotional Educator · Spiritual Healing Practitioner
+      </p>
+    </div>
+  </div>
+
+  <p className="text-sm text-slate-700 leading-relaxed">
+    Gurleen works at the heart of emotional healing — offering one-to-one counselling,
+    spiritual guidance, and emotionally safe spaces for deep inner work. Alongside her
+    formal qualifications as a counsellor and educator, her practice is rooted in lived
+    responsibility and long-term caregiving.
+    <br /><br />
+    Through years of supporting her mother through bipolar illness, Gurleen developed a
+    grounded spiritual approach that emphasizes presence, steadiness, and compassionate
+    strength. She is also a widely appreciated talk-show host, known for holding honest,
+    humane conversations around emotional pain and relationships.
+    <br /><br />
+    At The Relationships Lab, she anchors the work in emotional safety, attuned listening,
+    and the human warmth that makes healing possible.
+  </p>
+</div>
+
 
             {/* Nitin */}
-            <div className="bg-amber-50/60 rounded-3xl p-6 border border-amber-100 space-y-4">
-              <div className="flex items-center gap-4">
-                <div className="relative w-20 h-20 rounded-full overflow-hidden border border-amber-200 bg-amber-100">
-                  {/* Replace src when ready */}
-                  <Image src="/Nitin.jpeg" alt="Nitin Upadhyaya" fill className="object-cover" />
-                </div>
-                <div>
-                  <p className="font-semibold text-slate-900">Nitin Upadhyaya</p>
-                  <p className="text-xs text-slate-600">
-                    Educator · Systems Thinker · Emotional Learning Architect
-                  </p>
-                </div>
-              </div>
+<div className="bg-amber-50/60 rounded-3xl p-6 border border-amber-100 space-y-4">
+  <div className="flex items-center gap-4">
+    <div className="relative w-20 h-20 rounded-full overflow-hidden border border-amber-200 bg-amber-100">
+      <Image src="/Nitin.jpeg" alt="Nitin Upadhyaya" fill className="object-cover" />
+    </div>
+    <div>
+      <p className="font-semibold text-slate-900">Nitin Upadhyaya</p>
+      <p className="text-xs text-slate-600">
+        Emotional Learning Architect · Systems Designer · Educator
+      </p>
+    </div>
+  </div>
 
-              <p className="text-sm text-slate-700 leading-relaxed">
-                Nitin has spent over a decade teaching mathematics, physics, and systems thinking
-                in higher education. His work bridges analytical rigor with inner inquiry —
-                translating emotional and relational complexity into clear, structured pathways.
-                <br /><br />
-                At The Relationships Lab, he focuses on building calm frameworks inspired by classical Indian texts that help people
-                move from confusion to clarity through small, achievable steps.
-              </p>
-            </div>
+  <p className="text-sm text-slate-700 leading-relaxed">
+    Nitin designs the structure beneath emotional growth. With over a decade of experience
+    in higher education teaching mathematics, physics, and systems thinking, his work focuses
+    on translating emotional and relational complexity into clear, learnable frameworks.
+    <br /><br />
+    At The Relationships Lab, he develops the learning architecture, reflection flows, and
+    technology stack — drawing deeply from classical Indian texts alongside modern cognitive
+    and behavioral science. His emphasis is on calm, achievable progress: helping people move
+    from confusion to clarity through small, grounded steps.
+    <br /><br />
+    His guiding belief is that emotional understanding is not abstract — it can be designed,
+    practiced, and integrated into daily life.
+  </p>
+</div>
 
             
               

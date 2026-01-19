@@ -66,7 +66,7 @@ function getSuggestedPath(dimension: Dimension) {
     case "manas":
       return {
         label: "Have you recently been through a hearbreak?",
-        route: "/prescription",
+        route: "/prescription/preview",
       };
     case "buddhi":
       return {
@@ -76,7 +76,7 @@ function getSuggestedPath(dimension: Dimension) {
     case "chitta":
       return {
         label: "Sometimes patterns are biological",
-        route: "/shakti-rhythm",
+        route: "/shakti-rhythm/preview",
       };
     case "ahamkara":
       return {
@@ -155,6 +155,23 @@ export default function GroundedReflectionEntry() {
             <p className="mb-6 text-slate-600">
               {PANELS[step].question}
             </p>
+
+            {/* Resonance Meaning Guide */}
+<div className="mt-4 flex items-center justify-between text-xs text-slate-400 px-2">
+  <span className="flex items-center gap-1">
+    <span className="inline-block w-2 h-2 rounded-full bg-emerald-300/70" />
+    Less bothering
+  </span>
+
+  <span className="italic text-slate-300">
+    intensity of what you’re feeling
+  </span>
+
+  <span className="flex items-center gap-1">
+    Most bothering
+    <span className="inline-block w-2 h-2 rounded-full bg-rose-400/70" />
+  </span>
+</div>
 
             {/* Resonance Selector */}
             <div className="mt-4 flex items-end justify-center gap-4">
