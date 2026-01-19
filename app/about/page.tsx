@@ -157,9 +157,9 @@ export default function AboutPage() {
       <Image src="/Nitin.jpeg" alt="Nitin Upadhyaya" fill className="object-cover" />
     </div>
     <div>
-      <p className="font-semibold text-slate-900">Dr. Nitin Upadhyaya</p>
+      <p className="font-semibold text-slate-900">Dr. Nitin Upadhyay</p>
       <p className="text-xs text-slate-600">
-        Emotional Learning Architect · Systems Designer · Educator
+        Emotional Learning Designer · Systems Designer · Educator
       </p>
       <a
     href="https://www.linkedin.com/in/nitin-upadhyay-565797112/" // replace with real URL
@@ -174,7 +174,7 @@ export default function AboutPage() {
   </div>
 
   <p className="text-sm text-slate-700 leading-relaxed">
-    Dr. Nitin designs the structure beneath emotional growth. With over a decade of experience
+    Nitin designs the structure beneath emotional growth. With over a decade of experience
     in higher education teaching mathematics, physics, and systems thinking, his work focuses
     on translating emotional and relational complexity into clear, learnable frameworks.
     <br /><br />
