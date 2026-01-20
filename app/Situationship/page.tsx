@@ -395,7 +395,7 @@ export default function SituationshipThermometer() {
           <p className="text-sm md:text-base text-slate-600 font-medium">Share this clarity with friends who need it! 👯‍♀️</p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
             <a
-              href="https://wa.me/?text=🔥 My Situationship Score was X/10! Try yours in 30 secs: https://therelationshipslab.com/situationship"
+              href="https://wa.me/?text=🔥 My Situationship Score was X/10! Try yours in 30 secs: https://therelationshipslab.com/Situationship"
               className="px-8 py-4 bg-gradient-to-r from-emerald-500 to-emerald-600 text-white rounded-3xl font-semibold shadow-lg hover:shadow-xl transition-all text-base flex items-center gap-2"
             >
               💬 Share on WhatsApp
