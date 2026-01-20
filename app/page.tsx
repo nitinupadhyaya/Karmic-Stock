@@ -387,17 +387,18 @@ export default function Home() {
   className="
     mt-12
     text-center
-    text-base
+    text-xl
     leading-relaxed
     text-slate-700
     max-w-xl
     mx-auto
-    text-xl
   "
 >
-  Many people arrive here unsure where to begin. This may help you <span className="text-amber-600/80 font-medium">notice</span> what matters most right now.
-
+  Many people arrive here unsure where to begin.  
+  Answer a few questions below — your responses may help you{" "}
+  <span className="text-amber-600/80 font-medium">discover</span> the next steps.
 </motion.h2>
+
 
 <section className="relative">
   {/* soft divider */}
