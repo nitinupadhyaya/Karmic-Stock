@@ -228,8 +228,8 @@ export default function SituationshipThermometer() {
             </label>
 
             <div className="text-xs text-slate-500 space-y-1 ml-8">
-              <div>✅ YES: Kissing, sex, deep late-night talks</div>
-              <div>❌ NO: Purely platonic, surface chats only</div>
+              <div>✅ YES: Physical touch, deep late-night talks</div>
+              <div>❌ NO:  Surface chats only, Avoiding touch, Dismissing long conversations</div>
             </div>
           </div>
 
@@ -392,7 +392,7 @@ export default function SituationshipThermometer() {
           viewport={{ once: true }}
           className="text-center space-y-4 pt-12"
         >
-          <p className="text-sm md:text-base text-slate-600 font-medium">Share this clarity with friends who need it! 👯‍♀️</p>
+          <p className="text-sm md:text-base text-slate-600 font-medium">Share this clarity with friends who need it! 😇</p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
             <a
               href="https://wa.me/?text=🔥 My Situationship Score was X/10! Try yours in 30 secs: https://therelationshipslab.com/Situationship"
