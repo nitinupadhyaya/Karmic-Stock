@@ -18,7 +18,7 @@ export async function POST(req: NextRequest) {
 
     // Create Razorpay Order (amount in paise, e.g., 99900 for ₹999)
     const razorpayOrder = await razorpay.orders.create({
-      amount: 59900, // Replace with your price * 100
+      amount: 99900, // Replace with your price * 100
       currency: 'INR',
       receipt: `shakti-${Date.now()}`, // Unique receipt
       notes: {

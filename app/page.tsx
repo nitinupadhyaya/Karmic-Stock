@@ -515,7 +515,7 @@ grounded, practical, and structured for self-healing.
                 href="/prescription/preview"
                 className="inline-flex items-center justify-center w-full px-6 py-4 rounded-2xl bg-gradient-to-r from-rose-500 to-pink-500 text-white font-semibold text-lg hover:shadow-lg transition"
               >
-                Begin your calm recovery• ₹1,199 Early Access Price 
+                Begin your calm recovery• ₹2,999 Early Access Price 
                 <ArrowRight className="ml-2 w-5 h-5" />
               </Link>
             </div>
@@ -584,7 +584,7 @@ grounded, practical, and structured for self-healing.
               </div>
 
              <span className="mt-4 inline-flex items-center text-sm font-semibold text-amber-700 group-hover:text-amber-800">
-              Get Human + AI Insight • ₹999
+              Get Human + AI Insight • ₹1,999
             <ArrowRight className="ml-2 w-5 h-5" />
             </span>
             </Link>
@@ -652,7 +652,7 @@ grounded, practical, and structured for self-healing.
           </div>
 
           <span className="mt-4 inline-flex items-center text-sm font-semibold text-amber-700 group-hover:text-amber-800">
-            3-Day Shakti Rythm • ₹599 
+            3-Day Shakti Rythm • ₹999 
             <ArrowRight className="ml-2 w-5 h-5" />
           </span>
           </Link>
