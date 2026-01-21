@@ -135,6 +135,14 @@ const testimonials = [
   },
   {
     text:
+      'There cannot be a better person than Gurleen to run this program. Having known her for almost a decade now, I assure you that she works towards fulfilment. She lives her life to the lees and strives no less than that for the people who matter. I am sure all those who will walk up to her will return immensely satisfied. I wish her deeds all good luck.',
+    name: 'Maneet Singh',
+    location: 'Mumbai, India',
+    role: 'Education and Publishing Consultant',
+    img: '/testimonials/Maneet.jpeg',
+  },
+  {
+    text:
       'The Relationships Lab offers a very neat and focussed web experience, easy to comprehend with no clutter.',
     name: 'Brig. Sushil Bhasin',
     location: 'New Delhi, India',
