@@ -1,0 +1,827 @@
+'use client';
+
+import { motion, AnimatePresence } from 'framer-motion';
+import { useState, useEffect } from 'react';
+import Link from 'next/link';
+import { CheckCircleIcon } from '@heroicons/react/24/outline'; // Fixed import
+import { toPng } from 'html-to-image';
+import { useRef } from 'react';
+
+
+/* ---------------- TYPES & DATA ---------------- */
+// Keep all your existing TYPES, TRIGGERS, GITA_INSIGHTS, RELATIONSHIPS, INNER_RESPONSES
+
+/* ---------------- TYPES ---------------- */
+type Phase =
+  | 'idle'
+  | 'triggerSelected'
+  | 'revealing'
+  | 'gratitude';
+
+type TriggerKey =
+  | 'invalidation'
+  | 'domination'
+  | 'silence'
+  | 'overadvising'
+  | 'gaslighting'
+  | 'mockery'
+  | 'entitlement'
+  | 'micromanaging'
+  | 'withholding'
+  | 'inconsistency';
+
+type InnerResponseKey =
+  | 'feelSmall'
+  | 'feelAngry'
+  | 'shutDown'
+  | 'overExplain'
+  | 'feelGuilty'
+  | 'feelAnxious'
+  | 'freeze';
+
+type RelationshipKey =
+  | 'partner'
+  | 'parent'
+  | 'sibling'
+  | 'boss'
+  | 'friend'
+  | 'inlaw';
+
+/* ---------------- DATA ---------------- */
+const TRIGGERS = {
+  invalidation: {
+    label: "They dismiss my feelings",
+    genz: "Feeling low-key invisible",
+    why: "Your emotional experience is not being acknowledged.",
+    body: "Heart rate rises, chest tightens, Buddhi shuts down",
+    cbt: "Repeated invalidation trains the brain to doubt its own signals.",
+    gita: "Your truth does not require external permission. (BG 2.62–63)",
+    action: "Stop over-explaining. State once. Observe response.",
+  },
+  domination: {
+    label: "They interrupt or dominate conversations",
+    genz: "No space for me to exist",
+    why: "Your voice is repeatedly overridden.",
+    body: "Frustration spikes, jaw tightens, thoughts scramble",
+    cbt: "Power imbalance activates threat and shutdown responses.",
+    gita: "Speech aligned with ego disrupts harmony. (BG 3.35)",
+    action: "Pause. Speak slower. Do not compete for airtime.",
+  },
+  silence: {
+    label: "They go silent or withdraw",
+    genz: "Left on read… emotionally",
+    why: "Your nervous system is seeking closure.",
+    body: "Stomach knots, anticipation rises, mind loops",
+    cbt: "Ambiguity fuels rumination and anxiety loops.",
+    gita: "Stillness is not abandonment. (BG 6.5)",
+    action: "Name the silence internally. Do not pursue clarity externally.",
+  },
+  overadvising: {
+    label: "They constantly give advice",
+    genz: "Let me live, please",
+    why: "Your autonomy feels eroded.",
+    body: "Tension in shoulders, internal resistance, Buddhi distracted",
+    cbt: "Unsolicited advice signals lack of trust in competence.",
+    gita: "Wisdom is not control over another’s path. (BG 18.66)",
+    action: "Respond with: ‘I’m not looking for solutions right now.’",
+  },
+  gaslighting: {
+    label: "They deny or rewrite what happened",
+    genz: "Am I actually crazy?",
+    why: "Your sense of reality feels destabilized.",
+    body: "Mind races, chest tightens, Ahamkara reacts",
+    cbt: "Contradicted memory triggers identity threat.",
+    gita: "Truth remains even when denied. (BG 2.47)",
+    action: "Anchor to written facts. Reduce emotional debate.",
+  },
+  mockery: {
+    label: "They joke at my expense",
+    genz: "Publicly humbled for laughs",
+    why: "Your social standing feels undermined.",
+    body: "Blush, heart races, urge to defend",
+    cbt: "Humiliation activates shame responses.",
+    gita: "Humor without compassion wounds the self. (BG 13.8)",
+    action: "Withdraw laughter. Name discomfort privately.",
+  },
+  entitlement: {
+    label: "They act entitled to my time or energy",
+    genz: "My boundaries don’t exist",
+    why: "Your limits are being ignored.",
+    body: "Tension in hands, irritation spikes, Buddhi suppressed",
+    cbt: "Boundary violations exhaust regulation capacity.",
+    gita: "Desire unchecked becomes grasping. (BG 3.16)",
+    action: "Delay responses. Reduce availability.",
+  },
+  micromanaging: {
+    label: "They micromanage or monitor me",
+    genz: "I can’t breathe here",
+    why: "Your sense of agency is shrinking.",
+    body: "Chest tightens, shoulders tense, anxiety rises",
+    cbt: "Loss of control triggers helplessness.",
+    gita: "Attachment to control creates suffering. (BG 2.50)",
+    action: "Clarify ownership. Resist over-justification.",
+  },
+  withholding: {
+    label: "They withhold appreciation or warmth",
+    genz: "Affection feels conditional",
+    why: "Worth feels tied to performance.",
+    body: "Heart tightens, self-questioning, low mood",
+    cbt: "Intermittent reinforcement strengthens attachment anxiety.",
+    gita: "The Self is not earned. (BG 6.5)",
+    action: "Stop seeking praise. Self-validate.",
+  },
+  inconsistency: {
+    label: "They are emotionally inconsistent",
+    genz: "Hot today, cold tomorrow",
+    why: "Your nervous system can’t predict safety.",
+    body: "Mind oscillates, chest tightens, vigilance spikes",
+    cbt: "Unpredictability keeps the brain hypervigilant.",
+    gita: "Steadiness is a mark of wisdom. (BG 2.70)",
+    action: "Track patterns. Reduce emotional investment.",
+  },
+} as const;
+
+// Add this COMPLETE Gita data object after your TRIGGERS data:
+
+const GITA_INSIGHTS: Record<TriggerKey, { verse: string; quote: string }> = {
+  invalidation: { verse: "BG 2.62-63", quote: "From attachment springs desire, from desire anger, from anger confusion..." },
+  domination: { verse: "BG 3.35", quote: "Better one's own duty though imperfect than another's done perfectly." },
+  silence: { verse: "BG 6.5", quote: "Lift yourself by yourself. Do not let yourself be lowered by others." },
+  overadvising: { verse: "BG 18.66", quote: "Abandon all varieties of duties and surrender unto Me alone." },
+  gaslighting: { verse: "BG 2.47", quote: "Your right is to action alone, not to the fruits thereof." },
+  mockery: { verse: "BG 13.8", quote: "Humility, pridelessness, non-violence, tolerance..." },
+  entitlement: { verse: "BG 3.16", quote: "One who does not perform his prescribed duties... falls down." },
+  micromanaging: { verse: "BG 2.50", quote: "A man engaged in devotional service... attains peace." },
+  withholding: { verse: "BG 6.5", quote: "The self is the friend of the self..." },
+  inconsistency: { verse: "BG 2.70", quote: "One who is not disturbed by anything... attains peace." },
+} as const;
+
+
+
+
+const RELATIONSHIPS = {
+  partner: "Romantic closeness lowers emotional defenses.",
+  parent: "Early conditioning bypasses adult regulation.",
+  sibling: "Shared history triggers comparison and rivalry.",
+  boss: "Power imbalance blocks expression.",
+  friend: "Expectation of mutual care heightens hurt.",
+  inlaw: "Cultural + familial roles amplify sensitivity.",
+} as const;
+
+const INNER_RESPONSES: Record<InnerResponseKey, string> = {
+  feelSmall: "I feel small / childish",
+  feelAngry: "I feel angry / reactive",
+  shutDown: "I shut down",
+  overExplain: "I over-explain / justify",
+  feelGuilty: "I feel guilty",
+  feelAnxious: "I feel anxious",
+  freeze: "I freeze",
+};
+
+const shareGratitude = async () => {
+  if (navigator.share) {
+    await navigator.share({
+      title: 'A Moment of Gratitude',
+      text: 'Even when this relationship triggers me, I choose steadiness.',
+      url: window.location.href,
+    });
+  }
+};
+
+
+export default function TriggerClarityModule() {
+  const [phase, setPhase] = useState<Phase>('idle');
+  const [relationship, setRelationship] = useState<RelationshipKey>('partner');
+  const [trigger, setTrigger] = useState<TriggerKey>('invalidation');
+  const [innerResponse, setInnerResponse] = useState<InnerResponseKey>('feelSmall');
+  const [name, setName] = useState('');
+  const [gratitude, setGratitude] = useState('');
+  const [revealStep, setRevealStep] = useState(0);
+
+  const data = TRIGGERS[trigger];
+  const gitaInsight = GITA_INSIGHTS[trigger];
+  const gratitudeCardRef = useRef<HTMLDivElement>(null);
+
+
+
+  useEffect(() => {
+    if (phase === 'revealing') {
+      const timer = setTimeout(() => {
+        if (revealStep < 6) setRevealStep((prev) => prev + 1);
+      }, 800);
+      return () => clearTimeout(timer);
+    }
+  }, [phase, revealStep]);
+
+  const reveal = () => {
+    if (!name.trim()) {
+      alert('Please enter your name for personalized insights ☕');
+      return;
+    }
+    setPhase('revealing');
+    setRevealStep(0);
+  };
+
+
+  const shareOnWhatsApp = () => {
+  const text = `💖 A small note of gratitude for you.
+
+I made a gratitude card for you 🧡
+(Attaching it here)
+
+— ${name}
+The Relationships Lab`;
+
+  window.open(
+    `https://wa.me/?text=${encodeURIComponent(text)}`,
+    '_blank'
+  );
+};
+
+const downloadGratitudeCard = async () => {
+  if (!gratitudeCardRef.current) return;
+
+  const dataUrl = await toPng(gratitudeCardRef.current, {
+    backgroundColor: '#ffffff',
+    pixelRatio: 2,
+  });
+
+  const link = document.createElement('a');
+  link.href = dataUrl;
+  link.download = 'gratitude-card.png';
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+};
+
+  const showGratitudeCard = () => {
+    if (!gratitude.trim()) {
+      alert('Please share what you appreciate 💖');
+      return;
+    }
+    setPhase('gratitude');
+  };
+
+  const shareGratitudeAsImage = async () => {
+  if (!gratitudeCardRef.current) return;
+
+  try {
+    const dataUrl = await toPng(gratitudeCardRef.current, {
+      backgroundColor: '#ffffff',
+      pixelRatio: 2,
+      cacheBust: true,
+    });
+
+    const blob = await (await fetch(dataUrl)).blob();
+    const file = new File([blob], 'gratitude-card.png', {
+      type: blob.type,
+    });
+
+    // Mobile-native share (BEST UX)
+    if (navigator.share && navigator.canShare?.({ files: [file] })) {
+      await navigator.share({
+        files: [file],
+        title: 'Gratitude Card',
+        text: 'A small note of gratitude 🧡',
+      });
+      return;
+    }
+
+    // Desktop fallback: download image
+    const link = document.createElement('a');
+    link.href = dataUrl;
+    link.download = 'gratitude-card.png';
+    link.click();
+
+    // Optional WhatsApp nudge
+    window.open(
+      `https://wa.me/?text=${encodeURIComponent(
+        'I made a gratitude card for you 🧡 (image attached)'
+      )}`,
+      '_blank'
+    );
+  } catch (err) {
+    console.error('Failed to share gratitude card:', err);
+  }
+};
+
+
+  const createShareableCard = (type: 'result' | 'gratitude') => {
+    const text = type === 'result' 
+      ? `${name}'s trigger: ${data.label} → ${data.action}`
+      : `💖 To my ${relationship}: "${gratitude}" - ${name}`;
+    return `https://wa.me/?text=🧡 The Relationships Lab: ${text} therelationshipslab.com`;
+  };
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-amber-50/80 via-white to-rose-50/40">
+      <div className="max-w-5xl mx-auto px-6 lg:px-8 py-16 lg:py-24 space-y-12">
+
+        {/* HEADER */}
+        <section className="text-center space-y-6">
+          <div className="inline-flex items-center bg-gradient-to-r from-emerald-100 to-rose-200 px-6 py-3 rounded-full text-sm font-semibold text-emerald-800 shadow-md backdrop-blur-sm">
+            <CheckCircleIcon className="w-5 h-5 mr-2" />
+            Nervous System → Antahkarna → Gita Clarity
+          </div>
+          <motion.h1 
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="text-4xl md:text-5xl font-serif font-bold text-slate-900"
+          >
+            Why Am I Still Triggered?
+          </motion.h1>
+          <p className="text-lg md:text-xl text-slate-600 max-w-2xl mx-auto">
+            Coffee and clarity often go hand in hand. Let us brew a 30-second clarity map for {name || 'you'}!
+          </p>
+        </section>
+
+        {/* INPUTS - Name moved to top */}
+        {phase === 'idle' && (
+          <motion.section 
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="bg-white/90 backdrop-blur-xl rounded-3xl p-8 lg:p-12 border border-emerald-100/60 shadow-2xl space-y-8 max-w-2xl mx-auto"
+          >
+            {/* Name Input - Moved to top */}
+            <div>
+              <label className="text-xl font-serif font-semibold text-slate-800 block mb-3">
+                👋 What's your name?
+              </label>
+              <input
+                type="text"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                placeholder="Enter your first name"
+                className="w-full p-5 rounded-3xl border-2 border-slate-200 focus:border-emerald-400 focus:ring-4 focus:ring-emerald-100/50 text-xl text-center font-serif shadow-lg transition-all"
+              />
+            </div>
+
+            {/* Relationship */}
+            <div>
+              <label className="text-lg font-semibold">This happens with my…</label>
+              <select
+                value={relationship}
+                onChange={(e) => setRelationship(e.target.value as RelationshipKey)}
+                className="w-full mt-3 p-4 rounded-xl border-2 border-slate-200 focus:border-rose-400 text-lg"
+              >
+                {Object.entries(RELATIONSHIPS).map(([key]) => (
+                  <option key={key} value={key}>
+                    {key.charAt(0).toUpperCase() + key.slice(1)}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            {/* Trigger */}
+            <div>
+              <label className="text-lg font-semibold">The habit that triggers me most:</label>
+              <select
+                value={trigger}
+                onChange={(e) => setTrigger(e.target.value as TriggerKey)}
+                className="w-full mt-3 p-4 rounded-xl border-2 border-slate-200 focus:border-emerald-400 text-lg"
+              >
+                {Object.entries(TRIGGERS).map(([key, t]) => (
+                  <option key={key} value={key}>{t.label}</option>
+                ))}
+              </select>
+            </div>
+
+            {/* Inner Response */}
+            <div>
+              <label className="text-lg font-semibold">When triggered, I usually…</label>
+              <select
+                value={innerResponse}
+                onChange={(e) => setInnerResponse(e.target.value as InnerResponseKey)}
+                className="w-full mt-3 p-4 rounded-xl border-2 border-slate-200 focus:border-rose-400 text-lg"
+              >
+                {Object.entries(INNER_RESPONSES).map(([key, val]) => (
+                  <option key={key} value={key}>{val}</option>
+                ))}
+              </select>
+            </div>
+
+            <motion.button
+              whileHover={{ scale: 1.02 }}
+              whileTap={{ scale: 0.98 }}
+              onClick={reveal}
+              className="w-full bg-gradient-to-r from-emerald-500 via-emerald-600 to-rose-500 text-white font-serif font-bold py-6 px-8 rounded-3xl shadow-2xl hover:shadow-3xl transition-all text-xl"
+            >
+              ☕ Brew {name ? `${name}'s` : 'Personal'} Clarity Report
+            </motion.button>
+          </motion.section>
+        )}
+
+        {/* VISUAL REVEAL CARD */}
+        <AnimatePresence>
+          {phase === 'revealing' && (
+            <motion.section
+              initial={{ opacity: 0, scale: 0.95 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.95 }}
+              className="bg-gradient-to-br from-emerald-50/90 via-white/90 to-rose-50/90 backdrop-blur-xl rounded-3xl p-8 lg:p-12 border-4 border-emerald-200/60 shadow-2xl max-w-5xl mx-auto"
+            >
+              {/* BRANDED HEADER */}
+              <div className="flex items-center justify-center mb-12 p-6 bg-white/80 backdrop-blur-sm rounded-3xl shadow-xl border border-emerald-100/50">
+                <div className="w-16 h-16 bg-gradient-to-r from-emerald-500 to-rose-500 rounded-2xl flex items-center justify-center mr-6 shadow-2xl text-2xl">
+                  🧡
+                </div>
+                <div className="text-center">
+                  <h2 className="text-3xl font-serif font-bold text-slate-900">Trigger Clarity Report</h2>
+                  <p className="text-xl text-emerald-700 font-semibold mt-1">For {name}</p>
+                </div>
+              </div>
+
+              {/* ANIMATED FLOWCHART */}
+              <motion.div 
+                initial={{ opacity: 0, y: 50 }}
+                animate={{ opacity: 1, y: 0 }}
+                className="mb-12"
+              >
+                <div className="grid lg:grid-cols-2 gap-12 p-8 lg:p-12 bg-white/80 backdrop-blur-sm rounded-3xl shadow-2xl border border-emerald-100/50">
+                  
+                  {/* Left: Nervous System Flow */}
+                  <div className="space-y-8">
+                    <AnimatePresence>
+                      {revealStep >= 1 && (
+                        <motion.div
+                          initial={{ opacity: 0, x: -50 }}
+                          animate={{ opacity: 1, x: 0 }}
+                          className="flex items-start space-x-4 p-6 bg-gradient-to-r from-slate-50 to-emerald-50 rounded-2xl border-l-4 border-slate-400"
+                        >
+                          <div className="w-14 h-14 bg-gradient-to-r from-slate-500 to-slate-600 rounded-xl flex items-center justify-center shrink-0 shadow-lg">
+                            👤
+                          </div>
+                          <div>
+                            <h4 className="font-semibold text-slate-900 text-lg">Trigger Event</h4>
+                            <p className="text-slate-700">{data.label}</p>
+                          </div>
+                        </motion.div>
+                      )}
+
+                      {revealStep >= 2 && (
+                        <motion.div
+                          initial={{ opacity: 0, x: -50 }}
+                          animate={{ opacity: 1, x: 0 }}
+                          className="flex items-start space-x-4 p-6 bg-gradient-to-r from-rose-50 to-red-50 rounded-2xl border-l-4 border-rose-400"
+                        >
+                          <div className="w-14 h-14 bg-gradient-to-r from-rose-500 to-red-500 rounded-full flex items-center justify-center shrink-0 shadow-lg">
+                            💓
+                          </div>
+                          <div>
+                            <h4 className="font-semibold text-rose-800 text-lg">Body Response</h4>
+                            <p className="text-rose-700">{data.body}</p>
+                          </div>
+                        </motion.div>
+                      )}
+
+                      {revealStep >= 3 && (
+                        <motion.div
+                          initial={{ opacity: 0, x: -50 }}
+                          animate={{ opacity: 1, x: 0 }}
+                          className="flex items-start space-x-4 p-6 bg-gradient-to-r from-emerald-50 to-emerald-100 rounded-2xl border-l-4 border-emerald-400"
+                        >
+                          <div className="w-14 h-14 bg-gradient-to-r from-emerald-500 to-emerald-600 rounded-full flex items-center justify-center shrink-0 shadow-lg">
+                            🧠
+                          </div>
+                          <div>
+                            <h4 className="font-semibold text-emerald-800 text-lg">Brain Pattern</h4>
+                            <p className="text-emerald-700 mb-2">
+                            {data.cbt}
+                            </p>
+                            <p className="text-sm text-emerald-600 italic">
+                                Your mind learned this as protection — not as truth.
+                            </p>
+
+                          </div>
+                        </motion.div>
+                      )}
+                     
+
+                    </AnimatePresence>
+                  </div>
+
+                  {/* Right: MEANINGFUL Antahkarna Pillars */}
+                  <div className="space-y-6">
+                    <motion.div 
+                      initial={{ opacity: 0 }}
+                      animate={{ opacity: 1 }}
+                      className="text-center p-6 bg-gradient-to-r from-slate-50 to-slate-100 rounded-2xl"
+                    >
+                      <h3 className="text-2xl font-serif font-bold text-slate-900 mb-4">
+                        Your Pattern: {INNER_RESPONSES[innerResponse]}
+                      </h3>
+                      <p className="text-slate-600 mb-6">{RELATIONSHIPS[relationship]}</p>
+                    </motion.div>
+
+                    {/* INTERACTIVE ANTAHKARNA PILLARS */}
+                    <motion.div 
+                      initial={{ opacity: 0, scale: 0.8 }}
+                      animate={{ opacity: revealStep >= 4 ? 1 : 0, scale: revealStep >= 4 ? 1 : 0.8 }}
+                      className="grid grid-cols-2 gap-4 p-6 bg-gradient-to-br from-emerald-50 to-rose-50 rounded-3xl shadow-xl"
+                    >
+                      {[
+                        { name: 'Manas', status: 'HIGH', desc: 'Emotional reactivity dominant', color: 'rose' },
+                        { name: 'Buddhi', status: 'LOW', desc: 'Discernment clouded', color: 'slate' },
+                        { name: 'Ahamkara', status: innerResponse.includes('feelSmall') ? 'WOUNDED' : 'BALANCED', desc: 'Self-identity triggered', color: 'amber' },
+                        { name: 'Citta', status: 'LOOPING', desc: 'Past patterns replaying', color: 'indigo' }
+                      ].map((pillar, i) => (
+                        <motion.div
+                          key={pillar.name}
+                          initial={{ y: 20, opacity: 0 }}
+                          animate={{ y: 0, opacity: 1 }}
+                          transition={{ delay: 0.1 * i }}
+                          className={`p-4 rounded-2xl shadow-lg cursor-pointer hover:shadow-xl transition-all ${
+                            pillar.color === 'rose' ? 'bg-gradient-to-r from-rose-100 to-rose-200 border-rose-300' :
+                            pillar.color === 'slate' ? 'bg-gradient-to-r from-slate-100 to-slate-200 border-slate-300' :
+                            pillar.color === 'amber' ? 'bg-gradient-to-r from-amber-100 to-amber-200 border-amber-300' :
+                            'bg-gradient-to-r from-indigo-100 to-indigo-200 border-indigo-300'
+                          } border-2`}
+                          whileHover={{ scale: 1.05 }}
+                        >
+                          <div className="font-bold text-lg mb-1">{pillar.name}</div>
+                          <div className="text-2xl font-bold text-center mb-1">
+                            {pillar.status}
+                          </div>
+                          <div className="text-xs text-slate-600 leading-tight">{pillar.desc}</div>
+                        </motion.div>
+                      ))}
+                    </motion.div>
+
+                     
+
+                  </div>
+                </div>
+
+                {revealStep >= 4 && (
+  <motion.div
+    initial={{ opacity: 0, scale: 0.96 }}
+    animate={{ opacity: 1, scale: 1 }}
+    transition={{ duration: 0.6 }}
+    className="mt-16 flex justify-center"
+  >
+    <div className="w-full max-w-4xl 
+                    bg-gradient-to-br from-amber-50 to-emerald-50
+                    border-2 border-emerald-200/60
+                    rounded-3xl p-10 text-center shadow-2xl">
+
+      {/* TITLE */}
+      <h3 className="text-2xl font-serif font-bold text-emerald-800 mb-4">
+        The Regulation Moment
+      </h3>
+
+      {/* PAUSE */}
+      <p className="text-slate-700 text-lg mb-5">
+        ⚡ Trigger detected — <strong>do nothing for 30 seconds</strong>
+      </p>
+
+      {/* MICRO ANIMATION */}
+      <motion.div
+        animate={{ opacity: [0.3, 1, 0.3] }}
+        transition={{ repeat: Infinity, duration: 2 }}
+        className="text-emerald-600 font-semibold text-lg mb-2"
+      >
+        Buddhi re-entering…
+      </motion.div>
+
+      <p className="text-sm text-slate-500 mb-6">
+        3 slow breaths • Longer exhale • No response yet
+      </p>
+
+      {/* FLOW */}
+      <div className="bg-white/90 rounded-2xl p-6 mb-6 
+                      font-semibold text-emerald-800 text-base">
+        Trigger → Body reacts → Old memory activates →{" "}
+        <span className="text-rose-600 font-bold">⏸ PAUSE HERE</span> → Chosen response
+      </div>
+
+      {/* MEANING */}
+      <p className="text-slate-700 text-base leading-relaxed max-w-2xl mx-auto">
+        You cannot stop the first body reaction.
+        <br />
+        <strong>Your agency lives in the pause.</strong>
+        <br />
+        Latency allows Buddhi to return.
+      </p>
+    </div>
+  </motion.div>
+)}
+
+              </motion.div>
+
+              {/* GITA PRESCRIPTION */}
+              <motion.div
+                initial={{ opacity: 0, y: 50 }}
+                animate={{ opacity: revealStep >= 5 ? 1 : 0, y: revealStep >= 5 ? 0 : 50 }}
+                className="bg-gradient-to-r from-rose-50/90 to-rose-100/50 backdrop-blur-xl p-10 lg:p-12 rounded-3xl border-l-8 border-rose-400 shadow-2xl text-center"
+              >
+                <div className="w-24 h-24 mx-auto mb-8 bg-gradient-to-r from-rose-400 to-rose-500 rounded-3xl flex items-center justify-center text-4xl shadow-2xl">
+                  📜
+                </div>
+                <h3 className="text-3xl font-serif font-bold text-rose-800 mb-6">Gita Prescription</h3>
+                <div className="bg-white/90 p-8 lg:p-10 rounded-3xl shadow-xl mb-8">
+                  <div className="text-2xl font-bold text-rose-700 mb-4">BG {gitaInsight.verse}</div>
+                  <p className="text-rose-800 italic font-serif text-xl leading-relaxed mb-8">
+                    "{gitaInsight.quote}"
+                  </p>
+                  <div className="bg-rose-50 p-6 rounded-2xl border-l-4 border-rose-400">
+                    <p className="text-slate-700 text-lg mb-6">
+  The Gita does not ask you to remove emotion.
+  <br />
+  It asks you to <strong>delay action until clarity returns</strong>.
+</p>
+
+                    <p className="text-rose-700 font-semibold text-lg">{data.action}</p>
+                  </div>
+                </div>
+              </motion.div>
+
+              {/* GRATITUDE CARD - Integrated in Reveal */}
+              <motion.div
+                initial={{ opacity: 0 }}
+                animate={{ opacity: revealStep >= 6 ? 1 : 0 }}
+                className="bg-gradient-to-br from-emerald-50/80 via-white/90 to-rose-50/50 backdrop-blur-xl p-10 lg:p-12 rounded-3xl border-4 border-emerald-200/60 shadow-2xl"
+              >
+                <h2 className="text-2xl font-serif font-bold text-emerald-800 text-center mb-8">
+                  Gratitude is a powerful tool to manage triggers...Shall we try?
+                </h2>
+
+                <h4 className="text-2xl font-serif font-bold text-emerald-800 text-center mb-8">
+                  💌 Craft a gratitude card for {relationship.charAt(0).toUpperCase() + relationship.slice(1)} and share with them.
+                </h4>
+                
+                {/* Live Preview Card */}
+                <div className="max-w-md mx-auto mb-8 p-0 pointer-events-none">
+                  <div className="bg-white shadow-2xl rounded-3xl overflow-hidden border-8 border-gradient-to-r from-emerald-100/80 via-white to-rose-100/80">
+                    <div className="bg-gradient-to-r from-emerald-500 via-emerald-600 to-rose-500 p-6 text-center">
+                      <div className="w-16 h-16 mx-auto bg-white/30 backdrop-blur-sm rounded-2xl flex items-center justify-center shadow-2xl mb-3">
+                        🧡
+                      </div>
+                      <h5 className="text-xl font-serif font-bold text-white">The Relationships Lab</h5>
+                    </div>
+                    <div className="p-8 text-center space-y-4">
+                      <div className="text-4xl">💖</div>
+                      <p className="text-2xl font-serif font-semibold text-slate-900 italic leading-relaxed">
+                        "{gratitude || "I am grateful you're in my life"}"
+                      </p>
+                      <div className="flex items-center justify-center gap-3 text-sm text-slate-600">
+                        <span>To my {relationship}</span>
+                        <span>•</span>
+                        <span>Love, {name}</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Input */}
+                <div className="max-w-2xl mx-auto space-y-4">
+                  <input
+                    type="text"
+                    value={gratitude}
+                    onChange={(e) => setGratitude(e.target.value)}
+                    placeholder='e.g. "I appreciate how you always listen without judgment"'
+                    maxLength={140}
+                    className="w-full p-6 rounded-3xl border-2 border-slate-200 focus:border-emerald-400 focus:ring-4 focus:ring-emerald-100/50 text-lg text-center font-serif shadow-xl transition-all"
+                  />
+                  <p className="text-xs text-slate-500 text-center">{gratitude.length}/140</p>
+                </div>
+
+                <motion.button
+                  whileHover={{ scale: 1.02 }}
+                  whileTap={{ scale: 0.98 }}
+                  onClick={showGratitudeCard}
+                  className="w-full max-w-md mx-auto block mt-8 bg-gradient-to-r from-emerald-500 to-emerald-600 text-white font-serif font-bold py-5 px-8 rounded-3xl shadow-2xl hover:shadow-3xl transition-all text-lg"
+                >
+                  ✨ Generate My Gratitude Card
+                </motion.button>
+              </motion.div>
+
+              {/* SHARE BUTTON */}
+              <motion.button
+                initial={{ opacity: 0 }}
+                animate={{ opacity: revealStep >= 6 ? 1 : 0 }}
+                whileHover={{ scale: 1.02 }}
+                className="w-full max-w-md mx-auto block mt-12 bg-gradient-to-r from-slate-500 to-slate-600 text-white font-serif font-bold py-4 px-8 rounded-3xl shadow-xl hover:shadow-2xl transition-all"
+                onClick={() => {
+                  const shareText = `🧡 The Relationships Lab\n${name}'s Clarity:\n"${data.label}" → ${data.action}\nGita ${gitaInsight.verse}\ntherelationshipslab.com`;
+                  window.open(`https://wa.me/?text=${encodeURIComponent(shareText)}`, '_blank');
+                }}
+              >
+                📱 Share My Full Clarity Report
+              </motion.button>
+            </motion.section>
+          )}
+        </AnimatePresence>
+
+        {/* FINAL GRATITUDE DISPLAY */}
+        <AnimatePresence>
+          {phase === 'gratitude' && (
+            <motion.section
+              initial={{ opacity: 0, scale: 0.95 }}
+              animate={{ opacity: 1, scale: 1 }}
+              className="max-w-2xl mx-auto bg-white/95 backdrop-blur-xl rounded-3xl p-16 border-8 border-gradient-to-r from-emerald-200/70 to-rose-200/70 shadow-3xl text-center"
+            >
+              <div className="flex items-center justify-center mb-12 p-8 bg-gradient-to-r from-emerald-50 to-rose-50 rounded-3xl shadow-2xl">
+                <div className="w-20 h-20 bg-gradient-to-r from-emerald-500 to-rose-500 rounded-3xl flex items-center justify-center mr-6 shadow-2xl text-3xl">
+                  🧡
+                </div>
+                <div>
+                  <h2 className="text-4xl font-serif font-bold text-slate-900">Gratitude Card</h2>
+                  <p className="text-2xl text-emerald-700 font-semibold">From {name}</p>
+                </div>
+              </div>
+
+              {/* Replace your GRATITUDE CONTENT div in the final gratitude display with this: */}
+
+<div
+  ref={gratitudeCardRef}
+  className="bg-gradient-to-br from-emerald-50 to-rose-50 p-12 rounded-3xl shadow-2xl border-8 border-white mb-12"
+>
+  <div className="text-5xl mb-12 mx-auto w-28 h-28 bg-white rounded-full flex items-center justify-center shadow-2xl border-4 border-emerald-100">💖</div>
+  
+  {/* MAIN GRATITUDE TEXT - Centered */}
+  <div className="text-center space-y-6 mb-12">
+    <p className="text-3xl lg:text-4xl font-serif font-bold text-slate-900 italic leading-relaxed px-8 max-w-3xl mx-auto">
+      "{gratitude}"
+    </p>
+  </div>
+
+  {/* SIGNATURE LAYOUT - To / Grateful / By */}
+  <div className="flex flex-col lg:flex-row items-center justify-center gap-8 lg:gap-16 mb-12 pt-8 border-t-4 border-emerald-200/70">
+    
+    {/* LEFT: To My */}
+    <div className="text-center lg:text-left">
+      <div className="text-2xl font-serif font-semibold text-emerald-800 mb-2">To my</div>
+      <div className="text-3xl lg:text-4xl font-serif font-bold text-slate-900 bg-gradient-to-r from-emerald-100 to-rose-100 px-6 py-3 rounded-2xl shadow-lg">
+        {relationship.charAt(0).toUpperCase() + relationship.slice(1)}
+      </div>
+    </div>
+
+    {/* CENTER: Heart Divider */}
+    <div className="text-4xl lg:text-5xl mx-4 lg:mx-8">💝</div>
+
+    {/* RIGHT: Love, Name */}
+    <div className="text-center lg:text-right">
+      <div className="text-2xl font-serif font-semibold text-rose-700 mb-2">Love,</div>
+      <div className="text-3xl lg:text-4xl font-serif font-bold text-slate-900 bg-gradient-to-r from-rose-100 to-emerald-100 px-6 py-3 rounded-2xl shadow-lg">
+        {name}
+      </div>
+    </div>
+  </div>
+
+  {/* BOTTOM: Brought to you by */}
+  <div className="flex items-center justify-center gap-4 pt-10 pb-8 border-t-4 border-rose-200/70">
+    <span className="text-xl text-slate-600 font-semibold">Brought to you by</span>
+    <Link 
+      href="https://www.therelationshipslab.com"
+      target="_blank"
+      rel="noopener noreferrer"
+      className="group flex items-center gap-2 text-2xl font-serif font-bold text-emerald-700 hover:text-emerald-800 transition-all"
+    >
+      The Relationships Lab
+      <span className="w-8 h-8 bg-gradient-to-r from-emerald-500 to-rose-500 rounded-xl flex items-center justify-center text-white shadow-lg group-hover:scale-110 transition-all">
+        🧡
+      </span>
+    </Link>
+  </div>
+</div>
+
+
+            <div className="grid lg:grid-cols-2 gap-6 mb-12">
+
+  <button
+    onClick={shareOnWhatsApp}
+    className="bg-gradient-to-r from-emerald-500 to-emerald-600 
+               text-white font-serif font-bold py-6 px-8 rounded-3xl 
+               shadow-2xl hover:shadow-3xl text-xl 
+               flex items-center justify-center gap-3 transition-all"
+  >
+    💬 Share on WhatsApp
+  </button>
+
+  <button
+    onClick={downloadGratitudeCard}
+    className="bg-gradient-to-r from-rose-500 to-orange-500 
+               text-white font-serif font-bold py-6 px-8 rounded-3xl 
+               shadow-2xl hover:shadow-3xl text-xl transition-all"
+  >
+    🖼️ Download Card
+  </button>
+
+</div>
+
+
+             
+
+              <Link
+                href="/explain-me"
+                className="inline-flex px-12 py-5 bg-gradient-to-r from-rose-500 via-rose-200 to-rose-500 text-white rounded-3xl font-serif font-bold shadow-2xl hover:shadow-3xl text-xl transition-all"
+              >
+                If this helped, do try our clarity report ➡️
+              </Link>
+            </motion.section>
+          )}
+        </AnimatePresence>
+      </div>
+    </div>
+  );
+}
