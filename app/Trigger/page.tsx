@@ -488,7 +488,7 @@ const downloadGratitudeCard = async () => {
                   🧡
                 </div>
                 <div className="text-center">
-                  <h2 className="text-3xl font-serif font-bold text-slate-900">Trigger Clarity Report</h2>
+                  <h2 className="text-3xl font-serif font-bold text-slate-900">Brewing Clarity Report</h2>
                   <p className="text-xl text-emerald-700 font-semibold mt-1">For {name}</p>
                 </div>
               </div>
