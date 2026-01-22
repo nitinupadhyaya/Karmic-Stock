@@ -242,9 +242,11 @@ const downloadGratitudeCard = async () => {
   if (!gratitudeCardRef.current) return;
 
   const dataUrl = await toPng(gratitudeCardRef.current, {
-    backgroundColor: '#ffffff',
-    pixelRatio: 2,
-  });
+  backgroundColor: '#ffffff',
+  pixelRatio: 2,
+  cacheBust: true,
+});
+
 
   const link = document.createElement('a');
   link.href = dataUrl;
@@ -514,38 +516,42 @@ const downloadGratitudeCard = async () => {
                     </motion.div>
 
                     {/* INTERACTIVE ANTAHKARNA PILLARS */}
-                    <motion.div 
-                      initial={{ opacity: 0, scale: 0.8 }}
-                      animate={{ opacity: revealStep >= 4 ? 1 : 0, scale: revealStep >= 4 ? 1 : 0.8 }}
-                      className="grid grid-cols-2 gap-4 p-6 bg-gradient-to-br from-emerald-50 to-rose-50 rounded-3xl shadow-xl"
-                    >
-                      {[
-                        { name: 'Manas', status: 'HIGH', desc: 'Emotional reactivity dominant', color: 'rose' },
-                        { name: 'Buddhi', status: 'LOW', desc: 'Discernment clouded', color: 'slate' },
-                        { name: 'Ahamkara', status: innerResponse.includes('feelSmall') ? 'WOUNDED' : 'BALANCED', desc: 'Self-identity triggered', color: 'amber' },
-                        { name: 'Citta', status: 'LOOPING', desc: 'Past patterns replaying', color: 'indigo' }
-                      ].map((pillar, i) => (
-                        <motion.div
-                          key={pillar.name}
-                          initial={{ y: 20, opacity: 0 }}
-                          animate={{ y: 0, opacity: 1 }}
-                          transition={{ delay: 0.1 * i }}
-                          className={`p-4 rounded-2xl shadow-lg cursor-pointer hover:shadow-xl transition-all ${
-                            pillar.color === 'rose' ? 'bg-gradient-to-r from-rose-100 to-rose-200 border-rose-300' :
-                            pillar.color === 'slate' ? 'bg-gradient-to-r from-slate-100 to-slate-200 border-slate-300' :
-                            pillar.color === 'amber' ? 'bg-gradient-to-r from-amber-100 to-amber-200 border-amber-300' :
-                            'bg-gradient-to-r from-indigo-100 to-indigo-200 border-indigo-300'
-                          } border-2`}
-                          whileHover={{ scale: 1.05 }}
-                        >
-                          <div className="font-bold text-lg mb-1">{pillar.name}</div>
-                          <div className="text-2xl font-bold text-center mb-1">
-                            {pillar.status}
-                          </div>
-                          <div className="text-xs text-slate-600 leading-tight">{pillar.desc}</div>
-                        </motion.div>
-                      ))}
-                    </motion.div>
+                    {/* FIXED ANTAHKARNA PILLARS - Replace the pillars grid section: */}
+
+<motion.div 
+  initial={{ opacity: 0, scale: 0.8 }}
+  animate={{ opacity: revealStep >= 4 ? 1 : 0, scale: revealStep >= 4 ? 1 : 0.8 }}
+  className="grid grid-cols-1 sm:grid-cols-2 gap-6 p-8 bg-gradient-to-br from-emerald-50 to-rose-50 rounded-3xl shadow-xl min-h-[400px]"
+>
+  {[
+    { name: 'Manas', status: 'HIGH', desc: 'Emotional reactivity dominant', color: 'rose' },
+    { name: 'Buddhi', status: 'LOW', desc: 'Discernment clouded', color: 'slate' },
+    { name: 'Ahamkara', status: innerResponse.includes('feelSmall') ? 'WOUNDED' : 'BALANCED', desc: 'Self-identity triggered', color: 'amber' },
+    { name: 'Citta', status: 'LOOPING', desc: 'Past patterns replaying', color: 'indigo' }
+  ].map((pillar, i) => (
+    <motion.div
+      key={pillar.name}
+      initial={{ y: 30, opacity: 0 }}
+      animate={{ y: 0, opacity: 1 }}
+      transition={{ delay: 0.15 * i }}
+      className={`p-6 rounded-2xl shadow-lg cursor-pointer hover:shadow-2xl transition-all border-2 flex flex-col h-full justify-between min-h-[160px] ${
+        pillar.color === 'rose' ? 'bg-gradient-to-br from-rose-50/90 to-rose-100/70 border-rose-200' :
+        pillar.color === 'slate' ? 'bg-gradient-to-br from-slate-50/90 to-slate-100/70 border-slate-200' :
+        pillar.color === 'amber' ? 'bg-gradient-to-br from-amber-50/90 to-amber-100/70 border-amber-200' :
+        'bg-gradient-to-br from-indigo-50/90 to-indigo-100/70 border-indigo-200'
+      }`}
+      whileHover={{ scale: 1.03, y: -4 }}
+    >
+      <div className="font-bold text-lg leading-tight mb-3 line-clamp-2">{pillar.name}</div>
+      <div className="text-2xl sm:text-3xl font-black text-center leading-tight mb-4 line-clamp-1 px-2">
+        {pillar.status}
+      </div>
+      <div className="text-sm leading-relaxed text-slate-700 line-clamp-2 px-1">
+        {pillar.desc}
+      </div>
+    </motion.div>
+  ))}
+</motion.div>
 
                      
 
@@ -732,53 +738,58 @@ const downloadGratitudeCard = async () => {
 
               {/* Replace your GRATITUDE CONTENT div in the final gratitude display with this: */}
 
+{/* FIXED GRATITUDE CARD - Replace the gratitudeCardRef div: */}
+
 <div
   ref={gratitudeCardRef}
-  className="bg-gradient-to-br from-emerald-50 to-rose-50 p-12 rounded-3xl shadow-2xl border-8 border-white mb-12"
+  className="w-full max-w-[450px] mx-auto bg-gradient-to-br from-emerald-50/95 to-rose-50/95 p-12 sm:p-16 rounded-3xl shadow-2xl border-8 border-white/90 box-border"
+  style={{ minHeight: '650px' }}
 >
-  <div className="text-5xl mb-12 mx-auto w-28 h-28 bg-white rounded-full flex items-center justify-center shadow-2xl border-4 border-emerald-100">💖</div>
+  {/* Heart */}
+  <div className="text-6xl sm:text-7xl mb-12 mx-auto w-32 h-32 bg-white/90 rounded-full flex items-center justify-center shadow-2xl border-4 border-emerald-100/80 backdrop-blur-sm">
+    💖
+  </div>
   
-  {/* MAIN GRATITUDE TEXT - Centered */}
-  <div className="text-center space-y-6 mb-12">
-    <p className="text-3xl lg:text-4xl font-serif font-bold text-slate-900 italic leading-relaxed px-8 max-w-3xl mx-auto">
+  {/* Gratitude Text - Fixed Overflow */}
+  <div className="text-center mb-16 px-4">
+    <p className="text-2xl sm:text-3xl lg:text-[2.8rem] font-serif font-bold text-slate-900 italic leading-[1.3] tracking-tight break-words hyphens-auto px-4 sm:px-8 mb-4 min-h-[120px] flex items-center justify-center">
       "{gratitude}"
     </p>
   </div>
 
-  {/* SIGNATURE LAYOUT - To / Grateful / By */}
-  <div className="flex flex-col lg:flex-row items-center justify-center gap-8 lg:gap-16 mb-12 pt-8 border-t-4 border-emerald-200/70">
-    
-    {/* LEFT: To My */}
-    <div className="text-center lg:text-left">
-      <div className="text-2xl font-serif font-semibold text-emerald-800 mb-2">To my</div>
-      <div className="text-3xl lg:text-4xl font-serif font-bold text-slate-900 bg-gradient-to-r from-emerald-100 to-rose-100 px-6 py-3 rounded-2xl shadow-lg">
+  {/* Signature Layout */}
+  <div className="flex flex-col lg:flex-row items-center justify-center gap-12 lg:gap-20 mb-16 pt-12 border-t-4 border-emerald-200/80">
+    {/* To My */}
+    <div className="text-center lg:text-left min-w-[140px]">
+      <div className="text-xl sm:text-2xl font-serif font-semibold text-emerald-800 mb-3 leading-tight">To my</div>
+      <div className="text-2xl sm:text-3xl lg:text-[2.2rem] font-serif font-bold text-slate-900 bg-gradient-to-r from-emerald-100/90 to-rose-100/90 px-8 py-4 rounded-2xl shadow-xl backdrop-blur-sm border border-emerald-200/50 leading-tight break-words">
         {relationship.charAt(0).toUpperCase() + relationship.slice(1)}
       </div>
     </div>
 
-    {/* CENTER: Heart Divider */}
-    <div className="text-4xl lg:text-5xl mx-4 lg:mx-8">💝</div>
+    {/* Heart Divider */}
+    <div className="text-5xl sm:text-6xl shrink-0">💝</div>
 
-    {/* RIGHT: Love, Name */}
-    <div className="text-center lg:text-right">
-      <div className="text-2xl font-serif font-semibold text-rose-700 mb-2">Love,</div>
-      <div className="text-3xl lg:text-4xl font-serif font-bold text-slate-900 bg-gradient-to-r from-rose-100 to-emerald-100 px-6 py-3 rounded-2xl shadow-lg">
+    {/* Love, Name */}
+    <div className="text-center lg:text-right min-w-[140px]">
+      <div className="text-xl sm:text-2xl font-serif font-semibold text-rose-700 mb-3 leading-tight">Love,</div>
+      <div className="text-2xl sm:text-3xl lg:text-[2.2rem] font-serif font-bold text-slate-900 bg-gradient-to-r from-rose-100/90 to-emerald-100/90 px-8 py-4 rounded-2xl shadow-xl backdrop-blur-sm border border-rose-200/50 leading-tight break-words">
         {name}
       </div>
     </div>
   </div>
 
-  {/* BOTTOM: Brought to you by */}
-  <div className="flex items-center justify-center gap-4 pt-10 pb-8 border-t-4 border-rose-200/70">
-    <span className="text-xl text-slate-600 font-semibold">Brought to you by</span>
+  {/* Footer */}
+  <div className="flex items-center justify-center gap-6 pt-12 pb-10 border-t-4 border-rose-200/80">
+    <span className="text-lg sm:text-xl text-slate-600 font-semibold leading-tight">Brought to you by</span>
     <Link 
       href="https://www.therelationshipslab.com"
       target="_blank"
       rel="noopener noreferrer"
-      className="group flex items-center gap-2 text-2xl font-serif font-bold text-emerald-700 hover:text-emerald-800 transition-all"
+      className="group flex items-center gap-3 text-xl sm:text-2xl font-serif font-bold text-emerald-700 hover:text-emerald-800 transition-all"
     >
       The Relationships Lab
-      <span className="w-8 h-8 bg-gradient-to-r from-emerald-500 to-rose-500 rounded-xl flex items-center justify-center text-white shadow-lg group-hover:scale-110 transition-all">
+      <span className="w-10 h-10 bg-gradient-to-r from-emerald-500 to-rose-500 rounded-2xl flex items-center justify-center text-white shadow-lg group-hover:scale-110 transition-all">
         🧡
       </span>
     </Link>
@@ -786,26 +797,25 @@ const downloadGratitudeCard = async () => {
 </div>
 
 
-            <div className="grid lg:grid-cols-2 gap-6 mb-12">
+            <div className="grid lg:grid-cols-1 gap-6 mb-12">
 
   <button
-    onClick={shareOnWhatsApp}
-    className="bg-gradient-to-r from-emerald-500 to-emerald-600 
-               text-white font-serif font-bold py-6 px-8 rounded-3xl 
-               shadow-2xl hover:shadow-3xl text-xl 
-               flex items-center justify-center gap-3 transition-all"
-  >
-    💬 Share on WhatsApp
-  </button>
+  onClick={downloadGratitudeCard}
+  className="w-full max-w-sm mx-auto
+             bg-gradient-to-r from-emerald-500 to-emerald-600
+             text-white font-serif font-semibold
+             py-4 px-6 rounded-2xl
+             shadow-lg hover:shadow-xl
+             text-base
+             transition-all"
+>
+  Download Gratitude Card
+</button>
+<p className="text-xs text-slate-500 text-center mt-4 leading-relaxed">
+  After downloading, you can share this card on WhatsApp, 
+  or keep it as a quiet reminder 💛
+</p>
 
-  <button
-    onClick={downloadGratitudeCard}
-    className="bg-gradient-to-r from-rose-500 to-orange-500 
-               text-white font-serif font-bold py-6 px-8 rounded-3xl 
-               shadow-2xl hover:shadow-3xl text-xl transition-all"
-  >
-    🖼️ Download Card
-  </button>
 
 </div>
 
@@ -813,11 +823,15 @@ const downloadGratitudeCard = async () => {
              
 
               <Link
-                href="/explain-me"
-                className="inline-flex px-12 py-5 bg-gradient-to-r from-rose-500 via-rose-200 to-rose-500 text-white rounded-3xl font-serif font-bold shadow-2xl hover:shadow-3xl text-xl transition-all"
-              >
-                If this helped, do try our clarity report ➡️
-              </Link>
+  href="/clarity-report"
+  className="block text-center mt-8
+             text-sm text-emerald-700
+             underline underline-offset-4
+             hover:text-emerald-800 transition"
+>
+  Explore a deeper Clarity Report →
+</Link>
+
             </motion.section>
           )}
         </AnimatePresence>
