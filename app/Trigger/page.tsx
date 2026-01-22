@@ -958,7 +958,7 @@ const downloadGratitudeCard = async () => {
              
 
               <Link
-  href="/clarity-report"
+  href="/explain-me"
   className="block text-center mt-8
              text-md text-emerald-700
              underline underline-offset-8
