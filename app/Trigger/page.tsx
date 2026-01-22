@@ -678,7 +678,7 @@ const downloadGratitudeCard = async () => {
 
       {/* PAUSE */}
       <p className="text-slate-700 text-lg mb-5">
-        ⚡ Trigger detected — <strong>do nothing for 30 seconds</strong>
+        ⚡ Trigger detected — <strong>do nothing for 30 seconds</strong> 
       </p>
 
       {/* MICRO ANIMATION */}
@@ -847,21 +847,76 @@ const downloadGratitudeCard = async () => {
   {/* Header */}
 <div className="flex flex-col items-center text-center">
 
-  {/* Header */}
-  <div className="w-full bg-gradient-to-r from-emerald-500/90 via-emerald-600/90 to-rose-500/90 backdrop-blur-xl p-8 sm:p-10 lg:p-12 xl:p-14 rounded-3xl mb-14 shadow-xl border border-white/40">
-    <div className="w-20 sm:w-24 lg:w-28 xl:w-32 h-20 sm:h-24 lg:h-28 xl:h-32 mx-auto bg-white/60 backdrop-blur-sm rounded-3xl flex items-center justify-center shadow-xl mb-6 sm:mb-8">
-      🧡
-    </div>
-
-    <h5 className="text-xl sm:text-2xl lg:text-3xl xl:text-4xl font-serif font-semibold text-white leading-tight drop-shadow-lg">
-      The Relationships Lab
-    </h5>
-
-    <p className="mt-3 text-sm sm:text-base text-white/90 font-medium">
-      A small note of gratitude
-    </p>
+{/* Header */}
+<div className="
+  w-full
+  bg-gradient-to-r from-emerald-500/90 via-emerald-600/90 to-rose-500/90
+  backdrop-blur-xl
+  p-8 sm:p-10 lg:p-12 xl:p-14
+  rounded-3xl
+  mb-14
+  shadow-xl
+  border border-white/40
+">
+  {/* Icon */}
+  <div className="
+    w-20 sm:w-24 lg:w-28 xl:w-32
+    h-20 sm:h-24 lg:h-28 xl:h-32
+    mx-auto
+    bg-white/60
+    backdrop-blur-sm
+    rounded-3xl
+    flex items-center justify-center
+    shadow-xl
+    mb-6 sm:mb-8
+  ">
+    🧡
   </div>
 
+  {/* Brand pill */}
+  <div className="flex justify-center px-2 sm:px-0">
+    <div
+      className="
+        inline-flex
+        items-center
+        justify-center
+        text-center
+        px-4 sm:px-6
+        py-2
+        rounded-xl
+        bg-gradient-to-r from-emerald-100 to-rose-100
+        border border-white/60
+        max-w-full
+        max-w-[90vw]
+        sm:max-w-fit
+      "
+    >
+      <span
+        className="
+          font-serif
+          font-bold
+          text-slate-900
+          break-words
+          leading-tight
+          sm:leading-snug
+          text-sm
+          sm:text-base
+          md:text-lg
+          lg:text-xl
+        "
+      >
+        The Relationships Lab
+      </span>
+    </div>
+  </div>
+
+  {/* Subtitle */}
+  <p className="mt-3 text-sm sm:text-base text-white/90 font-medium text-center">
+    A small note of gratitude
+  </p>
+</div>
+
+    
   {/* Content */}
   <div className="flex flex-col items-center space-y-10 lg:space-y-14 mb-16 w-full">
     <div className="text-6xl sm:text-7xl lg:text-8xl xl:text-9xl w-28 sm:w-32 lg:w-36 xl:w-40 h-28 sm:h-32 lg:h-36 xl:h-40 bg-white/95 rounded-full flex items-center justify-center shadow-xl border border-emerald-100/80 backdrop-blur-sm">
