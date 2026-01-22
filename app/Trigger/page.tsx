@@ -194,6 +194,8 @@ const shareGratitude = async () => {
 export default function TriggerClarityModule() {
   const [phase, setPhase] = useState<Phase>('idle');
   const [relationship, setRelationship] = useState<RelationshipKey>('partner');
+  const [relationshipLabel, setRelationshipLabel] = useState<string>('');
+
   const [trigger, setTrigger] = useState<TriggerKey>('invalidation');
   const [innerResponse, setInnerResponse] = useState<InnerResponseKey>('feelSmall');
   const [name, setName] = useState('');
@@ -203,6 +205,11 @@ export default function TriggerClarityModule() {
   const data = TRIGGERS[trigger];
   const gitaInsight = GITA_INSIGHTS[trigger];
   const gratitudeCardRef = useRef<HTMLDivElement>(null);
+
+  const displayRelationship =
+  relationshipLabel?.trim()
+    ? relationshipLabel
+    : relationship.charAt(0).toUpperCase() + relationship.slice(1);
 
 
   const pillars = [
@@ -236,20 +243,29 @@ export default function TriggerClarityModule() {
   };
 
 
-  const shareOnWhatsApp = () => {
-  const text = `💖 A small note of gratitude for you.
+ const shareOnWhatsApp = () => {
+  if (typeof window === "undefined") return;
 
-I made a gratitude card for you 🧡
-(Attaching it here)
+  const shareUrl = "https://www.therelationshipslab.com/Trigger";
 
-— ${name}
+  const text = `💖 A small reflection I wanted to share with you.
+
+I tried this gentle “What is your trigger?” exercise and found it surprisingly insightful.
+You might enjoy trying it too 🧡
+
+${shareUrl}
+
+— ${name || "Me"}
 The Relationships Lab`;
 
   window.open(
     `https://wa.me/?text=${encodeURIComponent(text)}`,
-    '_blank'
+    "_blank",
+    "noopener,noreferrer"
   );
 };
+
+
 
 const downloadGratitudeCard = async () => {
   if (!gratitudeCardRef.current) return;
@@ -343,7 +359,7 @@ const downloadGratitudeCard = async () => {
             animate={{ opacity: 1, y: 0 }}
             className="text-4xl md:text-5xl font-serif font-bold text-slate-900"
           >
-            Why Am I Still Triggered?
+            Why do I get triggered by them?
           </motion.h1>
           <p className="text-lg md:text-xl text-slate-600 max-w-2xl mx-auto">
             Coffee and clarity often go hand in hand. Let us brew a 30-second clarity map for {name || 'you'}!
@@ -387,6 +403,34 @@ const downloadGratitudeCard = async () => {
               </select>
             </div>
 
+            {/* Optional Relationship Label */}
+<div>
+  <label className="text-sm text-slate-600 font-medium">
+    Want to name them more personally? (optional)
+  </label>
+  <input
+    type="text"
+    value={relationshipLabel}
+    onChange={(e) => setRelationshipLabel(e.target.value)}
+    placeholder={
+      relationship === 'parent'
+        ? 'e.g. Dad or Mom'
+        : relationship === 'boss'
+        ? 'e.g. Manager'
+        : 'e.g. Their name'
+    }
+    className="
+      w-full mt-2 p-3 rounded-xl
+      border-2 border-slate-200
+      focus:border-emerald-400
+      text-base text-center
+      font-serif
+      transition-all
+    "
+  />
+</div>
+
+
             {/* Trigger */}
             <div>
               <label className="text-lg font-semibold">The habit that triggers me most:</label>
@@ -426,6 +470,9 @@ const downloadGratitudeCard = async () => {
           </motion.section>
         )}
 
+        
+
+
         {/* VISUAL REVEAL CARD */}
         <AnimatePresence>
           {phase === 'revealing' && (
@@ -446,13 +493,14 @@ const downloadGratitudeCard = async () => {
                 </div>
               </div>
 
+             
               {/* ANIMATED FLOWCHART */}
               <motion.div 
                 initial={{ opacity: 0, y: 50 }}
                 animate={{ opacity: 1, y: 0 }}
                 className="mb-12"
               >
-                <div className="grid lg:grid-cols-2 gap-12 p-8 lg:p-12 bg-white/80 backdrop-blur-sm rounded-3xl shadow-2xl border border-emerald-100/50">
+                <div className="grid lg:grid-cols-1 gap-12 p-8 lg:p-12 bg-white/80 backdrop-blur-sm rounded-3xl shadow-2xl border border-emerald-100/50">
                   
                   {/* Left: Nervous System Flow */}
                   <div className="space-y-8">
@@ -515,119 +563,101 @@ const downloadGratitudeCard = async () => {
                     </AnimatePresence>
                   </div>
 
-                  {/* Right: MEANINGFUL Antahkarna Pillars */}
-                  <div className="space-y-6">
-                    <motion.div 
-                      initial={{ opacity: 0 }}
-                      animate={{ opacity: 1 }}
-                      className="text-center p-6 bg-gradient-to-r from-slate-50 to-slate-100 rounded-2xl"
-                    >
-                      <h3 className="text-2xl font-serif font-bold text-slate-900 mb-4">
-                        Your Pattern: {INNER_RESPONSES[innerResponse]}
-                      </h3>
-                      <p className="text-slate-600 mb-6">{RELATIONSHIPS[relationship]}</p>
-                    </motion.div>
-
-                     
-
-                  </div>
+                  
                 </div>
 
-                 {/* INTERACTIVE ANTAHKARNA PILLARS */}
-                    {/* FIXED ANTAHKARNA PILLARS - Replace the pillars grid section: */}
+               
+<motion.section
+  initial={{ opacity: 0, y: 12 }}
+  animate={{ opacity: 1, y: 0 }}
+  className="
+    w-full
+    max-w-6xl
+    mx-auto
+    p-6 sm:p-8 lg:p-12
+    bg-gradient-to-br from-emerald-50/90 to-rose-50/90
+    rounded-3xl
+    shadow-2xl
+    border-4 border-white/50
+  "
+>
+  {/* Section Header */}
+  <div className="text-center max-w-3xl mx-auto mb-10 sm:mb-12">
+     <h2 className="text-2xl sm:text-3xl lg:text-4xl font-serif font-bold text-slate-900">
+    Your Inner Antahkarna Landscape
+  </h2>
 
+  <p className="mt-4 text-base sm:text-lg text-slate-700 leading-relaxed">
+  These four aspects of the Antahkarana shape how your inner world responds to{" "}
+  <span className="inline-block mx-1 px-2 py-0.5 rounded-lg bg-rose-100 text-rose-800 font-semibold italic">
+    “{INNER_RESPONSES[innerResponse]}”
+  </span>{" "}
+  under emotional pressure.
+</p>
 
-<motion.div
-      initial={{ opacity: 0, scale: 0.96 }}
-      animate={{
-        opacity: revealStep >= 4 ? 1 : 0,
-        scale: revealStep >= 4 ? 1 : 0.96,
-      }}
-      className="
-        grid 
-        grid-cols-1 
-        sm:grid-cols-2 
-        xl:grid-cols-2
-        gap-6 
-        lg:gap-8
-        p-6 
-        sm:p-8 
-        lg:p-10
-        bg-gradient-to-br from-emerald-50/90 to-rose-50/90
-        rounded-3xl
-        shadow-2xl
-        border-4 border-white/50
-        w-full
-        max-w-7xl
-        mx-auto
-      "
-    >
-      {pillars.map((pillar, i) => (
-        <motion.div
-          key={pillar.name}
-          initial={{ y: 32, opacity: 0 }}
-          animate={{ y: 0, opacity: 1 }}
-          transition={{ delay: i * 0.15 }}
-          whileHover={{ scale: 1.02 }}
-          className={`
-            overflow-hidden
-            relative
-            flex
-            flex-col
-            justify-between
-            rounded-3xl
-            border-4
-            shadow-xl
-            transition-all
-            p-6
-            sm:p-8
-            lg:p-8
-            min-h-[260px]
-            ${
-              pillar.color === "rose"
-                ? "bg-gradient-to-br from-rose-100/80 to-rose-200/60 border-rose-300/70"
-                : pillar.color === "slate"
-                ? "bg-gradient-to-br from-slate-100/80 to-slate-200/60 border-slate-300/70"
-                : pillar.color === "amber"
-                ? "bg-gradient-to-br from-amber-100/80 to-amber-200/60 border-amber-300/70"
-                : "bg-gradient-to-br from-indigo-100/80 to-indigo-200/60 border-indigo-300/70"
-            }
-          `}
-        >
-          {/* Name */}
-          <div className="font-bold text-lg sm:text-xl lg:text-2xl text-slate-900">
-            {pillar.name}
-          </div>
-
-          {/* Status */}
-          {/* Status */}
-<div className="my-4 flex justify-center sm:justify-start">
-  <span
-    className="
-      font-black
-      text-center sm:text-left
-      text-xl
-      sm:text-2xl
-      lg:text-2xl
-      xl:text-3xl
-      leading-tight
-      tracking-wide
-      max-w-full
-      truncate
-    "
-  >
-    {pillar.status}
+<p className="mt-3 text-sm sm:text-base text-slate-600 leading-relaxed">
+  This often shows up in relationships as{" "}
+  <span className="inline-block mx-1 px-2 py-0.5 rounded-lg bg-emerald-100 text-emerald-800 font-medium italic">
+    “{RELATIONSHIPS[relationship]}”
   </span>
-</div>
+</p>
 
-          {/* Description */}
-          <div className="text-sm sm:text-base lg:text-base leading-relaxed text-slate-800">
-            {pillar.desc}
+    {/* Soft divider */}
+    <div className="mt-6 w-20 h-1 bg-emerald-300/60 rounded-full mx-auto" />
+  </div>
+
+  {/* Pillars Grid */}
+  <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 lg:gap-8">
+    {pillars.map((pillar, i) => (
+      <motion.div
+        key={pillar.name}
+        initial={{ y: 24, opacity: 0 }}
+        animate={{ y: 0, opacity: 1 }}
+        transition={{ delay: i * 0.12 }}
+        whileHover={{ scale: 1.02 }}
+        className={`
+          relative
+          flex
+          flex-col
+          justify-between
+          rounded-3xl
+          border
+          shadow-lg
+          p-6 sm:p-8
+          min-h-[240px]
+          transition-all
+          ${
+            pillar.color === "rose"
+              ? "bg-rose-100/70 border-rose-200"
+              : pillar.color === "slate"
+              ? "bg-slate-100/70 border-slate-200"
+              : pillar.color === "amber"
+              ? "bg-amber-100/70 border-amber-200"
+              : "bg-indigo-100/70 border-indigo-200"
+          }
+        `}
+      >
+        {/* Name */}
+        <div className="text-lg sm:text-xl font-bold text-slate-900">
+          {pillar.name}
+        </div>
+
+        {/* Status */}
+        <div className="my-4">
+          <div className="text-xl sm:text-2xl font-black text-slate-800 leading-tight">
+            {pillar.status}
           </div>
-        </motion.div>
-      ))}
-    </motion.div>
-                   
+        </div>
+
+        {/* Description */}
+        <p className="text-sm sm:text-base leading-relaxed text-slate-700">
+          {pillar.desc}
+        </p>
+      </motion.div>
+    ))}
+  </div>
+</motion.section>
+
 
                 {revealStep >= 4 && (
   <motion.div
@@ -696,7 +726,7 @@ const downloadGratitudeCard = async () => {
                 </div>
                 <h3 className="text-3xl font-serif font-bold text-rose-800 mb-6">Gita Prescription</h3>
                 <div className="bg-white/90 p-8 lg:p-10 rounded-3xl shadow-xl mb-8">
-                  <div className="text-2xl font-bold text-rose-700 mb-4">BG {gitaInsight.verse}</div>
+                  <div className="text-2xl font-bold text-rose-700 mb-4">{gitaInsight.verse}</div>
                   <p className="text-rose-800 italic font-serif text-xl leading-relaxed mb-8">
                     "{gitaInsight.quote}"
                   </p>
@@ -723,7 +753,7 @@ const downloadGratitudeCard = async () => {
                 </h2>
 
                 <h4 className="text-2xl font-serif font-bold text-emerald-800 text-center mb-8">
-                  💌 Craft a gratitude card for {relationship.charAt(0).toUpperCase() + relationship.slice(1)} and share with them.
+                  💌 Craft a gratitude card for {displayRelationship} and share with them.
                 </h4>
                 
                 {/* Live Preview Card */}
@@ -742,7 +772,7 @@ const downloadGratitudeCard = async () => {
         "{gratitude || 'I am grateful you\'re in my life 💛'}"
       </p>
       <div className="flex flex-col items-center space-y-4 pt-6 border-t-2 border-emerald-100/50">
-        <div className="text-lg font-semibold text-emerald-800">To my {relationship.charAt(0).toUpperCase() + relationship.slice(1)}</div>
+        <div className="text-lg font-semibold text-emerald-800">To my {displayRelationship}</div>
         <div className="text-lg font-semibold text-rose-700">Love,<br className="sm:hidden"/> {name}</div>
       </div>
     </div>
@@ -771,7 +801,7 @@ const downloadGratitudeCard = async () => {
                 </motion.button>
               </motion.div>
 
-              {/* SHARE BUTTON */}
+              {/* SHARE BUTTON 
               <motion.button
                 initial={{ opacity: 0 }}
                 animate={{ opacity: revealStep >= 6 ? 1 : 0 }}
@@ -784,6 +814,7 @@ const downloadGratitudeCard = async () => {
               >
                 📱 Share My Full Clarity Report
               </motion.button>
+              */}
             </motion.section>
           )}
         </AnimatePresence>
@@ -814,123 +845,121 @@ const downloadGratitudeCard = async () => {
   style={{ minHeight: '800px' }}
 >
   {/* Header */}
-  <div className="bg-gradient-to-r from-emerald-500/95 via-emerald-600/95 to-rose-500/95 backdrop-blur-xl p-8 sm:p-10 lg:p-12 xl:p-16 text-center rounded-3xl mb-12 shadow-2xl border-4 border-white/60">
-    <div className="w-20 sm:w-24 lg:w-28 xl:w-32 h-20 sm:h-24 lg:h-28 xl:h-32 mx-auto bg-white/50 backdrop-blur-sm rounded-3xl flex items-center justify-center shadow-2xl mb-6 sm:mb-8">
+<div className="flex flex-col items-center text-center">
+
+  {/* Header */}
+  <div className="w-full bg-gradient-to-r from-emerald-500/90 via-emerald-600/90 to-rose-500/90 backdrop-blur-xl p-8 sm:p-10 lg:p-12 xl:p-14 rounded-3xl mb-14 shadow-xl border border-white/40">
+    <div className="w-20 sm:w-24 lg:w-28 xl:w-32 h-20 sm:h-24 lg:h-28 xl:h-32 mx-auto bg-white/60 backdrop-blur-sm rounded-3xl flex items-center justify-center shadow-xl mb-6 sm:mb-8">
       🧡
     </div>
-    <h5 className="text-xl sm:text-2xl lg:text-3xl xl:text-4xl font-serif font-bold text-white leading-tight drop-shadow-2xl">
+
+    <h5 className="text-xl sm:text-2xl lg:text-3xl xl:text-4xl font-serif font-semibold text-white leading-tight drop-shadow-lg">
       The Relationships Lab
     </h5>
+
+    <p className="mt-3 text-sm sm:text-base text-white/90 font-medium">
+      A small note of gratitude
+    </p>
   </div>
 
   {/* Content */}
-  <div className="space-y-12 lg:space-y-16 mb-16">
-    <div className="text-6xl sm:text-7xl lg:text-8xl xl:text-9xl mx-auto w-28 sm:w-32 lg:w-36 xl:w-40 h-28 sm:h-32 lg:h-36 xl:h-40 bg-white/95 rounded-full flex items-center justify-center shadow-2xl border-6 border-emerald-100/90 backdrop-blur-sm">
+  <div className="flex flex-col items-center space-y-10 lg:space-y-14 mb-16 w-full">
+    <div className="text-6xl sm:text-7xl lg:text-8xl xl:text-9xl w-28 sm:w-32 lg:w-36 xl:w-40 h-28 sm:h-32 lg:h-36 xl:h-40 bg-white/95 rounded-full flex items-center justify-center shadow-xl border border-emerald-100/80 backdrop-blur-sm">
       💖
     </div>
-    
-    <p className="text-xl
-      sm:text-xl
-      lg:text-2xl
-      xl:text-2xl font-serif font-bold text-slate-900 italic leading-[1.25] tracking-tight break-words px-8 sm:px-12 lg:px-16 xl:px-20 text-center min-h-[160px] lg:min-h-[200px] flex items-center justify-center mx-auto">
-      "{gratitude || 'I am grateful you\'re in my life 💛'}"
+
+    <p
+      className="
+        text-xl
+        sm:text-xl
+        lg:text-2xl
+        xl:text-2xl
+        font-serif
+        font-semibold
+        text-rose-900
+        italic
+        leading-relaxed
+        tracking-tight
+        break-words
+        px-6 sm:px-10 lg:px-14 xl:px-18
+        max-w-3xl
+        min-h-[140px]
+        lg:min-h-[180px]
+        flex items-center justify-center
+      "
+    >
+     {/* “{gratitude || "I’m really grateful you’re in my life 💛"}” */}
+     "I’m really grateful you’re in my life 💛"
     </p>
   </div>
 
   {/* Signature */}
-  <div className="
-  flex
-  flex-col
-  items-center
-  justify-center
-  gap-12
-  mb-16
-  pt-16
-  border-t-8
-  border-emerald-200/90
-">
-  {/* To my */}
-  <div className="text-center">
-    <div className="text-xl sm:text-2xl lg:text-3xl xl:text-4xl font-serif font-semibold text-emerald-800 mb-6 leading-tight">
-      To my
-    </div>
-    <div className="
-      text-xl
-      sm:text-xl
-      lg:text-2xl
-      xl:text-2xl
+  <div
+    className="
+      w-full
+      max-w-md
+      bg-gradient-to-br from-emerald-50 to-rose-50
+      rounded-2xl
+      border border-emerald-200/60
+      shadow-lg
+      p-6 sm:p-8
       font-serif
-      font-bold
       text-slate-900
-      bg-gradient-to-r from-emerald-100/95 to-rose-100/95
-      px-8 sm:px-10 lg:px-12
-      py-6 lg:py-8
-      rounded-3xl
-      shadow-2xl
-      backdrop-blur-sm
-      border-4 border-emerald-200/70
-      leading-snug
-      whitespace-normal
-      text-balance
-      text-center
-      max-w-[36ch]
-      mx-auto
-      overflow-hidden
-    ">
-      {relationship.charAt(0).toUpperCase() + relationship.slice(1)}
+      text-left
+    "
+  >
+    {/* Dear */}
+    <div className="text-lg font-medium mb-3">
+      Dear{" "}
+      <span className="font-semibold text-emerald-800">
+        {displayRelationship || "someone special"}
+      </span>
+      ,
+    </div>
+
+    {/* Message */}
+    <div className="text-base leading-relaxed text-rose-800 my-5">
+      {gratitude?.trim()
+        ? gratitude
+        : "I just wanted to take a moment to say how much it means to have you in my life. Your presence, care, and support don’t go unnoticed."}
+    </div>
+    
+  
+
+    {/* Closing */}
+    <div className="mt-6">
+      <div className="text-base">With love,</div>
+      <div className="text-lg font-semibold mt-1">
+        {name || "Me"}
+      </div>
     </div>
   </div>
 
-  {/* Heart */}
-  <div className="text-6xl sm:text-7xl lg:text-8xl xl:text-9xl">
-    💝
-  </div>
-
-  {/* Love */}
-  <div className="text-center">
-    <div className="text-xl sm:text-2xl lg:text-3xl xl:text-4xl font-serif font-semibold text-rose-700 mb-6 leading-tight">
-      Love,
-    </div>
-    <div className="
-      text-xl
-      sm:text-xl
-      lg:text-2xl
-      xl:text-2xl
-      font-serif
-      font-bold
-      text-slate-900
-      bg-gradient-to-r from-rose-100/95 to-emerald-100/95
-      px-8 sm:px-10 lg:px-12
-      py-6 lg:py-8
-      rounded-3xl
-      shadow-2xl
-      backdrop-blur-sm
-      border-4 border-rose-200/70
-      leading-snug
-      whitespace-normal
-      text-balance
-      text-center
-      max-w-[36ch]
-      mx-auto
-      overflow-hidden
-    ">
-      {name}
-    </div>
-  </div>
 </div>
 
 
+
+
   {/* Footer */}
-  <div className="flex items-center justify-center gap-8 pt-20 pb-12 border-t-8 border-rose-200/90">
-    <span className="text-md sm:text-2xl lg:text-xl xl:text-2xl text-slate-600 font-semibold leading-tight">Brought to you by</span>
-    <Link href="https://www.therelationshipslab.com" target="_blank" rel="noopener noreferrer" 
-          className="group flex items-center gap-4 text-md sm:text-2xl lg:text-xl xl:text-2xl font-serif font-bold text-emerald-700 hover:text-emerald-800 transition-all">
+  <div className="mt-16 pt-10 border-t-4 border-rose-200/80">
+  <div className="flex items-center justify-center gap-4">
+    <span className="text-sm sm:text-base text-slate-600 font-semibold">
+      Brought to you by
+    </span>
+    <Link
+      href="https://www.therelationshipslab.com"
+      target="_blank"
+      rel="noopener noreferrer"
+      className="group flex items-center gap-3 font-serif font-bold text-emerald-700 hover:text-emerald-800 transition"
+    >
       The Relationships Lab
-      <span className="w-14 h-14 sm:w-16 sm:h-16 lg:w-20 lg:h-20 bg-gradient-to-r from-emerald-500 to-rose-500 rounded-3xl flex items-center justify-center text-white shadow-2xl group-hover:scale-110 transition-all">
+      <span className="w-10 h-10 bg-gradient-to-r from-emerald-500 to-rose-500 rounded-xl flex items-center justify-center text-white shadow-lg group-hover:scale-110 transition">
         🧡
       </span>
     </Link>
   </div>
+</div>
+
 </div>
             <div className="grid lg:grid-cols-1 gap-6 mb-12">
 
@@ -971,6 +1000,44 @@ const downloadGratitudeCard = async () => {
           )}
         </AnimatePresence>
       </div>
+      {/* Share Invitation */}
+{/* Share Invitation */}
+<div className="mt-20 pt-12 border-t border-rose-200/70 text-center max-w-2xl mx-auto">
+  <p className="text-base sm:text-lg font-serif text-slate-700 leading-relaxed">
+    If this little exercise helped you pause, reflect, or feel a bit more grateful,
+    feel free to share it with someone who might appreciate it too.
+  </p>
+
+  <div className="mt-6 flex justify-center">
+    <button
+      onClick={shareOnWhatsApp}
+      className="
+        inline-flex
+        items-center
+        gap-2
+        px-6
+        py-3
+        rounded-full
+        bg-[#25D366]
+        hover:bg-[#1EBE57]
+        text-white
+        font-medium
+        shadow-lg
+        hover:shadow-xl
+        hover:scale-[1.02]
+        transition-all
+      "
+    >
+      Share on WhatsApp
+      <span aria-hidden>💌</span>
+    </button>
+  </div>
+</div>
+
+
     </div>
+    
   );
+
+  
 }
