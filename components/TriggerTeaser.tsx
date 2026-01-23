@@ -134,26 +134,28 @@ export default function TriggerTeaser() {
                   </div>
 
                   <motion.button
-                    whileHover={{ scale: 1.05 }}
-                    whileTap={{ scale: 0.98 }}
-                    onClick={() => router.push("/Trigger")}
-                    className="
-                      mx-auto block
-                      inline-flex items-center gap-3
-                      bg-gradient-to-r from-emerald-500 via-emerald-600 to-rose-500
-                      hover:from-emerald-600 hover:via-emerald-700 hover:to-rose-600
-                      text-white font-serif font-bold
-                      px-8 sm:px-10 lg:px-12 py-5 lg:py-6
-                      rounded-3xl lg:rounded-[2.5rem]
-                      shadow-2xl hover:shadow-3xl
-                      text-lg sm:text-xl lg:text-2xl
-                      backdrop-blur-sm border-4 border-white/30
-                      transition-all duration-300
-                    "
-                  >
-                    <Sparkles className="w-5 h-5 sm:w-6 sm:h-6" />
-                    Discover My Trigger Pattern
-                  </motion.button>
+  whileHover={{ scale: 1.05 }}
+  whileTap={{ scale: 0.98 }}
+  onClick={() => router.push("/Trigger")}
+  className="
+    mx-auto block w-full sm:w-auto max-w-[95vw] sm:max-w-md
+    inline-flex items-center justify-center gap-2 sm:gap-3
+    bg-gradient-to-r from-emerald-500 via-emerald-600 to-rose-500
+    hover:from-emerald-600 hover:via-emerald-700 hover:to-rose-600
+    text-white font-serif font-bold
+    px-6 sm:px-8 md:px-10 lg:px-12 py-4 sm:py-5 lg:py-6
+    rounded-2xl sm:rounded-3xl lg:rounded-[2.5rem]
+    shadow-2xl hover:shadow-3xl
+    text-sm sm:text-base md:text-lg lg:text-xl xl:text-2xl
+    backdrop-blur-sm border-4 border-white/30
+    transition-all duration-300
+    min-h-[44px] sm:min-h-[52px] touch-manipulation active:scale-[0.97]
+  "
+>
+  <Sparkles className="w-4 h-4 sm:w-5 sm:h-5 md:w-6 md:h-6 flex-shrink-0" />
+  Discover My Trigger Pattern
+</motion.button>
+
                 </div>
               </motion.div>
             )}
