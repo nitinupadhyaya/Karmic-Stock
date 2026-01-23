@@ -53,11 +53,11 @@ export default function TriggerTeaser() {
               <span className="text-sm font-semibold text-emerald-800 tracking-wide uppercase">Quick Insight</span>
             </motion.div>
             
-            <h2 className="text-2xl sm:text-3xl lg:text-4xl xl:text-5xl font-serif font-bold bg-gradient-to-r from-slate-900 via-slate-800 to-slate-900 bg-clip-text text-transparent leading-tight">
+            <h2 className="text-xl sm:text-2xl lg:text-2xl xl:text-3xl font-serif font-bold bg-gradient-to-r from-slate-900 via-slate-800 to-slate-900 bg-clip-text text-transparent leading-tight">
               When something emotionally intense happens,
             </h2>
-            <p className="text-xl sm:text-2xl lg:text-3xl font-serif text-slate-700/90 leading-relaxed max-w-2xl mx-auto">
-              What do you notice <span className="font-semibold text-emerald-700">first</span>?
+            <p className="text-xl sm:text-2xl lg:text-2xl font-serif text-slate-700/90 leading-relaxed max-w-2xl mx-auto">
+              What do you notice <span className="font-semibold text-emerald-700">about yourself</span>?
             </p>
           </div>
 
@@ -128,8 +128,8 @@ export default function TriggerTeaser() {
                       Interesting!
                     </h3>
                     <p className="text-lg sm:text-xl lg:text-2xl font-serif text-slate-800/95 leading-relaxed">
-                      <span className="font-semibold">This reaction pattern has a name</span> — and a{' '}
-                      <span className="text-emerald-700 font-bold">30-second fix</span>.
+                      <span className="font-semibold">Would you like to better understand this reaction pattern</span> — along with a{' '}
+                      <span className="text-emerald-700 font-bold">30-second fix?</span>.
                     </p>
                   </div>
 

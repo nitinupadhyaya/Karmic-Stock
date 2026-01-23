@@ -991,7 +991,7 @@ const showGratitudeCard = () => {
 
               <div className="mt-12 text-center">
   <p className="text-slate-600 mb-3">
-    This was a surface pattern.
+    This was just the surface.
   </p>
   <Link
     href="/explain-me"
@@ -1000,7 +1000,7 @@ const showGratitudeCard = () => {
                underline underline-offset-8
                hover:text-emerald-800 transition"
   >
-    See what this pattern looks like over time →
+    → Try our clarity report for an in-depth analysis of a difficult life situation
   </Link>
 </div>
 
