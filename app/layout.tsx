@@ -6,6 +6,8 @@ import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import { Analytics } from "@vercel/analytics/next"
 
+
+
 const inter = Inter({
   subsets: ["latin"],
   variable: "--font-sans",
@@ -58,6 +60,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       suppressHydrationWarning
       className={`${inter.variable} ${playfair.variable}`}
     >
+       
+
       <body className="font-sans antialiased bg-gradient-to-br from-amber-50 via-white to-rose-50/50 dark:from-slate-900 dark:to-slate-800 min-h-screen">
         <ThemeProvider attribute="class" defaultTheme="light" enableSystem>
           <Header />

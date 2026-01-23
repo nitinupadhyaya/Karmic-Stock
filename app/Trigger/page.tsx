@@ -862,7 +862,7 @@ const showGratitudeCard = () => {
                   />
                   <p className="text-xs text-slate-500 text-center">{gratitude.length}/140</p>
                 </div>
-
+                {/*
                 <motion.button
                   whileHover={{ scale: 1.02 }}
                   whileTap={{ scale: 0.98 }}
@@ -871,8 +871,21 @@ const showGratitudeCard = () => {
                 >
                   ✨ Generate My Gratitude Card
                 </motion.button>
-              </motion.div>
+                */}
+                   <motion.button
+    onClick={() => {
+      // Perfect screenshot instructions
+      alert('📸 Perfect! Take screenshot now:\n\n1️⃣ iPhone: Power + Volume Up\n2️⃣ Android: Power + Volume Down\n3️⃣ Share directly to WhatsApp ❤️');
+    }}
+    className="w-full bg-gradient-to-r from-rose-500 to-orange-500 text-white font-bold py-4 px-6 rounded-2xl shadow-xl hover:shadow-2xl text-lg"
+  >
+    🖼️ Screenshot & Send
+  </motion.button>     
 
+              </motion.div>
+                 
+
+                
               {/* SHARE BUTTON 
               <motion.button
                 initial={{ opacity: 0 }}
