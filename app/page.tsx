@@ -10,6 +10,8 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
 import GroundedReflectionEntry from '@/components/GroundedReflectionEntry';
+import TriggerTeaser from '@/components/TriggerTeaser';
+import RelationshipInsight from '@/components/RelationshipInsight';
 
 
 interface PillarProps {
@@ -418,7 +420,8 @@ export default function Home() {
 
   <Reveal>
     <div className="mt-16">
-      <GroundedReflectionEntry />
+      {/*<GroundedReflectionEntry /> */}
+      <TriggerTeaser />  
     </div>
   </Reveal>
 </section>
@@ -452,6 +455,34 @@ grounded, practical, and structured for self-healing.
 
           </motion.p>
 
+           <section className="relative">
+  {/* soft divider */}
+  <div className="mx-auto h-px w-3/4
+                  bg-gradient-to-r
+                  from-transparent
+                  via-amber-300/40
+                  to-transparent" />
+
+  <Reveal>
+    <div className="mt-16">
+      <p className="mt-12 mb-8 text-center text-slate-600 max-w-xl mx-auto leading-relaxed">
+  If your answers stirred something deeper, you don’t have to rush past it.
+  This next space is slower — meant for noticing, not fixing.
+</p>
+
+      <GroundedReflectionEntry /> 
+        
+    </div>
+  </Reveal>
+</section>
+
+ <motion.div
+            initial={{ width: 0 }}
+            animate={{ width: '160px' }}
+            transition={{ duration: 1, delay: 0.8 }}
+            className="h-[2px] mx-auto mt-6 bg-gradient-to-r from-transparent via-amber-500 to-transparent"
+          />
+
           {/* Situation badges directly under hero copy */}
           <motion.div
             initial={{ opacity: 0, y: 8 }}
@@ -466,27 +497,20 @@ grounded, practical, and structured for self-healing.
               Have you been ghosted, benched or breadcrumbed?
             </span>
             <span className="px-3 py-1 rounded-full bg-slate-50 text-slate-700 border border-slate-200">
-              Do you have fear of missing out or wonder if you only live once?
+              Struggling with existential questions- YOLO vs Dharma?
             </span>
           </motion.div>
 
-
-
-          {/* TRANSITION PAUSE */}
-<section className="relative py-24">
-  <div className="mx-auto h-px w-1/3
-                  bg-gradient-to-r
-                  from-transparent
-                  via-slate-200
-                  to-transparent" />
-</section>
-
-
-
-
+ 
+ <motion.div
+            initial={{ width: 0 }}
+            animate={{ width: '160px' }}
+            transition={{ duration: 1, delay: 0.8 }}
+            className="h-[2px] mx-auto mt-6 bg-gradient-to-r from-transparent via-amber-500 to-transparent"
+          />
 
  <h3 className="text-center text-sm font-semibold tracking-widest uppercase text-slate-500 mb-6">
-            Our Featured Heartbreak Recovery Path
+            Eplore some of our self-paced no contact modules
           </h3>
 
 
@@ -502,7 +526,7 @@ grounded, practical, and structured for self-healing.
                 Featured path
               </p>
               <h2 className="font-serif text-2xl md:text-3xl text-slate-900 mb-3">
-                A 7-Day Heartbreak Recovery
+                A 7-Day No Contact Heartbreak Recovery Module
               </h2>
               <p className="text-sm text-slate-600 mb-4">
                 A gentle, day-by-day recovery space to help your nervous system settle,
@@ -541,6 +565,14 @@ grounded, practical, and structured for self-healing.
       </section>
 
       {/* SECONDARY OPTIONS STRIP: smaller cards */}
+      <section className="relative py-24">
+  <div className="mx-auto h-px w-1/3
+                  bg-gradient-to-r
+                  from-transparent
+                  via-slate-200
+                  to-transparent" />
+</section>
+
       <Reveal>
         <section className="max-w-5xl mx-auto px-6 pb-20">
         
@@ -820,6 +852,7 @@ grounded, practical, and structured for self-healing.
                   from-transparent
                   via-amber-300/40
                   to-transparent" />
+                  <RelationshipInsight /> 
 </div>
 
 

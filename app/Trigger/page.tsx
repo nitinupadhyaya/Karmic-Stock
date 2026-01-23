@@ -673,12 +673,12 @@ const downloadGratitudeCard = async () => {
 
       {/* TITLE */}
       <h3 className="text-2xl font-serif font-bold text-emerald-800 mb-4">
-        The Regulation Moment
+        Regulating Antahkarana- Let Buddhi Reboot
       </h3>
 
       {/* PAUSE */}
       <p className="text-slate-700 text-lg mb-5">
-        ⚡ Trigger detected — <strong>do nothing for 30 seconds</strong> 
+        ⚡ Once trigger is detected — <strong>Pause-- do nothing for 30 seconds</strong> 
       </p>
 
       {/* MICRO ANIMATION */}
@@ -687,27 +687,35 @@ const downloadGratitudeCard = async () => {
         transition={{ repeat: Infinity, duration: 2 }}
         className="text-emerald-600 font-semibold text-lg mb-2"
       >
-        Buddhi re-entering…
+        Feel Buddhi re-entering…
       </motion.div>
 
-      <p className="text-sm text-slate-500 mb-6">
-        3 slow breaths • Longer exhale • No response yet
+      <p className="text-md text-rose-500 mb-6">
+        Take 3 slow breaths • Longer exhale • Do not respond to trigger yet
       </p>
 
       {/* FLOW */}
+      
+      <div className="bg-white/90 rounded-2xl p-6 mb-6 
+                      font-semibold text-emerald-700 text-base">
+           <h3 className="text-rose-700 underline underline-offset-4">How the flow works</h3>             
+        Trigger → Body reacts → Old memory activates →{" "}
+        <span className="text-rose-600 font-bold">⏸ PAUSE HERE</span> 
+      </div>
+
       <div className="bg-white/90 rounded-2xl p-6 mb-6 
                       font-semibold text-emerald-800 text-base">
-        Trigger → Body reacts → Old memory activates →{" "}
-        <span className="text-rose-600 font-bold">⏸ PAUSE HERE</span> → Chosen response
+       
+        <span className="text-rose-600 font-bold">Take control and choose how you respond</span> 
       </div>
 
       {/* MEANING */}
       <p className="text-slate-700 text-base leading-relaxed max-w-2xl mx-auto">
         You cannot stop the first body reaction.
         <br />
-        <strong>Your agency lives in the pause.</strong>
+        <strong>Your agency and ability to take control lives in the pause.</strong>
         <br />
-        Latency allows Buddhi to return.
+        This latency allows Buddhi to return.
       </p>
     </div>
   </motion.div>
@@ -748,11 +756,11 @@ const downloadGratitudeCard = async () => {
                 animate={{ opacity: revealStep >= 6 ? 1 : 0 }}
                 className="bg-gradient-to-br from-emerald-50/80 via-white/90 to-rose-50/50 backdrop-blur-xl p-10 lg:p-12 rounded-3xl border-4 border-emerald-200/60 shadow-2xl"
               >
-                <h2 className="text-2xl font-serif font-bold text-emerald-800 text-center mb-8">
+                <h2 className="text-xl font-serif font-bold text-emerald-700 text-center mb-8">
                   Gratitude is a powerful tool to manage triggers...Shall we try?
                 </h2>
 
-                <h4 className="text-2xl font-serif font-bold text-emerald-800 text-center mb-8">
+                <h4 className="text-xl font-serif font-semibold text-rose-700 text-center mb-8">
                   💌 Craft a gratitude card for {displayRelationship} and share with them.
                 </h4>
                 
@@ -1041,15 +1049,21 @@ const downloadGratitudeCard = async () => {
 
              
 
-              <Link
-  href="/explain-me"
-  className="block text-center mt-8
-             text-md text-emerald-700
-             underline underline-offset-8
-             hover:text-emerald-800 transition"
->
-  Explore a deeper Clarity Report →
-</Link>
+              <div className="mt-12 text-center">
+  <p className="text-slate-600 mb-3">
+    This was a surface pattern.
+  </p>
+  <Link
+    href="/explain-me"
+    className="inline-flex items-center gap-2
+               text-emerald-700 font-serif font-semibold
+               underline underline-offset-8
+               hover:text-emerald-800 transition"
+  >
+    See what this pattern looks like over time →
+  </Link>
+</div>
+
 
             </motion.section>
           )}
@@ -1058,35 +1072,44 @@ const downloadGratitudeCard = async () => {
       {/* Share Invitation */}
 {/* Share Invitation */}
 <div className="mt-20 pt-12 border-t border-rose-200/70 text-center max-w-2xl mx-auto">
-  <p className="text-base sm:text-lg font-serif text-slate-700 leading-relaxed">
-    If this little exercise helped you pause, reflect, or feel a bit more grateful,
-    feel free to share it with someone who might appreciate it too.
-  </p>
+  <h3 className="text-xl font-serif font-bold text-slate-900 mb-2">
+  Want someone else to experience this?
+</h3>
+
+<p className="text-slate-600 max-w-xl mx-auto mb-6">
+  Many people discover their patterns only when someone gently nudges them.
+</p>
+
 
   <div className="mt-6 flex justify-center">
     <button
-      onClick={shareOnWhatsApp}
-      className="
-        inline-flex
-        items-center
-        gap-2
-        px-6
-        py-3
-        rounded-full
-        bg-[#25D366]
-        hover:bg-[#1EBE57]
-        text-white
-        font-medium
-        shadow-lg
-        hover:shadow-xl
-        hover:scale-[1.02]
-        transition-all
-      "
-    >
-      Share on WhatsApp
-      <span aria-hidden>💌</span>
-    </button>
+  onClick={shareOnWhatsApp}
+  className="inline-flex items-center gap-2 px-7 py-4 rounded-full
+             bg-[#25D366] hover:bg-[#1EBE57]
+             text-white font-semibold shadow-xl
+             hover:scale-[1.03] transition-all"
+>
+  💌 Share this Trigger Exercise
+</button>
+
   </div>
+</div>
+
+ <div className="mt-16 text-center">
+  <Link
+    href="/"
+    className="inline-flex items-center gap-3
+               px-8 py-4 rounded-3xl
+               bg-gradient-to-r from-amber-500 via-orange-500 to-rose-500
+               text-white font-serif font-bold
+               shadow-2xl hover:scale-[1.03] transition"
+  >
+    🏠 Return to the Recovery Lab
+  </Link>
+
+  <p className="text-xs text-slate-500 mt-3">
+    A calm space to explore more gently.
+  </p>
 </div>
 
 
