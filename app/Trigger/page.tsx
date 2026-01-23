@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { CheckCircleIcon } from '@heroicons/react/24/outline'; // Fixed import
 import { toPng } from 'html-to-image';
 import { useRef } from 'react';
+import html2canvas from 'html2canvas';
 
 
 /* ---------------- TYPES & DATA ---------------- */
@@ -266,7 +267,7 @@ The Relationships Lab`;
 };
 
 
-
+{/*
 const downloadGratitudeCard = async () => {
   if (!gratitudeCardRef.current) return;
 
@@ -274,9 +275,7 @@ const downloadGratitudeCard = async () => {
   backgroundColor: '#ffffff',
   pixelRatio: 2,
   cacheBust: true,
-});
-
-
+  });
   const link = document.createElement('a');
   link.href = dataUrl;
   link.download = 'gratitude-card.png';
@@ -284,8 +283,73 @@ const downloadGratitudeCard = async () => {
   link.click();
   document.body.removeChild(link);
 };
+*/}
 
-  const showGratitudeCard = () => {
+const shareGratitudeNative = async () => {
+  if (!gratitudeCardRef.current) return;
+
+  // 1. Try native screenshot sharing (iOS/Android)
+  if (navigator.share) {
+    try {
+      await navigator.share({
+        title: 'Gratitude Card',
+        text: `💖 ${gratitude || "I'm grateful you're in my life"} \n\nLove, ${name}`,
+        url: window.location.href
+      });
+      return;
+    } catch (err) {
+      console.log('Native share failed, using fallback');
+    }
+  }
+
+  // 2. Copy perfect text for WhatsApp screenshot
+  const shareText = `💖 "${gratitude || "I'm really grateful you're in my life 💛"}"
+
+Dear ${displayRelationship || "someone special"},
+
+${gratitude?.trim() || "I just wanted to take a moment to say how much it means to have you in my life."}
+
+With love,
+${name || "Me"}
+
+🧡 The Relationships Lab
+therelationshipslab.com`;
+  
+  await navigator.clipboard.writeText(shareText);
+  alert('✨ Copied! Take screenshot & share on WhatsApp ❤️');
+  
+  // 3. Open WhatsApp with text
+  window.open(`https://wa.me/?text=${encodeURIComponent(shareText)}`, '_blank');
+};
+
+
+
+const downloadGratitudeCard = async () => {
+  if (!gratitudeCardRef.current) return;
+
+  try {
+    const canvas = await html2canvas(gratitudeCardRef.current, {
+      backgroundColor: '#ffffff',
+      scale: 3, // Crisp 1080px PNG
+      useCORS: true,
+      allowTaint: true,
+      width: 360,
+      height: 640,
+      logging: false,
+    });
+
+    const link = document.createElement('a');
+    link.href = canvas.toDataURL('image/png');
+    link.download = `gratitude-${name || 'card'}.png`;
+    link.click();
+  } catch (error) {
+    console.error('Download failed:', error);
+    alert('Download failed - try screenshot instead ✨');
+  }
+};
+
+
+const showGratitudeCard = () => {
     if (!gratitude.trim()) {
       alert('Please share what you appreciate 💖');
       return;
@@ -847,204 +911,64 @@ const downloadGratitudeCard = async () => {
 
               {/* Replace your GRATITUDE CONTENT div in the final gratitude display with this: */}
 
-<div
-  ref={gratitudeCardRef}
-  className="w-full max-w-lg lg:max-w-xl xl:max-w-2xl mx-auto bg-gradient-to-br from-emerald-50/95 to-rose-50/95 p-12 sm:p-16 lg:p-20 xl:p-24 rounded-3xl shadow-3xl border-8 border-white/90"
-  style={{ minHeight: '800px' }}
->
+             <div ref={gratitudeCardRef} className="max-w-sm mx-auto p-8 bg-white shadow-2xl rounded-3xl border-8 border-emerald-100">
   {/* Header */}
-<div className="flex flex-col items-center text-center">
-
-{/* Header */}
-<div className="
-  w-full
-  bg-gradient-to-r from-emerald-500/90 via-emerald-600/90 to-rose-500/90
-  backdrop-blur-xl
-  p-8 sm:p-10 lg:p-12 xl:p-14
-  rounded-3xl
-  mb-14
-  shadow-xl
-  border border-white/40
-">
-  {/* Icon */}
-  <div className="
-    w-20 sm:w-24 lg:w-28 xl:w-32
-    h-20 sm:h-24 lg:h-28 xl:h-32
-    mx-auto
-    bg-white/60
-    backdrop-blur-sm
-    rounded-3xl
-    flex items-center justify-center
-    shadow-xl
-    mb-6 sm:mb-8
-  ">
-    🧡
+  <div className="text-center mb-8 p-6 bg-gradient-to-r from-emerald-500 to-rose-500 text-white rounded-3xl">
+    <div className="w-20 h-20 mx-auto bg-white/30 rounded-3xl flex items-center justify-center shadow-2xl mb-4">🧡</div>
+    <h3 className="text-xl font-bold font-serif">The Relationships Lab</h3>
+    <p className="text-sm opacity-90 mt-1">A small note of gratitude</p>
   </div>
 
-  {/* Brand pill */}
-  <div className="flex justify-center px-2 sm:px-0">
-    <div
-      className="
-        inline-flex
-        items-center
-        justify-center
-        text-center
-        px-4 sm:px-6
-        py-2
-        rounded-xl
-        bg-gradient-to-r from-emerald-100 to-rose-100
-        border border-white/60
-        max-w-full
-        max-w-[90vw]
-        sm:max-w-fit
-      "
-    >
-      <span
-        className="
-          font-serif
-          font-bold
-          text-slate-900
-          break-words
-          leading-tight
-          sm:leading-snug
-          text-sm
-          sm:text-base
-          md:text-lg
-          lg:text-xl
-        "
-      >
-        The Relationships Lab
-      </span>
-    </div>
-  </div>
-
-  {/* Subtitle */}
-  <p className="mt-3 text-sm sm:text-base text-white/90 font-medium text-center">
-    A small note of gratitude
-  </p>
-</div>
-
-    
-  {/* Content */}
-  <div className="flex flex-col items-center space-y-10 lg:space-y-14 mb-16 w-full">
-    <div className="text-6xl sm:text-7xl lg:text-8xl xl:text-9xl w-28 sm:w-32 lg:w-36 xl:w-40 h-28 sm:h-32 lg:h-36 xl:h-40 bg-white/95 rounded-full flex items-center justify-center shadow-xl border border-emerald-100/80 backdrop-blur-sm">
-      💖
-    </div>
-
-    <p
-      className="
-        text-xl
-        sm:text-xl
-        lg:text-2xl
-        xl:text-2xl
-        font-serif
-        font-semibold
-        text-rose-900
-        italic
-        leading-relaxed
-        tracking-tight
-        break-words
-        px-6 sm:px-10 lg:px-14 xl:px-18
-        max-w-3xl
-        min-h-[140px]
-        lg:min-h-[180px]
-        flex items-center justify-center
-      "
-    >
-     {/* “{gratitude || "I’m really grateful you’re in my life 💛"}” */}
-     "I’m really grateful you’re in my life 💛"
+  {/* Heart + Message */}
+  <div className="text-center space-y-6 mb-8">
+    <div className="text-6xl mx-auto w-24 h-24 bg-gradient-to-r from-emerald-50 to-rose-50 rounded-full flex items-center justify-center shadow-xl border-4 border-white">💖</div>
+    <p className="text-2xl font-serif font-semibold italic text-slate-900 leading-relaxed px-4 min-h-[100px] flex items-center justify-center">
+      "{gratitude || "I'm really grateful you're in my life 💛"}"
     </p>
   </div>
 
-  {/* Signature */}
-  <div
-    className="
-      w-full
-      max-w-md
-      bg-gradient-to-br from-emerald-50 to-rose-50
-      rounded-2xl
-      border border-emerald-200/60
-      shadow-lg
-      p-6 sm:p-8
-      font-serif
-      text-slate-900
-      text-left
-    "
-  >
-    {/* Dear */}
-    <div className="text-lg font-medium mb-3">
-      Dear{" "}
-      <span className="font-semibold text-emerald-800">
-        {displayRelationship || "someone special"}
-      </span>
-      ,
-    </div>
-
-    {/* Message */}
-    <div className="text-base leading-relaxed text-rose-800 my-5">
-      {gratitude?.trim()
-        ? gratitude
-        : "I just wanted to take a moment to say how much it means to have you in my life. Your presence, care, and support don’t go unnoticed."}
-    </div>
-    
-  
-
-    {/* Closing */}
-    <div className="mt-6">
-      <div className="text-base">With love,</div>
-      <div className="text-lg font-semibold mt-1">
-        {name || "Me"}
-      </div>
+  {/* Letter Format */}
+  <div className="bg-gradient-to-r from-emerald-50 to-rose-50 p-8 rounded-2xl border-l-8 border-emerald-200 shadow-inner mb-6">
+    <p className="text-lg font-medium mb-3">
+      Dear <span className="font-bold text-emerald-800">{displayRelationship}</span>,
+    </p>
+    <p className="text-rose-800 leading-relaxed text-base mb-6">
+      {gratitude?.trim() || "I just wanted to take a moment to say how much it means to have you in my life."}
+    </p>
+    <div className="text-right">
+      <div className="text-sm mb-1">With love,</div>
+      <div className="text-xl font-bold text-slate-900">{name}</div>
     </div>
   </div>
-
-</div>
-
-
-
 
   {/* Footer */}
-  <div className="mt-16 pt-10 border-t-4 border-rose-200/80">
-  <div className="flex items-center justify-center gap-4">
-    <span className="text-sm sm:text-base text-slate-600 font-semibold">
-      Brought to you by
-    </span>
-    <Link
-      href="https://www.therelationshipslab.com"
-      target="_blank"
-      rel="noopener noreferrer"
-      className="group flex items-center gap-3 font-serif font-bold text-emerald-700 hover:text-emerald-800 transition"
-    >
-      The Relationships Lab
-      <span className="w-10 h-10 bg-gradient-to-r from-emerald-500 to-rose-500 rounded-xl flex items-center justify-center text-white shadow-lg group-hover:scale-110 transition">
-        🧡
-      </span>
-    </Link>
+  <div className="flex items-center justify-center gap-3 pt-6 border-t-2 border-slate-100 text-sm">
+    <span>Brought to you by</span>
+    <a href="https://www.therelationshipslab.com" className="font-bold text-emerald-700 hover:text-emerald-800">The Relationships Lab 🧡</a>
   </div>
 </div>
 
+
+ <div className="grid grid-cols-1 sm:grid-cols-1 gap-4 mt-8">
+  {/*
+  <motion.button
+    onClick={shareGratitudeNative}
+    className="w-full bg-gradient-to-r from-emerald-500 to-emerald-600 text-white font-bold py-4 px-6 rounded-2xl shadow-xl hover:shadow-2xl text-lg"
+  >
+    📱 Share on WhatsApp
+  </motion.button>
+  */}
+  <motion.button
+    onClick={() => {
+      // Perfect screenshot instructions
+      alert('📸 Perfect! Take screenshot now:\n\n1️⃣ iPhone: Power + Volume Up\n2️⃣ Android: Power + Volume Down\n3️⃣ Share directly to WhatsApp ❤️');
+    }}
+    className="w-full bg-gradient-to-r from-rose-500 to-orange-500 text-white font-bold py-4 px-6 rounded-2xl shadow-xl hover:shadow-2xl text-lg"
+  >
+    🖼️ Screenshot & Send
+  </motion.button>
 </div>
-            <div className="grid lg:grid-cols-1 gap-6 mb-12">
 
-  <button
-  onClick={downloadGratitudeCard}
-  className="w-full max-w-sm mx-auto
-             bg-gradient-to-r from-emerald-500 to-emerald-600
-             text-white font-serif font-semibold
-             py-4 px-6 rounded-2xl
-             shadow-lg hover:shadow-xl
-             text-base
-             transition-all"
->
-  Download Gratitude Card
-</button>
-<p className="text-sm text-rose-500 text-center mt-4 leading-relaxed">
-  After downloading, you can share this card on WhatsApp, 
-  or keep it as a quiet reminder 💛
-</p>
-
-
-</div>
 
 
              
@@ -1119,3 +1043,9 @@ const downloadGratitudeCard = async () => {
 
   
 }
+
+
+
+
+
+
