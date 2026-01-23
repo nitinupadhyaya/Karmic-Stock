@@ -818,7 +818,7 @@ const showGratitudeCard = () => {
                 
                 {/* Live Preview Card */}
                 {/* 1. LIVE PREVIEW (Replace preview div): */}
-<div className="max-w-sm mx-auto mb-12 p-0 pointer-events-none">
+<div className="max-w-2xl mx-auto mb-12 p-0 pointer-events-none">
   <div className="bg-white shadow-2xl rounded-3xl overflow-hidden border-8 border-gradient-to-r from-emerald-100/80 via-white/50 to-rose-100/80 max-w-[420px] mx-auto">
     <div className="bg-gradient-to-r from-emerald-500 via-emerald-600 to-rose-500 p-8 text-center">
       <div className="w-20 h-20 mx-auto bg-white/30 backdrop-blur-sm rounded-3xl flex items-center justify-center shadow-2xl mb-4">
