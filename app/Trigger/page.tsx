@@ -559,76 +559,71 @@ const showGratitudeCard = () => {
 
              
               {/* ANIMATED FLOWCHART */}
-              <motion.div 
-                initial={{ opacity: 0, y: 50 }}
-                animate={{ opacity: 1, y: 0 }}
-                className="mb-12"
-              >
-                <div className="grid lg:grid-cols-1 gap-12 p-8 lg:p-12 bg-white/80 backdrop-blur-sm rounded-3xl shadow-2xl border border-emerald-100/50">
-                  
-                  {/* Left: Nervous System Flow */}
-                  <div className="space-y-8">
-                    <AnimatePresence>
-                      {revealStep >= 1 && (
-                        <motion.div
-                          initial={{ opacity: 0, x: -50 }}
-                          animate={{ opacity: 1, x: 0 }}
-                          className="flex items-start space-x-4 p-6 bg-gradient-to-r from-slate-50 to-emerald-50 rounded-2xl border-l-4 border-slate-400"
-                        >
-                          <div className="w-14 h-14 bg-gradient-to-r from-slate-500 to-slate-600 rounded-xl flex items-center justify-center shrink-0 shadow-lg">
-                            👤
-                          </div>
-                          <div>
-                            <h4 className="font-semibold text-slate-900 text-lg">Trigger Event</h4>
-                            <p className="text-slate-700">{data.label}</p>
-                          </div>
-                        </motion.div>
-                      )}
+             <motion.div 
+  initial={{ opacity: 0, y: 50 }}
+  animate={{ opacity: 1, y: 0 }}
+  className="mb-8 sm:mb-12"
+>
+  <div className="p-4 sm:p-6 lg:p-8 xl:p-12 bg-white/80 backdrop-blur-sm rounded-2xl sm:rounded-3xl shadow-2xl border border-emerald-100/50 max-w-[95vw] mx-auto">
+    
+    {/* Nervous System Flow - Mobile Stacked */}
+    <div className="space-y-4 sm:space-y-6 lg:space-y-8">
+      <AnimatePresence>
+        {revealStep >= 1 && (
+          <motion.div
+            initial={{ opacity: 0, x: -50 }}
+            animate={{ opacity: 1, x: 0 }}
+            className="flex flex-col sm:flex-row sm:items-start sm:space-x-3 lg:space-x-4 p-4 sm:p-5 lg:p-6 bg-gradient-to-r from-slate-50 to-emerald-50 rounded-xl sm:rounded-2xl border-l-4 border-slate-400"
+          >
+            <div className="w-12 h-12 sm:w-14 sm:h-14 lg:w-16 lg:h-16 bg-gradient-to-r from-slate-500 to-slate-600 rounded-lg sm:rounded-xl flex items-center justify-center shrink-0 shadow-lg mb-2 sm:mb-0 mx-auto sm:mx-0">
+              👤
+            </div>
+            <div className="text-center sm:text-left">
+              <h4 className="font-semibold text-slate-900 text-base sm:text-lg lg:text-xl break-words px-1">Trigger Event</h4>
+              <p className="text-slate-700 text-sm sm:text-base leading-relaxed break-words px-1 sm:px-0 mt-1">{data.label}</p>
+            </div>
+          </motion.div>
+        )}
 
-                      {revealStep >= 2 && (
-                        <motion.div
-                          initial={{ opacity: 0, x: -50 }}
-                          animate={{ opacity: 1, x: 0 }}
-                          className="flex items-start space-x-4 p-6 bg-gradient-to-r from-rose-50 to-red-50 rounded-2xl border-l-4 border-rose-400"
-                        >
-                          <div className="w-14 h-14 bg-gradient-to-r from-rose-500 to-red-500 rounded-full flex items-center justify-center shrink-0 shadow-lg">
-                            💓
-                          </div>
-                          <div>
-                            <h4 className="font-semibold text-rose-800 text-lg">Body Response</h4>
-                            <p className="text-rose-700">{data.body}</p>
-                          </div>
-                        </motion.div>
-                      )}
+        {revealStep >= 2 && (
+          <motion.div
+            initial={{ opacity: 0, x: -50 }}
+            animate={{ opacity: 1, x: 0 }}
+            className="flex flex-col sm:flex-row sm:items-start sm:space-x-3 lg:space-x-4 p-4 sm:p-5 lg:p-6 bg-gradient-to-r from-rose-50 to-red-50 rounded-xl sm:rounded-2xl border-l-4 border-rose-400"
+          >
+            <div className="w-12 h-12 sm:w-14 sm:h-14 lg:w-16 lg:h-16 bg-gradient-to-r from-rose-500 to-red-500 rounded-full flex items-center justify-center shrink-0 shadow-lg mb-2 sm:mb-0 mx-auto sm:mx-0">
+              💓
+            </div>
+            <div className="text-center sm:text-left">
+              <h4 className="font-semibold text-rose-800 text-base sm:text-lg lg:text-xl break-words px-1">Body Response</h4>
+              <p className="text-rose-700 text-sm sm:text-base leading-relaxed break-words px-1 sm:px-0 mt-1">{data.body}</p>
+            </div>
+          </motion.div>
+        )}
 
-                      {revealStep >= 3 && (
-                        <motion.div
-                          initial={{ opacity: 0, x: -50 }}
-                          animate={{ opacity: 1, x: 0 }}
-                          className="flex items-start space-x-4 p-6 bg-gradient-to-r from-emerald-50 to-emerald-100 rounded-2xl border-l-4 border-emerald-400"
-                        >
-                          <div className="w-14 h-14 bg-gradient-to-r from-emerald-500 to-emerald-600 rounded-full flex items-center justify-center shrink-0 shadow-lg">
-                            🧠
-                          </div>
-                          <div>
-                            <h4 className="font-semibold text-emerald-800 text-lg">Brain Pattern</h4>
-                            <p className="text-emerald-700 mb-2">
-                            {data.cbt}
-                            </p>
-                            <p className="text-sm text-emerald-600 italic">
-                                Your mind learned this as protection — not as truth.
-                            </p>
-
-                          </div>
-                        </motion.div>
-                      )}
-                     
-
-                    </AnimatePresence>
-                  </div>
-
-                  
-                </div>
+        {revealStep >= 3 && (
+          <motion.div
+            initial={{ opacity: 0, x: -50 }}
+            animate={{ opacity: 1, x: 0 }}
+            className="flex flex-col sm:flex-row sm:items-start sm:space-x-3 lg:space-x-4 p-4 sm:p-5 lg:p-6 bg-gradient-to-r from-emerald-50 to-emerald-100 rounded-xl sm:rounded-2xl border-l-4 border-emerald-400"
+          >
+            <div className="w-12 h-12 sm:w-14 sm:h-14 lg:w-16 lg:h-16 bg-gradient-to-r from-emerald-500 to-emerald-600 rounded-full flex items-center justify-center shrink-0 shadow-lg mb-2 sm:mb-0 mx-auto sm:mx-0">
+              🧠
+            </div>
+            <div className="text-center sm:text-left">
+              <h4 className="font-semibold text-emerald-800 text-base sm:text-lg lg:text-xl break-words px-1">Brain Pattern</h4>
+              <p className="text-emerald-700 text-sm sm:text-base leading-relaxed break-words px-1 sm:px-0 mb-2 mt-1">
+                {data.cbt}
+              </p>
+              <p className="text-xs sm:text-sm lg:text-sm text-emerald-600 italic leading-relaxed px-1">
+                Your mind learned this as protection — not as truth.
+              </p>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </div>
+  </div>
 
                
 <motion.section
@@ -818,22 +813,30 @@ const showGratitudeCard = () => {
                 
                 {/* Live Preview Card */}
                 {/* 1. LIVE PREVIEW (Replace preview div): */}
-<div className="max-w-2xl mx-auto mb-12 p-0 pointer-events-none">
-  <div className="bg-white shadow-2xl rounded-3xl overflow-hidden border-8 border-gradient-to-r from-emerald-100/80 via-white/50 to-rose-100/80 max-w-[420px] mx-auto">
-    <div className="bg-gradient-to-r from-emerald-500 via-emerald-600 to-rose-500 p-8 text-center">
-      <div className="w-20 h-20 mx-auto bg-white/30 backdrop-blur-sm rounded-3xl flex items-center justify-center shadow-2xl mb-4">
+<div className="max-w-[95vw] sm:max-w-sm md:max-w-md mx-auto mb-12 p-0 pointer-events-none">
+  <div className="bg-white shadow-2xl rounded-3xl overflow-hidden border-8 border-gradient-to-r from-emerald-100/80 via-white/50 to-rose-100/80 w-full max-w-[360px] sm:max-w-[420px] mx-auto">
+    {/* Header - Compact Mobile */}
+    <div className="bg-gradient-to-r from-emerald-500 via-emerald-600 to-rose-500 p-4 sm:p-6 md:p-8 text-center">
+      <div className="w-16 h-16 sm:w-20 sm:h-20 mx-auto bg-white/30 backdrop-blur-sm rounded-2xl sm:rounded-3xl flex items-center justify-center shadow-2xl mb-3 sm:mb-4 mx-1">
         🧡
       </div>
-      <h5 className="text-2xl font-serif font-bold text-white leading-tight">The Relationships Lab</h5>
+      <h5 className="text-xl sm:text-2xl md:text-[1.75rem] font-serif font-bold text-white leading-tight break-words px-2 sm:px-0 tracking-tight[-0.02em]">
+        The Relationships Lab
+      </h5>
     </div>
-    <div className="p-10 text-center space-y-6">
-      <div className="text-6xl mx-auto w-24 h-24 bg-gradient-to-br from-emerald-50 to-rose-50 rounded-full flex items-center justify-center shadow-xl border-4 border-white">💖</div>
-      <p className="text-xl sm:text-2xl font-serif font-semibold text-slate-900 italic leading-[1.3] tracking-tight break-words px-6 min-h-[100px] flex items-center justify-center">
-        "{gratitude || 'I am grateful you\'re in my life 💛'}"
+    {/* Main Content */}
+    <div className="p-6 sm:p-8 md:p-10 text-center space-y-4 sm:space-y-6">
+      <div className="text-5xl sm:text-6xl mx-auto w-20 h-20 sm:w-24 sm:h-24 bg-gradient-to-br from-emerald-50 to-rose-50 rounded-full flex items-center justify-center shadow-xl border-4 border-white mx-2">
+        💖
+      </div>
+      <p className="text-lg sm:text-xl md:text-2xl font-serif font-semibold text-slate-900 italic leading-[1.3] tracking-tight break-words overflow-wrap-anywhere hyphens-auto px-3 sm:px-6 min-h-[90px] sm:min-h-[100px] flex items-center justify-center max-w-[260px] sm:max-w-none mx-auto line-clamp-3 sm:line-clamp-none">
+        "{gratitude || "I am grateful you're in my life 💛"}"
       </p>
-      <div className="flex flex-col items-center space-y-4 pt-6 border-t-2 border-emerald-100/50">
-        <div className="text-lg font-semibold text-emerald-800">To my {displayRelationship}</div>
-        <div className="text-lg font-semibold text-rose-700">Love,<br className="sm:hidden"/> {name}</div>
+      <div className="flex flex-col items-center space-y-2 sm:space-y-4 pt-4 sm:pt-6 border-t-2 border-emerald-100/50">
+        <div className="text-base sm:text-lg font-semibold text-emerald-800 break-words px-1">To my {displayRelationship}</div>
+        <div className="text-base sm:text-lg font-semibold text-rose-700 leading-tight break-words px-1 text-center">
+          Love,{/* Mobile line break */} <br className="sm:hidden" /> {name}
+        </div>
       </div>
     </div>
   </div>

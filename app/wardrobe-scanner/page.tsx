@@ -26,6 +26,8 @@ export default function WardrobeScanner() {
   const [valence, setValence] = useState<Valence>('neutral');
   const [tension, setTension] = useState<Tension>('moderate');
 
+  const [motionLevel, setMotionLevel] = useState(0);
+
   const [profileReady, setProfileReady] = useState(false);
   const [consent, setConsent] = useState<boolean | null>(null);
 
@@ -36,7 +38,6 @@ export default function WardrobeScanner() {
   useEffect(() => {
     Promise.all([
       faceapi.nets.tinyFaceDetector.loadFromUri('/models'),
-      faceapi.nets.faceExpressionNet.loadFromUri('/models'),
       faceapi.nets.faceLandmark68Net.loadFromUri('/models'),
     ]).then(() => setReady(true));
   }, []);
@@ -48,13 +49,36 @@ export default function WardrobeScanner() {
     });
   }, []);
 
-  /* ---------------- LANDMARK MATH ---------------- */
-
+  /* ---------------- UTILS ---------------- */
   const distance = (a: any, b: any) =>
     Math.hypot(a.x - b.x, a.y - b.y);
 
+  /* ---------------- MOTION ---------------- */
+  const detectMotion = async (ctx: CanvasRenderingContext2D) => {
+    ctx.drawImage(videoRef.current!, 0, 0, 320, 240);
+    const frame1 = ctx.getImageData(0, 0, 320, 240).data;
+
+    await new Promise(r => setTimeout(r, 250));
+
+    ctx.drawImage(videoRef.current!, 0, 0, 320, 240);
+    const frame2 = ctx.getImageData(0, 0, 320, 240).data;
+
+    let diff = 0;
+    for (let i = 0; i < frame1.length; i += 30) {
+      diff += Math.abs(frame1[i] - frame2[i]);
+    }
+
+    setMotionLevel(diff / 1000);
+  };
+
+  /* ---------------- LANDMARK ANALYSIS ---------------- */
   const analyzeLandmarks = (landmarks: faceapi.FaceLandmarks68) => {
-    /* ---- SMILE / VALENCE ---- */
+    /* ---- FACE SCALE ---- */
+    const faceTop = landmarks.positions[27]; // nose bridge
+    const faceBottom = landmarks.positions[8]; // chin
+    const faceHeight = distance(faceTop, faceBottom);
+
+    /* ---- VALENCE (SMILE CURVATURE) ---- */
     const mouthLeft = landmarks.positions[48];
     const mouthRight = landmarks.positions[54];
     const mouthCenter = landmarks.positions[57];
@@ -63,33 +87,44 @@ export default function WardrobeScanner() {
       mouthCenter.y -
       (mouthLeft.y + mouthRight.y) / 2;
 
-    if (smileCurve < -2) setValence('positive');
-    else if (smileCurve > 2) setValence('negative');
+    if (smileCurve < -3) setValence('positive');
+    else if (smileCurve > 4) setValence('negative');
     else setValence('neutral');
 
-    /* ---- EYE OPENNESS / ACTIVATION ---- */
-    const leftEyeTop = landmarks.positions[37];
-    const leftEyeBottom = landmarks.positions[41];
-    const eyeOpen = distance(leftEyeTop, leftEyeBottom);
+    /* ---- ACTIVATION (EYES + MOTION) ---- */
+    const eyeTop = landmarks.positions[37];
+    const eyeBottom = landmarks.positions[41];
+    const eyeOpen = distance(eyeTop, eyeBottom);
 
-    if (eyeOpen < 4) setActivation('low');
-    else if (eyeOpen > 7) setActivation('high');
+    const activationScore =
+      eyeOpen * 0.6 + motionLevel * 0.4;
+
+    if (activationScore < 5) setActivation('low');
+    else if (activationScore > 9) setActivation('high');
     else setActivation('moderate');
 
-    /* ---- BROW TENSION ---- */
+    /* ---- TENSION (BROW / EYE NORMALIZED) ---- */
     const brow = landmarks.positions[21];
     const eye = landmarks.positions[39];
-    const browEyeDist = distance(brow, eye);
+    const browEyeRatio =
+      distance(brow, eye) / faceHeight;
 
-    if (browEyeDist < 6) setTension('tense');
-    else if (browEyeDist > 10) setTension('relaxed');
+    if (browEyeRatio < 0.075) setTension('tense');
+    else if (browEyeRatio > 0.11) setTension('relaxed');
     else setTension('moderate');
   };
 
   /* ---------------- ANALYZE ---------------- */
   const analyze = async () => {
     if (!videoRef.current || !canvasRef.current) return;
+
     setScanning(true);
+    setConsent(null);
+    setProfileReady(false);
+    setSuggestion('');
+
+    const ctx = canvasRef.current.getContext('2d')!;
+    await detectMotion(ctx);
 
     const detection = await faceapi
       .detectSingleFace(
@@ -106,34 +141,19 @@ export default function WardrobeScanner() {
     setScanning(false);
   };
 
-  /* ---------------- WARDROBE LOGIC ---------------- */
+  /* ---------------- WARDROBE ---------------- */
   const generateSuggestion = () => {
     const map: Record<RegulationGoal, string> = {
-      ground: `
-      Reduce stimulation.
-      Choose low-contrast outfits, heavier fabrics, and earthy or cool tones.
-      Examples: forest green, charcoal, slate blue.
-      `,
-      energize: `
-      Increase activation gently.
-      Add contrast, warm accents, and structured silhouettes.
-      Examples: rust, coral, warm navy with a bright layer.
-      `,
-      feel_safe: `
-      Signal containment.
-      Prefer darker base layers, softer textures, and coverage near chest/neck.
-      Examples: deep teal, burgundy, soft black.
-      `,
-      open: `
-      Encourage approachability.
-      Use lighter tones near the face and softer fabrics.
-      Examples: cream, sage, muted rose.
-      `,
-      focused: `
-      Support clarity.
-      Clean lines, minimal pattern, mid-contrast palettes.
-      Examples: monochrome blues, grey with one accent.
-      `,
+      ground:
+        'Choose low-contrast outfits, heavier fabrics, and earthy or cool tones.\nExamples: forest green, charcoal, slate blue.',
+      energize:
+        'Add contrast and warmth with structure.\nExamples: rust, coral accents, warm navy.',
+      feel_safe:
+        'Signal containment with darker bases and soft textures.\nExamples: deep teal, burgundy, soft black.',
+      open:
+        'Use lighter tones near the face and breathable fabrics.\nExamples: cream, sage, muted rose.',
+      focused:
+        'Support clarity with clean lines and mid-contrast palettes.\nExamples: monochrome blues, grey with one accent.',
     };
 
     setSuggestion(map[goal!]);
@@ -149,7 +169,7 @@ export default function WardrobeScanner() {
         </h1>
 
         <p className="text-center text-slate-600">
-          This tool reflects *visual cues* — not emotions.
+          A gentle mirror of posture, movement, and facial geometry.
           Nothing is stored.
         </p>
 
@@ -170,18 +190,14 @@ export default function WardrobeScanner() {
             onClick={analyze}
             className="mx-auto block px-8 py-3 bg-rose-500 text-white rounded-full"
           >
-            {scanning ? 'Reading facial cues…' : 'Reflect My State'}
+            {scanning ? 'Reading cues…' : 'Reflect My State'}
           </button>
         )}
 
         {profileReady && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            className="space-y-4 text-center"
-          >
+          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="text-center space-y-4">
             <p className="font-medium">
-              Possible snapshot based on facial cues:
+              Possible snapshot based on visual cues:
             </p>
 
             <div className="text-sm space-y-1">
@@ -190,45 +206,31 @@ export default function WardrobeScanner() {
               <p>Tension: <b>{tension}</b></p>
             </div>
 
+            <p className="text-xs text-slate-400">
+              Based on movement and facial geometry — not emotion detection.
+            </p>
+
             <p className="text-slate-500 text-sm">
-              Does this feel roughly accurate right now?
+              Does this feel roughly accurate?
             </p>
 
             <div className="flex justify-center gap-4">
-              <button
-                onClick={() => setConsent(true)}
-                className="px-4 py-2 bg-green-500 text-white rounded"
-              >
+              <button onClick={() => setConsent(true)} className="px-4 py-2 bg-green-500 text-white rounded">
                 Yes
               </button>
-              <button
-                onClick={() => setConsent(false)}
-                className="px-4 py-2 bg-slate-300 rounded"
-              >
+              <button onClick={() => setConsent(false)} className="px-4 py-2 bg-slate-300 rounded">
                 Not quite
               </button>
             </div>
           </motion.div>
         )}
 
-        {consent && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            className="space-y-4 text-center"
-          >
+        {consent === true && (
+          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="text-center space-y-4">
             <p>What would you like to support right now?</p>
 
             <div className="flex flex-wrap justify-center gap-3">
-              {(
-                [
-                  'ground',
-                  'energize',
-                  'feel_safe',
-                  'open',
-                  'focused',
-                ] as RegulationGoal[]
-              ).map(g => (
+              {(['ground','energize','feel_safe','open','focused'] as RegulationGoal[]).map(g => (
                 <button
                   key={g}
                   onClick={() => setGoal(g)}
@@ -236,7 +238,7 @@ export default function WardrobeScanner() {
                     goal === g ? 'bg-rose-500 text-white' : ''
                   }`}
                 >
-                  {g.replace('_', ' ')}
+                  {g.replace('_',' ')}
                 </button>
               ))}
             </div>
@@ -253,15 +255,13 @@ export default function WardrobeScanner() {
         )}
 
         {suggestion && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            className="bg-white p-6 rounded-xl shadow text-center whitespace-pre-line"
-          >
+          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}
+            className="bg-white p-6 rounded-xl shadow text-center whitespace-pre-line">
             <p className="font-semibold">Wardrobe Insight</p>
             <p className="mt-2 text-slate-700">{suggestion}</p>
           </motion.div>
         )}
+
       </div>
     </div>
   );
