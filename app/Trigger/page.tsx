@@ -671,7 +671,7 @@ const showGratitudeCard = () => {
   </div>
 
   {/* Pillars Grid */}
-  <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 lg:gap-8">
+  <div className="grid grid-cols-1 sm:grid-cols-1 gap-6 lg:gap-8">
     {pillars.map((pillar, i) => (
       <motion.div
         key={pillar.name}
@@ -788,37 +788,25 @@ const showGratitudeCard = () => {
               </motion.div>
 
               {/* GITA PRESCRIPTION */}
-              <motion.div
-                initial={{ opacity: 0, y: 50 }}
-                animate={{ opacity: revealStep >= 5 ? 1 : 0, y: revealStep >= 5 ? 0 : 50 }}
-                className="bg-gradient-to-r from-rose-50/90 to-rose-100/50 backdrop-blur-xl p-10 lg:p-12 rounded-3xl border-l-8 border-rose-400 shadow-2xl text-center"
-              >
-                <div className="w-24 h-24 mx-auto mb-8 bg-gradient-to-r from-rose-400 to-rose-500 rounded-3xl flex items-center justify-center text-4xl shadow-2xl">
-                  📜
-                </div>
-                <h3 className="text-3xl font-serif font-bold text-rose-800 mb-6">Gita Prescription</h3>
-                <div className="bg-white/90 p-8 lg:p-10 rounded-3xl shadow-xl mb-8">
-                  <div className="text-2xl font-bold text-rose-700 mb-4">{gitaInsight.verse}</div>
-                  <p className="text-rose-800 italic font-serif text-xl leading-relaxed mb-8">
-                    "{gitaInsight.quote}"
-                  </p>
-                  <div className="bg-rose-50 p-6 rounded-2xl border-l-4 border-rose-400">
-                    <p className="text-slate-700 text-lg mb-6">
-  The Gita does not ask you to remove emotion.
-  <br />
-  It asks you to <strong>delay action until clarity returns</strong>.
-</p>
+             <motion.div /* anim */ className="bg-gradient-to-r from-rose-50/90 to-rose-100/50 backdrop-blur-xl p-6 sm:p-8 md:p-10 lg:p-12 rounded-3xl border-l-8 border-rose-400 shadow-2xl text-center mx-2 sm:mx-0">
+  {/* icon */}
+  <h3 /* ... */>Gita Prescription</h3>
+  <div className="bg-white/90 p-6 sm:p-8 lg:p-10 rounded-3xl shadow-xl mb-6 mx-1">
+    <div className="text-xl sm:text-2xl font-bold text-rose-700 mb-4 break-words px-1">{gitaInsight.verse}</div>
+    <p className="text-rose-800 italic font-serif text-lg sm:text-xl leading-relaxed mb-6 break-words px-2">{gitaInsight.quote}</p>
+  </div>
+  {/* explanation */}
+  <p className="text-rose-700 font-semibold text-base sm:text-lg break-words px-2">{data.action}</p>
+</motion.div>
 
-                    <p className="text-rose-700 font-semibold text-lg">{data.action}</p>
-                  </div>
-                </div>
-              </motion.div>
+{/* Soft divider */}
+    <div className="mt-6 w-20 h-1 bg-emerald-300/60 rounded-full mx-auto" />
 
               {/* GRATITUDE CARD - Integrated in Reveal */}
               <motion.div
                 initial={{ opacity: 0 }}
                 animate={{ opacity: revealStep >= 6 ? 1 : 0 }}
-                className="bg-gradient-to-br from-emerald-50/80 via-white/90 to-rose-50/50 backdrop-blur-xl p-10 lg:p-12 rounded-3xl border-4 border-emerald-200/60 shadow-2xl"
+                className="bg-gradient-to-br from-emerald-50/80 via-white/90 to-rose-50/50 backdrop-blur-xl p-10 lg:p-12 rounded-3xl border-4 border-emerald-200/60 shadow-xl"
               >
                 <h2 className="text-xl font-serif font-bold text-emerald-700 text-center mb-8">
                   Gratitude is a powerful tool to manage triggers...Shall we try?
@@ -831,7 +819,7 @@ const showGratitudeCard = () => {
                 {/* Live Preview Card */}
                 {/* 1. LIVE PREVIEW (Replace preview div): */}
 <div className="max-w-sm mx-auto mb-12 p-0 pointer-events-none">
-  <div className="bg-white shadow-2xl rounded-3xl overflow-hidden border-8 border-gradient-to-r from-emerald-100/80 via-white/50 to-rose-100/80 max-w-[380px] mx-auto">
+  <div className="bg-white shadow-2xl rounded-3xl overflow-hidden border-8 border-gradient-to-r from-emerald-100/80 via-white/50 to-rose-100/80 max-w-[420px] mx-auto">
     <div className="bg-gradient-to-r from-emerald-500 via-emerald-600 to-rose-500 p-8 text-center">
       <div className="w-20 h-20 mx-auto bg-white/30 backdrop-blur-sm rounded-3xl flex items-center justify-center shadow-2xl mb-4">
         🧡
