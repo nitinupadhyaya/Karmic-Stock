@@ -423,7 +423,7 @@ const showGratitudeCard = () => {
             animate={{ opacity: 1, y: 0 }}
             className="text-4xl md:text-5xl font-serif font-bold text-slate-900"
           >
-            Why do I get triggered by them?
+            Who triggers you?
           </motion.h1>
           <p className="text-lg md:text-xl text-slate-600 max-w-2xl mx-auto">
             Coffee and clarity often go hand in hand. Let us brew a 30-second clarity map for {name || 'you'}!
@@ -911,42 +911,58 @@ const showGratitudeCard = () => {
 
               {/* Replace your GRATITUDE CONTENT div in the final gratitude display with this: */}
 
-             <div ref={gratitudeCardRef} className="max-w-sm mx-auto p-8 bg-white shadow-2xl rounded-3xl border-8 border-emerald-100">
+             {/* iPhone 12 Mini PERFECT Gratitude Card - Replace gratitudeCardRef */}
+
+<div ref={gratitudeCardRef} className="max-w-[320px] w-full mx-auto bg-white shadow-2xl rounded-3xl border-8 border-emerald-100 p-6 sm:p-8">
   {/* Header */}
-  <div className="text-center mb-8 p-6 bg-gradient-to-r from-emerald-500 to-rose-500 text-white rounded-3xl">
-    <div className="w-20 h-20 mx-auto bg-white/30 rounded-3xl flex items-center justify-center shadow-2xl mb-4">🧡</div>
-    <h3 className="text-xl font-bold font-serif">The Relationships Lab</h3>
-    <p className="text-sm opacity-90 mt-1">A small note of gratitude</p>
+  <div className="text-center mb-6 p-6 bg-gradient-to-r from-emerald-500 to-rose-500 text-white rounded-2xl -mx-6 sm:-mx-8 mb-8 shadow-2xl">
+    <div className="w-16 h-16 mx-auto bg-white/40 rounded-2xl flex items-center justify-center shadow-xl mb-3 sm:mb-4">🧡</div>
+    <h3 className="text-lg font-bold font-serif leading-tight">The Relationships Lab</h3>
+    <p className="text-sm opacity-90 mt-1 font-medium">A small note of gratitude</p>
   </div>
 
-  {/* Heart + Message */}
-  <div className="text-center space-y-6 mb-8">
-    <div className="text-6xl mx-auto w-24 h-24 bg-gradient-to-r from-emerald-50 to-rose-50 rounded-full flex items-center justify-center shadow-xl border-4 border-white">💖</div>
-    <p className="text-2xl font-serif font-semibold italic text-slate-900 leading-relaxed px-4 min-h-[100px] flex items-center justify-center">
+  {/* Heart */}
+  <div className="text-center mb-6">
+    <div className="w-20 h-20 mx-auto bg-gradient-to-r from-emerald-50 to-rose-50 rounded-full flex items-center justify-center shadow-lg border-4 border-white text-4xl sm:text-5xl">
+      💖
+    </div>
+  </div>
+
+  {/* Message - Bulletproof Overflow */}
+  <div className="text-center mb-8 px-2 sm:px-4">
+    <p className="text-lg sm:text-xl font-serif font-semibold italic text-slate-900 leading-[1.25] tracking-tight 
+                  break-words overflow-wrap-anywhere hyphens-auto 
+                  max-w-[280px] mx-auto
+                  min-h-[100px] flex items-center justify-center
+                  line-clamp-4 sm:line-clamp-none">
       "{gratitude || "I'm really grateful you're in my life 💛"}"
     </p>
   </div>
 
-  {/* Letter Format */}
-  <div className="bg-gradient-to-r from-emerald-50 to-rose-50 p-8 rounded-2xl border-l-8 border-emerald-200 shadow-inner mb-6">
-    <p className="text-lg font-medium mb-3">
-      Dear <span className="font-bold text-emerald-800">{displayRelationship}</span>,
+  {/* Signature Box */}
+  <div className="bg-gradient-to-r from-emerald-50 to-rose-50 p-6 sm:p-8 rounded-2xl border-l-8 border-emerald-200 shadow-inner mb-6 -mx-6 sm:-mx-8">
+    <p className="text-base sm:text-lg font-medium mb-3 leading-tight">
+      Dear <span className="font-bold text-emerald-800">{displayRelationship || "someone special"}</span>,
     </p>
-    <p className="text-rose-800 leading-relaxed text-base mb-6">
-      {gratitude?.trim() || "I just wanted to take a moment to say how much it means to have you in my life."}
-    </p>
-    <div className="text-right">
+    <div className="text-sm sm:text-base leading-relaxed text-rose-800 mb-6 max-h-20 overflow-hidden line-clamp-4 px-1">
+      {gratitude?.trim() || "I just wanted to take a moment to say how much it means to have you in my life. Your presence, care, and support don't go unnoticed."}
+    </div>
+    <div className="text-right mt-4">
       <div className="text-sm mb-1">With love,</div>
-      <div className="text-xl font-bold text-slate-900">{name}</div>
+      <div className="text-lg sm:text-xl font-bold text-slate-900 leading-tight">{name || "Me"}</div>
     </div>
   </div>
 
   {/* Footer */}
-  <div className="flex items-center justify-center gap-3 pt-6 border-t-2 border-slate-100 text-sm">
-    <span>Brought to you by</span>
-    <a href="https://www.therelationshipslab.com" className="font-bold text-emerald-700 hover:text-emerald-800">The Relationships Lab 🧡</a>
+  <div className="flex items-center justify-center gap-2 pt-4 border-t-2 border-slate-100 text-xs sm:text-sm">
+    <span className="text-slate-600 font-medium">Brought to you by</span>
+    <a href="https://www.therelationshipslab.com" target="_blank" rel="noopener noreferrer" 
+       className="font-bold text-emerald-700 hover:text-emerald-800 text-xs sm:text-sm flex items-center gap-1">
+      The Relationships Lab 🧡
+    </a>
   </div>
 </div>
+
 
 
  <div className="grid grid-cols-1 sm:grid-cols-1 gap-4 mt-8">
