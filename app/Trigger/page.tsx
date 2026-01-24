@@ -886,7 +886,7 @@ const showGratitudeCard = () => {
   <Link
     href="/explain-me"
     className="inline-flex items-center gap-2
-               text-emerald-700 font-serif font-semibold
+               text-rose-700 font-serif font-semibold
                underline underline-offset-8
                hover:text-emerald-800 transition"
   >
