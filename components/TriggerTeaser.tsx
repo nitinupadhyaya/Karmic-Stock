@@ -126,10 +126,10 @@ export default function TriggerTeaser() {
                   </div>
                   
                   <div className="space-y-4 max-w-2xl mx-auto">
-                    <h3 className="text-2xl sm:text-3xl lg:text-4xl font-serif font-bold bg-gradient-to-r from-emerald-700 via-slate-900 to-rose-700 bg-clip-text text-transparent leading-tight">
+                    <h3 className="text-2xl sm:text-xl lg:text-2xl font-serif font-bold bg-gradient-to-r from-emerald-700 via-slate-900 to-rose-700 bg-clip-text text-transparent leading-tight">
                       Interesting!
                     </h3>
-                    <p className="text-lg sm:text-xl lg:text-2xl font-serif text-slate-800/95 leading-relaxed">
+                    <p className="text-lg sm:text-lg lg:text-xl font-serif text-slate-800/95 leading-relaxed">
                       <span className="font-semibold">Would you like to better understand this reaction pattern</span> — along with a{' '}
                       <span className="text-emerald-700 font-bold">30-second fix?</span>
                     </p>
