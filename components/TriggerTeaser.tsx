@@ -112,24 +112,24 @@ export default function TriggerTeaser() {
           {/* Reveal Card */}
           <AnimatePresence>
             {selected && (
-              <motion.div
+<motion.div
   initial={{ opacity: 0, scale: 0.95, y: 20 }}
   animate={{ opacity: 1, scale: 1, y: 0 }}
   exit={{ opacity: 0, scale: 0.95 }}
-  className="bg-white/90 backdrop-blur-2xl rounded-3xl lg:rounded-[2.5rem] border border-emerald-200/60 shadow-2xl p-6 sm:p-7 lg:p-9 xl:p-11 overflow-hidden relative max-w-[90vw] sm:max-w-2xl lg:max-w-3xl mx-auto"
+  className="bg-white/95 backdrop-blur-lg rounded-2xl lg:rounded-[2.5rem] border-2 border-emerald-200/70 shadow-xl p-5 sm:p-6 lg:p-8 max-w-[92vw] sm:max-w-2xl lg:max-w-3xl mx-auto overflow-visible"
 >
-  {/* ... gradient div unchanged ... */}
+  <div className="absolute inset-0 bg-gradient-to-r from-emerald-400/3 to-rose-400/3" />
   
-  <div className="relative z-10 space-y-5 sm:space-y-6 lg:space-y-8 text-center px-2 sm:px-4">
-    <div className="flex items-center justify-center w-18 h-18 sm:w-20 sm:h-20 lg:w-24 lg:h-24 bg-gradient-to-br from-emerald-400/20 to-rose-400/20 rounded-3xl backdrop-blur-sm border-3 sm:border-4 border-white/50 shadow-xl mx-auto">
-      <Sparkles className="w-7 h-7 sm:w-8 sm:h-8 lg:w-10 lg:h-10 text-emerald-500" />
+  <div className="relative z-10 space-y-4 sm:space-y-5 lg:space-y-6 text-center px-1 sm:px-3">
+    <div className="flex items-center justify-center w-16 h-16 sm:w-20 sm:h-20 lg:w-24 lg:h-24 bg-gradient-to-br from-emerald-400/15 to-rose-400/15 rounded-2xl border-2 border-white/60 shadow-lg mx-auto">
+      <Sparkles className="w-6 h-6 sm:w-8 sm:h-8 lg:w-10 lg:h-10 text-emerald-500" />
     </div>
     
-    <div className="space-y-3 sm:space-y-4 max-w-xl sm:max-w-2xl mx-auto px-1 sm:px-3">
-      <h3 className="text-xl sm:text-2xl lg:text-3xl xl:text-4xl font-serif font-bold bg-gradient-to-r from-emerald-700 via-slate-900 to-rose-700 bg-clip-text text-transparent leading-tight [-webkit-line-clamp:unset] break-words tracking-[-0.01em] px-1">
+    <div className="space-y-2 max-w-lg mx-auto">
+      <h3 className="text-lg sm:text-xl lg:text-2xl xl:text-3xl font-serif font-bold bg-gradient-to-r from-emerald-700 via-slate-900 to-rose-700 bg-clip-text text-transparent leading-normal sm:leading-tight break-words hyphens-auto tracking-tight[-0.015em] line-clamp-none [-webkit-line-clamp:unset] px-1 mx-auto">
         Interesting!
       </h3>
-      <p className="text-base sm:text-lg lg:text-xl xl:text-2xl font-serif text-slate-800/95 leading-relaxed break-words hyphens-auto px-2 sm:px-0 max-w-full">
+      <p className="text-sm sm:text-base lg:text-lg xl:text-xl font-serif text-slate-800/95 leading-relaxed max-w-full break-words hyphens-auto px-1">
         <span className="font-semibold">Would you like to better understand this reaction pattern</span> — along with a{' '}
         <span className="text-emerald-700 font-bold">30-second fix?</span>
       </p>
