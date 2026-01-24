@@ -113,50 +113,49 @@ export default function TriggerTeaser() {
           <AnimatePresence>
             {selected && (
               <motion.div
-                initial={{ opacity: 0, scale: 0.95, y: 20 }}
-                animate={{ opacity: 1, scale: 1, y: 0 }}
-                exit={{ opacity: 0, scale: 0.95 }}
-                className="bg-white/90 backdrop-blur-2xl rounded-3xl lg:rounded-[2.5rem] border border-emerald-200/60 shadow-2xl p-8 lg:p-10 xl:p-12 overflow-hidden relative max-w-3xl mx-auto"
-              >
-                <div className="absolute inset-0 bg-gradient-to-r from-emerald-400/5 to-rose-400/5" />
-                
-                <div className="relative z-10 space-y-6 lg:space-y-8 text-center">
-                  <div className="flex items-center justify-center w-20 h-20 sm:w-24 sm:h-24 bg-gradient-to-br from-emerald-400/20 to-rose-400/20 rounded-3xl backdrop-blur-sm border-4 border-white/50 shadow-xl mx-auto">
-                    <Sparkles className="w-8 h-8 sm:w-10 sm:h-10 text-emerald-500" />
-                  </div>
-                  
-                  <div className="space-y-4 max-w-2xl mx-auto">
-                    <h3 className="text-2xl sm:text-xl lg:text-2xl font-serif font-bold bg-gradient-to-r from-emerald-700 via-slate-900 to-rose-700 bg-clip-text text-transparent leading-tight">
-                      Interesting!
-                    </h3>
-                    <p className="text-lg sm:text-lg lg:text-xl font-serif text-slate-800/95 leading-relaxed">
-                      <span className="font-semibold">Would you like to better understand this reaction pattern</span> — along with a{' '}
-                      <span className="text-emerald-700 font-bold">30-second fix?</span>
-                    </p>
-                  </div>
-
+  initial={{ opacity: 0, scale: 0.95, y: 20 }}
+  animate={{ opacity: 1, scale: 1, y: 0 }}
+  exit={{ opacity: 0, scale: 0.95 }}
+  className="bg-white/90 backdrop-blur-2xl rounded-3xl lg:rounded-[2.5rem] border border-emerald-200/60 shadow-2xl p-6 sm:p-7 lg:p-9 xl:p-11 overflow-hidden relative max-w-[90vw] sm:max-w-2xl lg:max-w-3xl mx-auto"
+>
+  {/* ... gradient div unchanged ... */}
+  
+  <div className="relative z-10 space-y-5 sm:space-y-6 lg:space-y-8 text-center px-2 sm:px-4">
+    <div className="flex items-center justify-center w-18 h-18 sm:w-20 sm:h-20 lg:w-24 lg:h-24 bg-gradient-to-br from-emerald-400/20 to-rose-400/20 rounded-3xl backdrop-blur-sm border-3 sm:border-4 border-white/50 shadow-xl mx-auto">
+      <Sparkles className="w-7 h-7 sm:w-8 sm:h-8 lg:w-10 lg:h-10 text-emerald-500" />
+    </div>
+    
+    <div className="space-y-3 sm:space-y-4 max-w-xl sm:max-w-2xl mx-auto px-1 sm:px-3">
+      <h3 className="text-xl sm:text-2xl lg:text-3xl xl:text-4xl font-serif font-bold bg-gradient-to-r from-emerald-700 via-slate-900 to-rose-700 bg-clip-text text-transparent leading-tight [-webkit-line-clamp:unset] break-words tracking-[-0.01em] px-1">
+        Interesting!
+      </h3>
+      <p className="text-base sm:text-lg lg:text-xl xl:text-2xl font-serif text-slate-800/95 leading-relaxed break-words hyphens-auto px-2 sm:px-0 max-w-full">
+        <span className="font-semibold">Would you like to better understand this reaction pattern</span> — along with a{' '}
+        <span className="text-emerald-700 font-bold">30-second fix?</span>
+      </p>
+    </div>
                  <motion.button
   whileHover={{ scale: 1.03 }}
   whileTap={{ scale: 0.97 }}
   onClick={() => router.push("/Trigger")}
   className="
-    mx-auto block w-full max-w-[90vw] sm:max-w-sm
-    inline-flex items-center justify-center gap-1.5 sm:gap-2.5
+    mx-auto block w-full max-w-[88vw] sm:max-w-sm
+    inline-flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2
     bg-gradient-to-r from-emerald-500 via-emerald-600 to-rose-500
     hover:from-emerald-600 hover:via-emerald-700 hover:to-rose-600
-    text-white font-serif font-bold
-    px-4 sm:px-6 lg:px-10 py-3.5 sm:py-4 lg:py-5
+    text-white font-serif font-bold text-center sm:text-left
+    px-3.5 sm:px-5 lg:px-8 py-3 sm:py-3.5 lg:py-4.5
     rounded-2xl lg:rounded-[2.5rem]
     shadow-xl hover:shadow-2xl
-    text-xs sm:text-sm lg:text-lg xl:text-xl
-    backdrop-blur-sm border-3 sm:border-4 border-white/30
+    text-xs sm:text-sm lg:text-base xl:text-lg
+    backdrop-blur-sm border-2 sm:border-3 sm:border-4 border-white/30
     transition-all duration-300
-    min-h-[42px] sm:min-h-[48px] touch-manipulation active:scale-[0.96]
-    whitespace-normal break-words leading-tight line-clamp-2
+    min-h-[44px] sm:min-h-[48px] touch-manipulation active:scale-[0.96]
+    whitespace-normal break-words hyphens-auto leading-snug tracking-tight
   "
 >
-  <Sparkles className="w-3.5 h-3.5 sm:w-4 sm:h-4 lg:w-5 lg:h-5 flex-shrink-0" />
-  Discover My Trigger Pattern
+  <Sparkles className="w-4 h-4 sm:w-4.5 sm:h-4.5 lg:w-5 lg:h-5 flex-shrink-0 mb-1 sm:mb-0" />
+  <span>Discover My Trigger Pattern</span>
 </motion.button>
 
                 </div>
