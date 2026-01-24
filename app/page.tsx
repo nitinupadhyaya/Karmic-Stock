@@ -151,6 +151,14 @@ const testimonials = [
     role: 'Brigadier Indian Army (Retd.), Global keynote speaker, and bestselling author',
     img: '/testimonials/BrigSushil.jpeg',
   },
+  {
+    text:
+      'Thank you for the wonderful work you are doing at The Relationships Lab. In today’s fast-paced world, guidance around relationships and emotional clarity is truly the need of the hour, and your initiative addresses this with empathy and professionalism. Your approach creates a safe space for reflection, healing, and growth, helping people navigate emotional ambiguity with confidence. Wishing you continued success in making a meaningful difference in many lives. Truly, you only live once—and work like yours helps make that journey more mindful and worthwhile.',
+    name: 'Mr. Sanjay Raina',
+    location: 'New Delhi, India',
+    role: 'Award-Winning Filmmaker & Storyteller,(Honorary Doctorate in Cinema & Television)',
+    img: '/testimonials/SanjayRaina.jpeg',
+  },
 ];
 
 function HelpFunnel() {

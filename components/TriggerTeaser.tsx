@@ -62,50 +62,52 @@ export default function TriggerTeaser() {
           </div>
 
           {/* Options Grid */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-2 gap-4 lg:gap-6 max-w-4xl mx-auto">
-            {OPTIONS.map((option, index) => (
-              <motion.button
-                key={option}
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.3 + index * 0.1 }}
-                whileHover={{ 
-                  scale: 1.04, 
-                  y: -8,
-                  boxShadow: "0 20px 40px rgba(16, 185, 129, 0.3)"
-                }}
-                whileTap={{ scale: 0.98 }}
-                onClick={() => setSelected(option)}
-                className={`
-                  group relative rounded-3xl lg:rounded-[2rem]
-                  border-4 transition-all duration-300 overflow-hidden
-                  bg-white/90 backdrop-blur-xl shadow-xl hover:shadow-2xl
-                  px-6 sm:px-8 lg:px-10 py-6 lg:py-8 text-left
-                  font-semibold text-base sm:text-lg lg:text-xl leading-relaxed
-                  hover:border-emerald-300/80
-                  ${selected === option 
-                    ? 'border-emerald-400/90 bg-gradient-to-br from-emerald-50/90 to-rose-50/70 shadow-emerald-500/25 shadow-2xl scale-[1.02]' 
-                    : 'border-emerald-200/60 hover:border-emerald-300/70'
-                  }
-                  before:absolute before:-inset-2 before:rounded-3xl before:bg-gradient-to-r 
-                  before:from-emerald-400/20 before:to-rose-400/20 before:opacity-0 
-                  before:group-hover:opacity-100 before:transition-all before:duration-500 before:blur-sm
-                `}
-              >
-                <span className="relative z-10">{option}</span>
-                {selected === option && (
-                  <motion.div
-                    className="absolute inset-0 bg-gradient-to-r from-emerald-400/80 to-rose-400/80 rounded-3xl blur-sm opacity-75"
-                    animate={{ scale: [1, 1.1, 1] }}
-                    transition={{ duration: 1.5, repeat: Infinity }}
-                  />
-                )}
-                <div className="absolute top-4 right-4 w-6 h-6 rounded-full bg-emerald-400/90 group-hover:bg-emerald-500 shadow-lg flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all ml-auto">
-                  <span className="text-white text-xs font-bold">✓</span>
-                </div>
-              </motion.button>
-            ))}
-          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-2 gap-3 sm:gap-4 lg:gap-6 max-w-4xl mx-auto">
+  {OPTIONS.map((option, index) => (
+    <motion.button
+      key={option}
+      initial={{ opacity: 0, y: 20 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ delay: 0.3 + index * 0.1 }}
+      whileHover={{ 
+        scale: 1.02, 
+        y: -4,
+        boxShadow: "0 15px 30px rgba(16, 185, 129, 0.25)"
+      }}
+      whileTap={{ scale: 0.97 }}
+      onClick={() => setSelected(option)}
+      className={`
+        group relative rounded-2xl lg:rounded-[2rem]
+        border-3 sm:border-4 transition-all duration-300 overflow-hidden
+        bg-white/90 backdrop-blur-xl shadow-lg hover:shadow-xl
+        px-4 sm:px-6 lg:px-8 py-5 lg:py-6 text-left w-full
+        font-semibold text-sm sm:text-base lg:text-lg leading-relaxed line-clamp-3 sm:line-clamp-2
+        hyphens-auto break-words overflow-wrap-anywhere
+        hover:border-emerald-300/80 max-w-full
+        ${selected === option 
+          ? 'border-emerald-400/90 bg-gradient-to-br from-emerald-50/90 to-rose-50/70 shadow-emerald-500/25 shadow-xl scale-[1.01]' 
+          : 'border-emerald-200/60 hover:border-emerald-300/70'
+        }
+        before:absolute before:-inset-2 before:rounded-2xl before:bg-gradient-to-r 
+        before:from-emerald-400/20 before:to-rose-400/20 before:opacity-0 
+        before:group-hover:opacity-100 before:transition-all before:duration-500 before:blur-sm
+      `}
+    >
+      <span className="relative z-10 block pr-8 sm:pr-0">{option}</span>
+      {/* Checkmark */}
+      <div className="absolute top-3 sm:top-4 right-3 sm:right-4 w-5 h-5 sm:w-6 sm:h-6 rounded-full bg-emerald-400/90 group-hover:bg-emerald-500 shadow-md flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all ml-auto">
+        <span className="text-white text-xs font-bold leading-none">✓</span>
+      </div>
+      {selected === option && (
+        <motion.div
+          className="absolute inset-0 bg-gradient-to-r from-emerald-400/80 to-rose-400/80 rounded-2xl blur-sm opacity-75"
+          animate={{ scale: [1, 1.08, 1] }}
+          transition={{ duration: 1.5, repeat: Infinity }}
+        />
+      )}
+    </motion.button>
+  ))}
+</div>
 
           {/* Reveal Card */}
           <AnimatePresence>
@@ -129,30 +131,31 @@ export default function TriggerTeaser() {
                     </h3>
                     <p className="text-lg sm:text-xl lg:text-2xl font-serif text-slate-800/95 leading-relaxed">
                       <span className="font-semibold">Would you like to better understand this reaction pattern</span> — along with a{' '}
-                      <span className="text-emerald-700 font-bold">30-second fix?</span>.
+                      <span className="text-emerald-700 font-bold">30-second fix?</span>
                     </p>
                   </div>
 
-                  <motion.button
-  whileHover={{ scale: 1.05 }}
-  whileTap={{ scale: 0.98 }}
+                 <motion.button
+  whileHover={{ scale: 1.03 }}
+  whileTap={{ scale: 0.97 }}
   onClick={() => router.push("/Trigger")}
   className="
-    mx-auto block w-full sm:w-auto max-w-[95vw] sm:max-w-md
-    inline-flex items-center justify-center gap-2 sm:gap-3
+    mx-auto block w-full max-w-[90vw] sm:max-w-sm
+    inline-flex items-center justify-center gap-1.5 sm:gap-2.5
     bg-gradient-to-r from-emerald-500 via-emerald-600 to-rose-500
     hover:from-emerald-600 hover:via-emerald-700 hover:to-rose-600
     text-white font-serif font-bold
-    px-6 sm:px-8 md:px-10 lg:px-12 py-4 sm:py-5 lg:py-6
-    rounded-2xl sm:rounded-3xl lg:rounded-[2.5rem]
-    shadow-2xl hover:shadow-3xl
-    text-sm sm:text-base md:text-lg lg:text-xl xl:text-2xl
-    backdrop-blur-sm border-4 border-white/30
+    px-4 sm:px-6 lg:px-10 py-3.5 sm:py-4 lg:py-5
+    rounded-2xl lg:rounded-[2.5rem]
+    shadow-xl hover:shadow-2xl
+    text-xs sm:text-sm lg:text-lg xl:text-xl
+    backdrop-blur-sm border-3 sm:border-4 border-white/30
     transition-all duration-300
-    min-h-[44px] sm:min-h-[52px] touch-manipulation active:scale-[0.97]
+    min-h-[42px] sm:min-h-[48px] touch-manipulation active:scale-[0.96]
+    whitespace-normal break-words leading-tight line-clamp-2
   "
 >
-  <Sparkles className="w-4 h-4 sm:w-5 sm:h-5 md:w-6 md:h-6 flex-shrink-0" />
+  <Sparkles className="w-3.5 h-3.5 sm:w-4 sm:h-4 lg:w-5 lg:h-5 flex-shrink-0" />
   Discover My Trigger Pattern
 </motion.button>
 

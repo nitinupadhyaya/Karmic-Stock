@@ -1,268 +1,387 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import * as faceapi from 'face-api.js';
+import chroma from 'chroma-js';
 import { motion } from 'framer-motion';
 
-type Activation = 'low' | 'moderate' | 'high';
-type Valence = 'negative' | 'neutral' | 'positive';
-type Tension = 'relaxed' | 'moderate' | 'tense';
+const drawConnectors = (
+  ctx: CanvasRenderingContext2D,
+  landmarks: any[],
+  connections: number[][],
+  color = 'rgba(255,255,255,0.6)'
+) => {
+  ctx.strokeStyle = color;
+  ctx.lineWidth = 1;
 
-type RegulationGoal =
-  | 'ground'
-  | 'energize'
-  | 'feel_safe'
-  | 'open'
-  | 'focused';
+  connections.forEach(([a, b]) => {
+    ctx.beginPath();
+    ctx.moveTo(landmarks[a].x * 640, landmarks[a].y * 480);
+    ctx.lineTo(landmarks[b].x * 640, landmarks[b].y * 480);
+    ctx.stroke();
+  });
+};
 
-export default function WardrobeScanner() {
+
+
+const EYE = [
+  [33, 133], [159, 145], [133, 153], [153, 144],
+];
+
+const MOUTH = [
+  [61, 291], [78, 308], [13, 14],
+];
+
+const NOSE = [
+  [1, 2], [2, 98], [98, 327],
+];
+
+
+/* ---------- TYPES ---------- */
+
+type Mode = 'face' | 'garment' | 'result';
+
+type LiveCueFlags = {
+  face: boolean;
+  eyesOpen: boolean;
+  smile: boolean;
+  stillness: boolean;
+};
+
+type LiveCues = {
+  eyes: string;
+  mouth: string;
+  stillness: string;
+};
+
+/* ---------- COMPONENT ---------- */
+
+export default function WardrobeMirror() {
   const videoRef = useRef<HTMLVideoElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
-  const [ready, setReady] = useState(false);
-  const [scanning, setScanning] = useState(false);
-
-  const [activation, setActivation] = useState<Activation>('moderate');
-  const [valence, setValence] = useState<Valence>('neutral');
-  const [tension, setTension] = useState<Tension>('moderate');
-
-  const [motionLevel, setMotionLevel] = useState(0);
-
-  const [profileReady, setProfileReady] = useState(false);
+  const [mode, setMode] = useState<Mode>('face');
   const [consent, setConsent] = useState<boolean | null>(null);
 
-  const [goal, setGoal] = useState<RegulationGoal | null>(null);
-  const [suggestion, setSuggestion] = useState('');
+  const [live, setLive] = useState<LiveCueFlags>({
+    face: false,
+    eyesOpen: false,
+    smile: false,
+    stillness: false,
+  });
 
-  /* ---------------- LOAD MODELS ---------------- */
-  useEffect(() => {
-    Promise.all([
-      faceapi.nets.tinyFaceDetector.loadFromUri('/models'),
-      faceapi.nets.faceLandmark68Net.loadFromUri('/models'),
-    ]).then(() => setReady(true));
-  }, []);
+  const [liveCues, setLiveCues] = useState<LiveCues>({
+    eyes: '—',
+    mouth: '—',
+    stillness: '—',
+  });
 
-  /* ---------------- CAMERA ---------------- */
-  useEffect(() => {
-    navigator.mediaDevices.getUserMedia({ video: true }).then(stream => {
-      if (videoRef.current) videoRef.current.srcObject = stream;
+  const [garmentColor, setGarmentColor] = useState<string | null>(null);
+  const [palette, setPalette] = useState<string[]>([]);
+
+  /* ---------- FACE MESH RESULTS ---------- */
+
+  function drawHeat(
+  x: number,
+  y: number,
+  intensity: number,        // 0 → 1
+  color: string             // e.g. "255,120,120"
+) {
+  const canvas = document.querySelector('canvas');
+  if (!canvas) return;
+
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return;
+
+  const radius = 40 + intensity * 30;
+
+  const gradient = ctx.createRadialGradient(
+    x, y, 0,
+    x, y, radius
+  );
+
+  gradient.addColorStop(0, `rgba(${color}, ${0.35 * intensity})`);
+  gradient.addColorStop(0.5, `rgba(${color}, ${0.15 * intensity})`);
+  gradient.addColorStop(1, `rgba(${color}, 0)`);
+
+  ctx.fillStyle = gradient;
+  ctx.beginPath();
+  ctx.arc(x, y, radius, 0, Math.PI * 2);
+  ctx.fill();
+}
+
+
+  const onResults = (results: any) => {
+  if (!results.multiFaceLandmarks?.length) {
+    setLive({
+      face: false,
+      eyesOpen: false,
+      smile: false,
+      stillness: false,
     });
-  }, []);
+    return;
+  }
 
-  /* ---------------- UTILS ---------------- */
-  const distance = (a: any, b: any) =>
-    Math.hypot(a.x - b.x, a.y - b.y);
+  const canvas = canvasRef.current;
+  const ctx = canvas?.getContext('2d');
+  if (!ctx) return;
 
-  /* ---------------- MOTION ---------------- */
-  const detectMotion = async (ctx: CanvasRenderingContext2D) => {
-    ctx.drawImage(videoRef.current!, 0, 0, 320, 240);
-    const frame1 = ctx.getImageData(0, 0, 320, 240).data;
+  ctx.clearRect(0, 0, 640, 480);
 
-    await new Promise(r => setTimeout(r, 250));
+  const landmarks = results.multiFaceLandmarks[0];
 
-    ctx.drawImage(videoRef.current!, 0, 0, 320, 240);
-    const frame2 = ctx.getImageData(0, 0, 320, 240).data;
+  /* ---------- DRAW CONTOURS ---------- */
+  drawConnectors(ctx, landmarks, EYE);
+  drawConnectors(ctx, landmarks, MOUTH);
+  drawConnectors(ctx, landmarks, NOSE);
 
-    let diff = 0;
-    for (let i = 0; i < frame1.length; i += 30) {
-      diff += Math.abs(frame1[i] - frame2[i]);
-    }
+  /* ---------- FEATURE CALCS ---------- */
+  const leftEyeOpen = Math.abs(landmarks[159].y - landmarks[145].y);
+  const mouthLift = landmarks[13].y - landmarks[14].y;
 
-    setMotionLevel(diff / 1000);
-  };
+  const eyesOpen = leftEyeOpen > 0.015;
+  const smiling = mouthLift < -0.005;
 
-  /* ---------------- LANDMARK ANALYSIS ---------------- */
-  const analyzeLandmarks = (landmarks: faceapi.FaceLandmarks68) => {
-    /* ---- FACE SCALE ---- */
-    const faceTop = landmarks.positions[27]; // nose bridge
-    const faceBottom = landmarks.positions[8]; // chin
-    const faceHeight = distance(faceTop, faceBottom);
+  const eyeIntensity = Math.min(leftEyeOpen * 80, 1);
+  const mouthIntensity = Math.min(Math.abs(mouthLift) * 120, 1);
 
-    /* ---- VALENCE (SMILE CURVATURE) ---- */
-    const mouthLeft = landmarks.positions[48];
-    const mouthRight = landmarks.positions[54];
-    const mouthCenter = landmarks.positions[57];
+  /* ---------- HEAT MAP (SOFT) ---------- */
+  drawHeat(
+    landmarks[159].x * 640,
+    landmarks[159].y * 480,
+    eyeIntensity,
+    '0,180,255'
+  );
 
-    const smileCurve =
-      mouthCenter.y -
-      (mouthLeft.y + mouthRight.y) / 2;
+  drawHeat(
+    landmarks[13].x * 640,
+    landmarks[13].y * 480,
+    mouthIntensity,
+    '255,120,120'
+  );
 
-    if (smileCurve < -3) setValence('positive');
-    else if (smileCurve > 4) setValence('negative');
-    else setValence('neutral');
+  /* ---------- LIVE STATE ---------- */
+  setLive({
+    face: true,
+    eyesOpen,
+    smile: smiling,
+    stillness: true, // placeholder (motion delta next)
+  });
 
-    /* ---- ACTIVATION (EYES + MOTION) ---- */
-    const eyeTop = landmarks.positions[37];
-    const eyeBottom = landmarks.positions[41];
-    const eyeOpen = distance(eyeTop, eyeBottom);
+  setLiveCues({
+    eyes: eyesOpen ? 'eyes open' : 'eyes relaxed',
+    mouth: smiling ? 'corners lifted' : 'neutral mouth',
+    stillness: 'steady',
+  });
+};
 
-    const activationScore =
-      eyeOpen * 0.6 + motionLevel * 0.4;
+  
+  /* ---------- FACE MESH SETUP ---------- */
 
-    if (activationScore < 5) setActivation('low');
-    else if (activationScore > 9) setActivation('high');
-    else setActivation('moderate');
+  useEffect(() => {
+    let faceMesh: any;
+    let camera: any;
 
-    /* ---- TENSION (BROW / EYE NORMALIZED) ---- */
-    const brow = landmarks.positions[21];
-    const eye = landmarks.positions[39];
-    const browEyeRatio =
-      distance(brow, eye) / faceHeight;
+    const init = async () => {
+      const { FaceMesh } = await import('@mediapipe/face_mesh');
+      const { Camera } = await import('@mediapipe/camera_utils');
 
-    if (browEyeRatio < 0.075) setTension('tense');
-    else if (browEyeRatio > 0.11) setTension('relaxed');
-    else setTension('moderate');
-  };
+      if (!videoRef.current) return;
 
-  /* ---------------- ANALYZE ---------------- */
-  const analyze = async () => {
-    if (!videoRef.current || !canvasRef.current) return;
+      faceMesh = new FaceMesh({
+        locateFile: (file: string) =>
+          `https://cdn.jsdelivr.net/npm/@mediapipe/face_mesh/${file}`,
+      });
 
-    setScanning(true);
-    setConsent(null);
-    setProfileReady(false);
-    setSuggestion('');
+      faceMesh.setOptions({
+        maxNumFaces: 1,
+        refineLandmarks: true,
+        minDetectionConfidence: 0.6,
+        minTrackingConfidence: 0.6,
+      });
 
-    const ctx = canvasRef.current.getContext('2d')!;
-    await detectMotion(ctx);
+      faceMesh.onResults(onResults);
 
-    const detection = await faceapi
-      .detectSingleFace(
-        videoRef.current,
-        new faceapi.TinyFaceDetectorOptions()
-      )
-      .withFaceLandmarks();
+      camera = new Camera(videoRef.current, {
+        onFrame: async () => {
+          await faceMesh.send({ image: videoRef.current! });
+        },
+        width: 640,
+        height: 480,
+      });
 
-    if (detection?.landmarks) {
-      analyzeLandmarks(detection.landmarks);
-      setProfileReady(true);
-    }
-
-    setScanning(false);
-  };
-
-  /* ---------------- WARDROBE ---------------- */
-  const generateSuggestion = () => {
-    const map: Record<RegulationGoal, string> = {
-      ground:
-        'Choose low-contrast outfits, heavier fabrics, and earthy or cool tones.\nExamples: forest green, charcoal, slate blue.',
-      energize:
-        'Add contrast and warmth with structure.\nExamples: rust, coral accents, warm navy.',
-      feel_safe:
-        'Signal containment with darker bases and soft textures.\nExamples: deep teal, burgundy, soft black.',
-      open:
-        'Use lighter tones near the face and breathable fabrics.\nExamples: cream, sage, muted rose.',
-      focused:
-        'Support clarity with clean lines and mid-contrast palettes.\nExamples: monochrome blues, grey with one accent.',
+      camera.start();
     };
 
-    setSuggestion(map[goal!]);
+    init();
+
+    return () => {
+      camera?.stop();
+      faceMesh?.close?.();
+    };
+  }, []);
+
+  /* ---------- GARMENT COLOR ---------- */
+
+  const captureGarmentColor = () => {
+    if (!canvasRef.current || !videoRef.current) return;
+
+    const ctx = canvasRef.current.getContext('2d')!;
+    ctx.drawImage(videoRef.current, 0, 0, 640, 480);
+
+    const region = ctx.getImageData(220, 200, 200, 200);
+    const pixels = region.data;
+
+    let r = 0, g = 0, b = 0;
+    const count = pixels.length / 4;
+
+    for (let i = 0; i < pixels.length; i += 4) {
+      r += pixels[i];
+      g += pixels[i + 1];
+      b += pixels[i + 2];
+    }
+
+    const avg: [number, number, number] = [
+      Math.round(r / count),
+      Math.round(g / count),
+      Math.round(b / count),
+    ];
+
+    const base = chroma(avg);
+    const hex = base.hex();
+
+    setGarmentColor(hex);
+    setPalette([
+      base.brighten(1).hex(),
+      base.darken(1).hex(),
+      base.set('hsl.h', '+30').hex(),
+      base.set('hsl.h', '-30').hex(),
+    ]);
+
+    setMode('result');
   };
 
-  /* ---------------- UI ---------------- */
-  return (
-    <div className="min-h-screen bg-gradient-to-br from-stone-50 to-rose-50 p-12">
-      <div className="max-w-3xl mx-auto space-y-10">
+  /* ---------- UI ---------- */
 
-        <h1 className="text-4xl font-serif text-center">
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-stone-50 to-rose-50 p-8">
+      <div className="max-w-4xl mx-auto space-y-8 text-center">
+
+        <h1 className="text-4xl font-serif">
           Psychological Wardrobe Mirror
         </h1>
 
-        <p className="text-center text-slate-600">
-          A gentle mirror of posture, movement, and facial geometry.
+        <p className="text-slate-600">
+          This mirror reflects visual cues, not emotions.
           Nothing is stored.
         </p>
 
-        <div className="relative mx-auto w-fit">
-          <video
-            ref={videoRef}
-            autoPlay
-            muted
-            className={`rounded-xl ${
-              scanning ? 'ring-4 ring-rose-400 animate-pulse' : ''
-            }`}
-          />
-          <canvas ref={canvasRef} width={320} height={240} className="hidden" />
+        <div className="relative mx-auto w-[640px] h-[480px] rounded-xl overflow-hidden">
+          <video ref={videoRef} autoPlay muted className="absolute inset-0" />
+          <canvas ref={canvasRef} width={640} height={480} className="absolute inset-0" />
+
+          {mode === 'garment' && (
+            <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+              <div className="w-[200px] h-[200px] border-2 border-dashed border-white" />
+            </div>
+          )}
         </div>
 
-        {ready && (
-          <button
-            onClick={analyze}
-            className="mx-auto block px-8 py-3 bg-rose-500 text-white rounded-full"
-          >
-            {scanning ? 'Reading cues…' : 'Reflect My State'}
-          </button>
+        {mode === 'face' && (
+          <div className="flex justify-center gap-6 text-sm">
+            <Cue label="Face detected" on={live.face} />
+            <Cue label="Eyes open" on={live.eyesOpen} />
+            <Cue label="Smile cues" on={live.smile} />
+          </div>
         )}
 
-        {profileReady && (
-          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="text-center space-y-4">
-            <p className="font-medium">
-              Possible snapshot based on visual cues:
+        {mode === 'face' && live.face && (
+          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
+            <p className="mt-4">
+              I’m seeing posture, eye openness, and expression cues.
+              Does that feel okay to explore further?
             </p>
-
-            <div className="text-sm space-y-1">
-              <p>Activation: <b>{activation}</b></p>
-              <p>Valence: <b>{valence}</b></p>
-              <p>Tension: <b>{tension}</b></p>
-            </div>
-
-            <p className="text-xs text-slate-400">
-              Based on movement and facial geometry — not emotion detection.
-            </p>
-
-            <p className="text-slate-500 text-sm">
-              Does this feel roughly accurate?
-            </p>
-
-            <div className="flex justify-center gap-4">
-              <button onClick={() => setConsent(true)} className="px-4 py-2 bg-green-500 text-white rounded">
+            <div className="flex justify-center gap-4 mt-3">
+              <button
+                onClick={() => {
+                  setConsent(true);
+                  setMode('garment');
+                }}
+                className="px-4 py-2 bg-green-500 text-white rounded"
+              >
                 Yes
               </button>
-              <button onClick={() => setConsent(false)} className="px-4 py-2 bg-slate-300 rounded">
-                Not quite
+              <button
+                onClick={() => setConsent(false)}
+                className="px-4 py-2 bg-slate-300 rounded"
+              >
+                Not now
               </button>
             </div>
           </motion.div>
         )}
 
-        {consent === true && (
-          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="text-center space-y-4">
-            <p>What would you like to support right now?</p>
+        {mode === 'garment' && (
+          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
+            <p className="mb-2">
+              Hold a shirt or fabric inside the box.
+            </p>
+            <button
+              onClick={captureGarmentColor}
+              className="px-6 py-3 bg-rose-500 text-white rounded-full"
+            >
+              Capture color
+            </button>
+          </motion.div>
+        )}
 
-            <div className="flex flex-wrap justify-center gap-3">
-              {(['ground','energize','feel_safe','open','focused'] as RegulationGoal[]).map(g => (
-                <button
-                  key={g}
-                  onClick={() => setGoal(g)}
-                  className={`px-4 py-2 rounded border ${
-                    goal === g ? 'bg-rose-500 text-white' : ''
-                  }`}
-                >
-                  {g.replace('_',' ')}
-                </button>
+        {mode === 'result' && garmentColor && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            className="bg-white p-6 rounded-xl shadow space-y-4"
+          >
+            <p className="font-semibold">Detected garment tone</p>
+
+            <div
+              className="mx-auto w-16 h-16 rounded-full"
+              style={{ background: garmentColor }}
+            />
+
+            <p className="text-sm text-slate-600">
+              Harmonizing palette
+            </p>
+
+            <div className="flex justify-center gap-3">
+              {palette.map(c => (
+                <div
+                  key={c}
+                  className="w-10 h-10 rounded-full"
+                  style={{ background: c }}
+                />
               ))}
             </div>
 
-            {goal && (
-              <button
-                onClick={generateSuggestion}
-                className="mt-4 px-6 py-3 bg-gradient-to-r from-rose-500 to-amber-500 text-white rounded"
-              >
-                Show wardrobe guidance
-              </button>
-            )}
+            <p className="text-slate-600 text-sm">
+              Softer tones ground. Contrast energizes.
+              You’re free to choose what feels right.
+            </p>
           </motion.div>
         )}
-
-        {suggestion && (
-          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}
-            className="bg-white p-6 rounded-xl shadow text-center whitespace-pre-line">
-            <p className="font-semibold">Wardrobe Insight</p>
-            <p className="mt-2 text-slate-700">{suggestion}</p>
-          </motion.div>
-        )}
-
       </div>
+    </div>
+  );
+}
+
+/* ---------- SMALL UI ---------- */
+
+function Cue({ label, on }: { label: string; on: boolean }) {
+  return (
+    <div
+      className={`px-3 py-1 rounded-full text-white ${
+        on ? 'bg-green-500' : 'bg-slate-400'
+      }`}
+    >
+      {label}
     </div>
   );
 }
