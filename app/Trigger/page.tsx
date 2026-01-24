@@ -428,6 +428,11 @@ const showGratitudeCard = () => {
           <p className="text-lg md:text-xl text-slate-600 max-w-2xl mx-auto">
             Coffee and clarity often go hand in hand. Let us brew a 30-second clarity map for {name || 'you'}!
           </p>
+          <p className="text-xs md:text-sm text-rose-600/90 max-w-2xl mx-auto px-4 leading-relaxed">
+  This fun trigger test is <strong>not a diagnosis</strong> or therapy substitute. 
+  For immediate help, contact us directly or your local crisis hotline.
+</p>
+
         </section>
 
         {/* INPUTS - Name moved to top */}
@@ -804,11 +809,12 @@ const showGratitudeCard = () => {
                 className="bg-gradient-to-br from-emerald-50/80 via-white/90 to-rose-50/50 backdrop-blur-xl p-10 lg:p-12 rounded-3xl border-4 border-emerald-200/60 shadow-xl"
               >
                 <h2 className="text-xl font-serif font-bold text-emerald-700 text-center mb-8">
-                  Gratitude is a powerful tool to manage triggers...Shall we try?
+                  Gratitude is a powerful tool to manage triggers and restore inner agency...Shall we try?
                 </h2>
 
                 <h4 className="text-xl font-serif font-semibold text-rose-700 text-center mb-8">
-                  💌 Craft a gratitude card for {displayRelationship} and share with them.
+                  💌 If you like, craft a gratitude card for {displayRelationship} and share with them if comfortable for you, 
+                  else keep with yourself as a reminder.
                 </h4>
                 
                 {/* Live Preview Card */}
@@ -872,6 +878,22 @@ const showGratitudeCard = () => {
   >
     🖼️ Screenshot & Send
   </motion.button>     
+
+ <div className="mt-12 text-center">
+  <p className="text-slate-600 mb-3">
+    This was just the surface.
+  </p>
+  <Link
+    href="/explain-me"
+    className="inline-flex items-center gap-2
+               text-emerald-700 font-serif font-semibold
+               underline underline-offset-8
+               hover:text-emerald-800 transition"
+  >
+    → Try our clarity report for a more in-depth analysis of your difficult life situation
+  </Link>
+</div>
+
 
               </motion.div>
                  
@@ -993,21 +1015,7 @@ const showGratitudeCard = () => {
 
              
 
-              <div className="mt-12 text-center">
-  <p className="text-slate-600 mb-3">
-    This was just the surface.
-  </p>
-  <Link
-    href="/explain-me"
-    className="inline-flex items-center gap-2
-               text-emerald-700 font-serif font-semibold
-               underline underline-offset-8
-               hover:text-emerald-800 transition"
-  >
-    → Try our clarity report for an in-depth analysis of a difficult life situation
-  </Link>
-</div>
-
+             
 
             </motion.section>
           )}
