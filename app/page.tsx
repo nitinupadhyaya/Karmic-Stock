@@ -428,8 +428,8 @@ export default function Home() {
 
   <Reveal>
     <div className="mt-16">
-      {/*<GroundedReflectionEntry /> */}
-      <TriggerTeaser />  
+      <GroundedReflectionEntry />
+      {/* <TriggerTeaser /> */}  
     </div>
   </Reveal>
 </section>
@@ -475,10 +475,10 @@ grounded, practical, and structured for self-healing.
     <div className="mt-16">
       <p className="mt-12 mb-8 text-center text-slate-600 max-w-xl mx-auto leading-relaxed">
   If your answers stirred something deeper, you don’t have to rush past it.
-  This next space is slower — meant for noticing, not fixing.
+  This next space is easier — meant for noticing, on a lighter note.
 </p>
 
-      <GroundedReflectionEntry /> 
+      <TriggerTeaser /> 
         
     </div>
   </Reveal>
