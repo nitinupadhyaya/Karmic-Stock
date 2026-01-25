@@ -19,7 +19,7 @@ export default function ExplainMeClient() {
 </h1>
 
 <p className="text-md text-rose-500 leading-relaxed max-w-3xl mx-auto">
-  That FOMO keeping you up at 2 AM?<br />
+  That FOMO keeping you up at 2 AM? Or dealing with a toxic partner or boss?<br />
   Overthinking every text? Feeling stuck in the scroll? <br />
   Or maybe you're asking deeper questions—what's my <strong>Dharma</strong>, my purpose, why this heaviness now? <br /><br />
   <span className="px-3 py-1 rounded-full bg-rose-50 text-rose-800 border border-rose-100">
