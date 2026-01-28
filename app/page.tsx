@@ -105,6 +105,31 @@ const lineVariants: Variants = {
 const testimonials = [
   {
     text:
+      'Psycological safety is an important component in any relationship.  Its something with the correct skills you can create in all your relationships.  If this is an element that you feel is sorely lacking in your own relationships seek help.  Gurleen Khokhar is an experience psychologist who has started a practice so that she can work with you to create these skills that will bring intimacy to each of your relationships because you feel safe.  She is offering calm, structured emotional support so that you can turn each of your relationships into the relationship that you crave because you finally have the skills you need to make it a reality.  It will improve all your relationships to gain and implement these skills. Begin today.',
+    name: 'Cheryl Meyer',
+    location: 'Arizona, USA',
+    role: 'The Health Muse',
+    img: '/testimonials/Cheryl.jpeg',
+  },
+  {
+    text:
+      'Being an experienced business soul I have met many experienced souls from every walk of life and gathered the insight into why psychologists are really helpful and much needed for relationships be it any relationship with anyone. Work, educational institutions or at home, we are requiring their skills everywhere. The surety of going back to someone with whose guidance one can be potentially mentally healthy is a great conscious choice and a safe place where no labelling and bias happens. An external validation is sometimes needed for growth and putting lifes puzzled pieces back in alignment. Maybe in  this hyperconnected world of digital age we all require alignment and focus driven approach with structured aspects towards our goals. Gurleen and Nitin are building this website for those who have lost hope in relationships and feel stuck after a break down. I wish them the best and acknowledge their efforts through a large vision for the mental health of relationships to be better. A small seed of thought can do great wonders.The acceptance of working towards a better tomorrow is a great asset. Lets join them and make it happen.',
+    name: 'Dr. Kishor Navandar ',
+    location: 'Mumbai, India',
+    role: 'C.M.D Blue Billion Group, Certified happiness and emotional intelligence coach',
+    img: '/testimonials/Kishore.jpeg',
+  },
+
+  {
+    text:
+      'Thank you for the wonderful work you are doing at The Relationships Lab. In today’s fast-paced world, guidance around relationships and emotional clarity is truly the need of the hour, and your initiative addresses this with empathy and professionalism. Your approach creates a safe space for reflection, healing, and growth, helping people navigate emotional ambiguity with confidence. Wishing you continued success in making a meaningful difference in many lives. Truly, you only live once—and work like yours helps make that journey more mindful and worthwhile.',
+    name: 'Mr. Sanjay Raina',
+    location: 'New Delhi, India',
+    role: 'Award-Winning Filmmaker & Storyteller,(Honorary Doctorate in Cinema & Television)',
+    img: '/testimonials/SanjayRaina.jpeg',
+  },
+  {
+    text:
       'The Relationships Lab effectively uses simple application of trusted techniques to resolve  complex issues. I especially like the set up of the 7-day programs. When one is experiencing a pre- or active mental health issue, taking small steps in set increments is less stressful on the mind as it creates new habits. The Relationship Lab has multiple ways to interact. Choose the way that feels the most comfortable for you.',
     name: 'Dr. Michelle Mras',
     location: 'Denver, USA',

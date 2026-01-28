@@ -1,381 +1,751 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 
-/* ---------------- TYPES ---------------- */
+import {ActionSpaceGraph} from '@/components/ActionSpaceGraph';
 
-type Phase = 'intro' | 'tunnel' | 'situation' | 'pre' | 'psychology' | 'gita' | 'result';
+import type {
+  ActionNode,
+  Constraint,
+  DetachmentChoice,
+} from '@/lib/decisionTypes';
 
-type SituationType = 'EMOTIONAL' | 'IDENTITY' | 'REPEATING';
+/* -------------------------------------------------
+   TYPES
+------------------------------------------------- */
 
-type Group = 'PSY_ONLY' | 'PSY_GITA';
+type Step =
+  | 'intake'
+  | 'actions'
+  | 'feasibility'
+  | 'constraints'
+  | 'detachment'
+  | 'dharma'
+  | 'action-space'
+  | 'micro-dharma'
+  | 'closure';
 
-/* ---------------- COMPONENT ---------------- */
 
-export default function DecisionSpaceStudy() {
-  const [phase, setPhase] = useState<Phase>('intro');
-  const [group, setGroup] = useState<Group | null>(null);
-  const [situation, setSituation] = useState<SituationType | null>(null);
 
-  /* Pre-intervention baselines */
-  const [preStress, setPreStress] = useState(6);
-  const [preReactivity, setPreReactivity] = useState(6);
-  const [preControl, setPreControl] = useState(4);
-  const [preFusion, setPreFusion] = useState(7);
+type ConstraintPrimitive =
+  | 'fear'
+  | 'identity'
+  | 'attachment'
+  | 'uncertainty'
+  | 'duty'
+  | 'fatigue'
+  | 'custom';
 
-  /* Post-intervention */
-  const [postStress, setPostStress] = useState(6);
-  const [postReactivity, setPostReactivity] = useState(6);
-  const [postControl, setPostControl] = useState(4);
-  const [postFusion, setPostFusion] = useState(7);
+type MappedConstraintPrimitive =
+  Exclude<ConstraintPrimitive, 'custom'>;
 
-  /* ---------------- RANDOM ASSIGNMENT ---------------- */
+type InterventionStyle =
+  | 'cognitive'
+  | 'somatic'
+  | 'values'
+  | 'exposure'
+  | 'permission'
+  | 'rest';
 
-  useEffect(() => {
-    const assignedGroup = Math.random() < 0.5 ? 'PSY_ONLY' : 'PSY_GITA' as Group;
-    setGroup(assignedGroup);
-    // Store for analytics (Supabase/Vercel KV)
-    if (typeof window !== 'undefined') {
-      localStorage.setItem('decisionSpaceGroup', assignedGroup);
-      localStorage.setItem('decisionSpaceSession', Date.now().toString());
+
+/* -------------------------------------------------
+   MAIN COMPONENT
+------------------------------------------------- */
+
+export default function DecisionWorkbookFlow() {
+  const [step, setStep] = useState<Step>('intake');
+  const [situation, setSituation] = useState('');
+  const [actions, setActions] = useState<ActionNode[]>([]);
+  const [currentAction, setCurrentAction] = useState('');
+
+  /* -------------------------------------------------
+     HELPERS
+  ------------------------------------------------- */
+
+  const addAction = () => {
+  if (!currentAction.trim()) return;
+
+  setActions([
+    ...actions,
+    {
+      id: crypto.randomUUID(),
+      label: currentAction.trim(),
+      feasibility: 1,
+      type: 'declared', // 👈 REQUIRED
+    },
+  ]);
+
+  setCurrentAction('');
+};
+
+  const updateFeasibility = (id: string, value: number) => {
+    setActions(actions.map(a => (a.id === id ? { ...a, feasibility: value } : a)));
+  };
+
+  const INTERVENTION_MAP: Record<MappedConstraintPrimitive, {
+  title: string;
+  tone: string;
+  prompt: string;
+}> = {
+  fear: {
+    title: 'Fear-based holding',
+    tone: 'Exposure',
+    prompt: 'What would happen if this fear were allowed to exist without acting on it?'
+  },
+  identity: {
+    title: 'Identity binding',
+    tone: 'Cognitive',
+    prompt: 'Who would you be if this label softened slightly?'
+  },
+  attachment: {
+    title: 'Attachment to outcome',
+    tone: 'Values',
+    prompt: 'What matters even if this outcome never arrives?'
+  },
+  uncertainty: {
+    title: 'Intolerance of not knowing',
+    tone: 'Permission',
+    prompt: 'What if clarity is not required right now?'
+  },
+  duty: {
+    title: 'Sense of obligation',
+    tone: 'Values',
+    prompt: 'Which duty is assumed rather than chosen?'
+  },
+  fatigue: {
+    title: 'Energy depletion',
+    tone: 'Rest',
+    prompt: 'What would be different if rest were legitimate?'
+  }
+};
+
+const CONSTRAINT_PRIMITIVES: Record<ConstraintPrimitive, {
+  title: string;
+  hint: string;
+}> = {
+  fear: {
+    title: 'Fear',
+    hint: 'Threat, loss, rejection, consequences'
+  },
+  identity: {
+    title: 'Identity',
+    hint: 'Self-image, roles, labels'
+  },
+  attachment: {
+    title: 'Attachment',
+    hint: 'Needing a specific outcome'
+  },
+  uncertainty: {
+    title: 'Uncertainty',
+    hint: 'Discomfort with not knowing'
+  },
+  duty: {
+    title: 'Duty',
+    hint: 'Obligation, shoulds'
+  },
+  fatigue: {
+    title: 'Fatigue',
+    hint: 'Low energy, burnout'
+  },
+  custom: {
+    title: 'Custom',
+    hint: 'Name it freely'
+  }
+};
+
+const [constraints, setConstraints] = useState<Constraint[]>([]);
+const [activePrimitive, setActivePrimitive] = useState<ConstraintPrimitive>('fear');
+const [constraintLabel, setConstraintLabel] = useState('');
+const [linkedActions, setLinkedActions] = useState<string[]>([]);
+
+const [detachments, setDetachments] = useState<DetachmentChoice[]>([]);
+
+const addConstraint = () => {
+  if (!constraintLabel.trim()) return;
+
+  setConstraints(prev => [
+    ...prev,
+    {
+      id: crypto.randomUUID(),
+      label: constraintLabel.trim(),
+      type: activePrimitive,
+      linkedActionIds: linkedActions
     }
-  }, []);
+  ]);
 
-  if (!group) return <div className="min-h-screen flex items-center justify-center">Loading...</div>;
+  setConstraintLabel('');
+  setLinkedActions([]);
+};
 
-  /* ---------------- DECISION SPACE MATH ---------------- */
+const updateDetachment = (constraintId: string, value: number) => {
+  setDetachments(prev => {
+    const existing = prev.find(d => d.constraintId === constraintId);
+    if (existing) {
+      return prev.map(d =>
+        d.constraintId === constraintId ? { ...d, distance: value } : d
+      );
+    }
+    return [...prev, { constraintId, distance: value }];
+  });
+};
 
-  const calcDS = (stress: number, reactivity: number, control: number, fusion: number) => 
-    control * (10 - stress) * (10 - reactivity) * (10 - fusion);
 
-  const dsPre = calcDS(preStress, preReactivity, preControl, preFusion);
-  const dsPost = calcDS(postStress, postReactivity, postControl, postFusion);
-  const deltaDS = dsPost - dsPre;
-  const ncc = dsPost / dsPre; // Non-compulsive capacity ratio
 
-  /* ---------------- UI ---------------- */
+/* -------------------------------------------------
+     UI
+------------------------------------------------- */
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-[#f7f6f3] to-[#e8e6e3] px-4 py-12 md:px-6">
-      <div className="max-w-4xl mx-auto space-y-16">
+    <div className="min-h-screen bg-gradient-to-br from-[#f7f6f3] to-[#e8e6e3] px-4 py-12">
+      <div className="max-w-4xl mx-auto">
         <AnimatePresence mode="wait">
 
-          {/* INTRO */}
-          {phase === 'intro' && (
+          {/* STEP 0 – INTAKE */}
+          {step === 'intake' && (
             <motion.section
-              key="intro"
-              initial={{ opacity: 0, y: 30 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -20 }}
-              transition={{ duration: 0.6 }}
-              className="text-center space-y-8"
-            >
-              <motion.div 
-                animate={{ scale: [1, 1.05, 1], rotate: [0, 2, 0] }}
-                transition={{ duration: 3, repeat: Infinity }}
-              >
-                <h1 className="text-5xl md:text-6xl font-serif font-bold bg-gradient-to-r from-slate-900 to-amber-800 bg-clip-text text-transparent">
-                  Decision Space
-                </h1>
-              </motion.div>
-              <p className="text-xl text-slate-600 max-w-2xl mx-auto leading-relaxed">
-                A scientifically validated reflective process to expand perceived options and reduce compulsion.
-              </p>
-              <button
-                onClick={() => setPhase('tunnel')}
-                className="px-10 py-6 bg-gradient-to-r from-slate-900 to-slate-800 text-white rounded-2xl text-lg font-semibold shadow-2xl hover:shadow-emerald-500/25 hover:-translate-y-1 transition-all duration-300"
-              >
-                Begin Study
-              </button>
-            </motion.section>
-          )}
-
-          {/* TUNNEL */}
-          {phase === 'tunnel' && (
-            <motion.section
-              key="tunnel"
-              initial={{ opacity: 0, scale: 0.9 }}
-              animate={{ opacity: 1, scale: 1 }}
-              className="space-y-10 text-center"
-            >
-              <motion.div 
-                className="relative mx-auto w-96 h-64 bg-gradient-to-b from-gray-900 to-black rounded-3xl overflow-hidden shadow-2xl"
-                initial={{ scale: 0.8 }}
-                animate={{ 
-                  scale: [0.8, 1, 0.95, 1],
-                  rotateY: [0, -5, 5, 0]
-                }}
-                transition={{ duration: 2, repeat: 1 }}
-              >
-                <div className="absolute inset-0 bg-gradient-to-r from-emerald-400/20 to-amber-400/20 animate-pulse" />
-                <div className="absolute bottom-20 left-1/2 w-24 h-24 bg-white/20 rounded-full blur-xl -translate-x-1/2 animate-ping" />
-              </motion.div>
-
-              <h2 className="text-3xl font-serif font-bold text-slate-800">
-                Toward clarity from constraint?
-              </h2>
-              <p className="text-lg text-slate-600 max-w-xl mx-auto leading-relaxed">
-                Situations feel impossible when internal pressure collapses your decision space.
-              </p>
-              <button
-                onClick={() => setPhase('situation')}
-                className="px-8 py-4 bg-gradient-to-r from-emerald-600 to-emerald-700 text-white rounded-xl text-lg font-semibold hover:shadow-emerald-500/50 transition-all"
-              >
-                Yes, expand my space
-              </button>
-            </motion.section>
-          )}
-
-          {/* SITUATION */}
-          {phase === 'situation' && (
-            <motion.section
-              key="situation"
+              key="intake"
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
-              className="space-y-12"
+              exit={{ opacity: 0, y: -20 }}
+              transition={{ duration: 0.5 }}
+              className="space-y-10"
             >
-              <h2 className="text-3xl font-serif font-semibold text-center text-slate-800">
-                What describes your challenge?
-              </h2>
-              <div className="grid md:grid-cols-3 gap-6 max-w-4xl mx-auto">
-                {[
-                  ['EMOTIONAL', 'Strong emotions blocking action', '😰'],
-                  ['IDENTITY', 'Threat to sense of self', '🆔'],
-                  ['REPEATING', 'Same problem keeps recurring', '🔄'],
-                ].map(([key, label, emoji], i) => (
-                  <motion.button
-                    key={key as string}
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: i * 0.1 }}
-                    onClick={() => {
-                      setSituation(key as SituationType);
-                      setPhase('pre');
-                    }}
-                    className="group relative p-8 border-2 border-slate-200 rounded-2xl hover:shadow-2xl hover:border-emerald-400 hover:-translate-y-2 bg-white/80 backdrop-blur-sm text-left transition-all duration-300 overflow-hidden"
-                  >
-                    <span className="text-3xl block mb-3">{emoji}</span>
-                    <h3 className="font-semibold text-slate-800 mb-2">{label}</h3>
-                    <p className="text-sm text-slate-500">Core to your situation</p>
-                    <div className="absolute inset-0 bg-gradient-to-br from-emerald-400/10 opacity-0 group-hover:opacity-100 transition-opacity" />
-                  </motion.button>
-                ))}
+              <h1 className="text-4xl font-serif font-bold text-slate-800 text-center">
+                Let’s map one stuck situation
+              </h1>
+              <p className="text-center text-slate-600 max-w-2xl mx-auto">
+                This is not about fixing or deciding — only about seeing what feels blocked.
+              </p>
+              <textarea
+                value={situation}
+                onChange={e => setSituation(e.target.value)}
+                placeholder="Describe the situation where you feel confused or stuck…"
+                className="w-full min-h-[120px] p-4 rounded-2xl border border-slate-300 bg-white/80 backdrop-blur focus:outline-none focus:ring-2 focus:ring-emerald-400"
+              />
+              <div className="text-center">
+                <button
+                  onClick={() => setStep('actions')}
+                  disabled={!situation.trim()}
+                  className="px-8 py-4 bg-gradient-to-r from-slate-800 to-slate-900 text-white rounded-2xl font-semibold disabled:opacity-40"
+                >
+                  Begin mapping
+                </button>
               </div>
             </motion.section>
           )}
 
-          {/* PRE BASELINE */}
-          {phase === 'pre' && (
+          {/* STEP 1 – ACTION LIST */}
+          {step === 'actions' && (
             <motion.section
-              key="pre"
+              key="actions"
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
-              className="space-y-10 max-w-2xl mx-auto"
+              exit={{ opacity: 0, y: -20 }}
+              className="space-y-10"
             >
               <h2 className="text-3xl font-serif font-bold text-slate-800 text-center">
-                Before → Baseline Assessment
+                What actions exist?
               </h2>
-              {[
-                ['Current stress level', preStress, setPreStress],
-                ['Emotional reactivity', preReactivity, setPreReactivity],
-                ['Sense of control', preControl, setPreControl],
-                ...(group === 'PSY_GITA' ? [['Identity fusion', preFusion, setPreFusion]] : []),
-              ].map(([label, value, setter]: any) => (
-                <div key={label} className="space-y-2">
-                  <label className="font-semibold text-slate-700 block">{label}</label>
-                  <div className="relative">
+              <p className="text-center text-slate-600">
+                Actions are things you could do — not outcomes.
+              </p>
+
+              <div className="flex gap-3">
+                <input
+                  value={currentAction}
+                  onChange={e => setCurrentAction(e.target.value)}
+                  placeholder="One possible action…"
+                  className="flex-1 p-4 rounded-xl border border-slate-300"
+                />
+                <button
+                  onClick={addAction}
+                  className="px-6 py-4 bg-emerald-600 text-white rounded-xl font-semibold"
+                >
+                  Add
+                </button>
+              </div>
+
+              <ul className="grid md:grid-cols-2 gap-4">
+                {actions.map(a => (
+                  <li
+                    key={a.id}
+                    className="p-4 rounded-xl bg-white/80 border border-slate-200 text-slate-700"
+                  >
+                    {a.label}
+                  </li>
+                ))}
+              </ul>
+
+              <div className="text-center">
+                <button
+                  onClick={() => setStep('feasibility')}
+                  disabled={actions.length < 2}
+                  className="px-8 py-4 bg-gradient-to-r from-slate-700 to-slate-800 text-white rounded-2xl font-semibold disabled:opacity-40"
+                >
+                  Continue
+                </button>
+              </div>
+            </motion.section>
+          )}
+
+          {/* STEP 2 – FEASIBILITY */}
+          {step === 'feasibility' && (
+            <motion.section
+              key="feasibility"
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="space-y-10"
+            >
+              <h2 className="text-3xl font-serif font-bold text-slate-800 text-center">
+                How possible does each action feel?
+              </h2>
+              <p className="text-center text-slate-600">
+                Don’t explain — go with your immediate sense.
+              </p>
+
+              <div className="space-y-6">
+                {actions.map(a => (
+                  <div key={a.id} className="space-y-2">
+                    <label className="font-semibold text-slate-700">{a.label}</label>
                     <input
                       type="range"
                       min={0}
-                      max={10}
-                      step={0.5}
-                      value={value}
-                      onChange={(e) => setter(Number(e.target.value))}
-                      className="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-emerald-500 hover:accent-emerald-600 slider"
+                      max={4}
+                      step={1}
+                      value={a.feasibility}
+                      onChange={e => updateFeasibility(a.id, Number(e.target.value))}
+                      className="w-full accent-emerald-600"
                     />
-                    <span className="absolute right-0 top-1/2 -translate-y-1/2 text-sm font-mono bg-white px-2 py-1 rounded-full shadow-sm">
-                      {value}
-                    </span>
+                    <div className="text-sm text-slate-500">
+                      {['Impossible', 'Very hard', 'Hard', 'Possible', 'Easy'][a.feasibility]}
+                    </div>
                   </div>
-                </div>
-              ))}
-              <button
-                onClick={() => setPhase('psychology')}
-                className="w-full px-6 py-4 bg-gradient-to-r from-slate-800 to-slate-900 text-white rounded-xl font-semibold text-lg"
-              >
-                Record baseline → Continue
-              </button>
-            </motion.section>
-          )}
-
-          {/* PSYCHOLOGY */}
-          {phase === 'psychology' && (
-            <motion.section
-              key="psychology"
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              className="space-y-10 max-w-2xl mx-auto"
-            >
-              <h2 className="text-3xl font-serif font-bold text-emerald-800 text-center">
-                CBT: Expand Action Space
-              </h2>
-              <div className="bg-emerald-50 p-6 rounded-2xl">
-                <p className="text-slate-700 italic mb-4">
-                  For toxic boss: "What skill does this build? What boundaries can I set today?"
-                </p>
+                ))}
               </div>
-              {[
-                ['Stress level now', postStress, setPostStress],
-                ['Reactivity now', postReactivity, setPostReactivity],
-                ['Control now', postControl, setPostControl],
-              ].map(([label, value, setter]: any) => (
-                <div key={label} className="space-y-2">
-                  <label className="font-semibold text-slate-700">{label}</label>
-                  <input
-                    type="range"
-                    min={0}
-                    max={10}
-                    step={0.5}
-                    value={value}
-                    onChange={(e) => setter(Number(e.target.value))}
-                    className="w-full h-2 bg-emerald-100 rounded-lg appearance-none cursor-pointer accent-emerald-600 hover:accent-emerald-700"
-                  />
-                  <span className="text-sm text-slate-500">{value}</span>
-                </div>
-              ))}
-              <button
-                onClick={() => group === 'PSY_GITA' ? setPhase('gita') : setPhase('result')}
-                className="w-full px-6 py-4 bg-gradient-to-r from-emerald-600 to-emerald-700 text-white rounded-xl font-semibold hover:shadow-emerald-500/50"
-              >
-                {group === 'PSY_GITA' ? 'Add Identity →' : 'View Results'}
-              </button>
-            </motion.section>
-          )}
 
-          {/* GITA */}
-          {phase === 'gita' && group === 'PSY_GITA' && (
-            <motion.section
-              key="gita"
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              className="space-y-10 max-w-2xl mx-auto"
-            >
               <div className="text-center">
-                <div className="w-32 h-32 mx-auto mb-6 bg-gradient-to-br from-amber-400 to-amber-600 rounded-full flex items-center justify-center shadow-2xl">
-                  <span className="text-3xl">🕉️</span>
-                </div>
-                <h2 className="text-3xl font-serif font-bold text-amber-800">
-                  Gita: Decentralize Identity
-                </h2>
+                <button
+                  onClick={() => setStep('constraints')}
+                  className="px-8 py-4 bg-gradient-to-r from-emerald-600 to-emerald-700 text-white rounded-2xl font-semibold"
+                >
+                  What makes this hard?
+                </button>
               </div>
-              <div className="bg-amber-50 p-6 rounded-2xl">
-                <blockquote className="text-slate-700 italic border-l-4 border-amber-400 pl-4">
-                  "You have right to work only, not to fruits. Let not fruits be motive." — BG 2.47
-                </blockquote>
-              </div>
-              <div className="space-y-4">
-                <label className="font-semibold text-slate-700 block">
-                  Identity tied to outcome now:
-                </label>
-                <input
-                  type="range"
-                  min={0}
-                  max={10}
-                  step={0.5}
-                  value={postFusion}
-                  onChange={(e) => setPostFusion(Number(e.target.value))}
-                  className="w-full h-3 bg-amber-100 rounded-lg appearance-none cursor-pointer accent-amber-600 hover:accent-amber-700"
-                />
-                <span className="text-sm font-mono text-amber-700">Looser = Higher freedom</span>
-              </div>
-              <button
-                onClick={() => setPhase('result')}
-                className="w-full px-6 py-4 bg-gradient-to-r from-amber-600 to-amber-700 text-white rounded-xl font-semibold shadow-lg hover:shadow-amber-500/50"
-              >
-                Complete → See Expansion
-              </button>
             </motion.section>
           )}
 
-          {/* RESULTS */}
-          {phase === 'result' && (
-            <motion.section
-              key="result"
-              initial={{ opacity: 0, scale: 0.9 }}
-              animate={{ opacity: 1, scale: 1 }}
-              className="bg-white/80 backdrop-blur-xl p-12 rounded-3xl shadow-2xl max-w-4xl mx-auto space-y-12"
-            >
-              <motion.h2 
-                initial={{ scale: 0.8 }}
-                animate={{ scale: 1 }}
-                className="text-4xl md:text-5xl font-serif font-bold text-center bg-gradient-to-r from-slate-800 via-emerald-700 to-amber-700 bg-clip-text text-transparent"
-              >
-                Your Decision Space Expanded
-              </motion.h2>
+          {/* PLACEHOLDERS */}
+          {step === 'constraints' && (
+  <motion.section
+    key="constraints"
+    initial={{ opacity: 0, y: 20 }}
+    animate={{ opacity: 1, y: 0 }}
+    className="space-y-10"
+  >
+    <h2 className="text-3xl font-serif font-bold text-slate-800 text-center">
+      What makes these actions hard?
+    </h2>
 
-              {/* MATH VISUALIZATION */}
-              <motion.div 
-                initial={{ scale: 0, rotate: -180 }}
-                animate={{ scale: 1, rotate: 0 }}
-                transition={{ type: "spring", bounce: 0.4 }}
-                className="grid md:grid-cols-2 gap-8 text-center"
-              >
-                <div className="space-y-4 p-6 bg-gradient-to-br from-emerald-50 to-amber-50 rounded-2xl">
-                  <div className="text-4xl font-mono font-bold text-emerald-700">{deltaDS.toFixed(0)}</div>
-                  <div className="text-xl font-semibold text-slate-700">Δ Decision Space</div>
-                  <div className="text-sm text-slate-500">
-                    \( DS = C \times (10-S) \times (10-R) \times I \)
-                  </div>
-                </div>
-                <div className="space-y-4 p-6 bg-gradient-to-br from-emerald-50 to-amber-50 rounded-2xl">
-                  <div className="text-4xl font-mono font-bold text-amber-700">
-                    {ncc.toFixed(1)}x
-                  </div>
-                  <div className="text-xl font-semibold text-slate-700">Action Capacity</div>
-                  <div className="text-sm text-slate-500">Post/Pre ratio</div>
-                </div>
-              </motion.div>
+    <p className="text-center text-slate-600 max-w-2xl mx-auto">
+      We are not explaining or solving.  
+      Only naming what reduces ease.
+    </p>
 
-              <motion.div 
-                animate={{ scale: [1, 1.1, 1] }}
-                transition={{ duration: 2, repeat: Infinity }}
-                className="text-center text-slate-700 text-lg max-w-2xl mx-auto"
-              >
-                <p>The situation didn't change. <strong>Your internal freedom did.</strong></p>
-              </motion.div>
+    {/* Primitive selector */}
+    <div className="flex flex-wrap justify-center gap-2">
+      {(Object.keys(CONSTRAINT_PRIMITIVES) as ConstraintPrimitive[]).map(p => (
+        <button
+          key={p}
+          onClick={() => setActivePrimitive(p)}
+          className={`px-4 py-2 rounded-full text-sm font-semibold border
+            ${
+              activePrimitive === p
+                ? 'bg-emerald-600 text-white border-emerald-600'
+                : 'bg-white text-slate-700 border-slate-300'
+            }`}
+        >
+          {CONSTRAINT_PRIMITIVES[p].title}
+        </button>
+      ))}
+    </div>
 
-              <ul className="grid md:grid-cols-3 gap-4 text-slate-600 text-sm max-w-3xl mx-auto">
-                <li className="p-4 bg-emerald-50 rounded-xl">• Reduced compulsion</li>
-                <li className="p-4 bg-amber-50 rounded-xl">{group === 'PSY_GITA' ? '• Identity loosened' : '• CBT clarity'}</li>
-                <li className="p-4 bg-slate-50 rounded-xl">• Sequential action unlocked</li>
-              </ul>
+    {/* Constraint creation */}
+    <div className="p-6 rounded-2xl bg-white/80 border border-slate-200 space-y-4">
+      <p className="text-sm text-slate-500 italic">
+        {CONSTRAINT_PRIMITIVES[activePrimitive].hint}
+      </p>
 
-              {/* SHARE DATA */}
-              <motion.button
-                whileHover={{ scale: 1.05 }}
-                whileTap={{ scale: 0.98 }}
-                onClick={() => {
-                  const data = {
-                    group, situation, dsPre, dsPost, deltaDS, ncc,
-                    session: localStorage.getItem('decisionSpaceSession')
-                  };
-                  navigator.clipboard.writeText(JSON.stringify(data, null, 2));
-                  alert('Data copied for research! Thank you.');
-                }}
-                className="w-full max-w-sm mx-auto px-8 py-4 bg-gradient-to-r from-slate-700 to-slate-800 text-white rounded-2xl font-semibold shadow-xl hover:shadow-slate-500/50"
-              >
-                📊 Copy Research Data
-              </motion.button>
+      <input
+        value={constraintLabel}
+        onChange={e => setConstraintLabel(e.target.value)}
+        placeholder="Name the constraint in simple words…"
+        className="w-full p-4 rounded-xl border border-slate-300"
+      />
 
-              <p className="text-center text-slate-500 text-sm italic font-serif">
-                {group === 'PSY_GITA' ? 'PSY + Gita' : 'Psychology only'} | Contributes to identity loosening science
+      {/* Link to actions */}
+      <div className="space-y-2">
+        <p className="text-sm font-semibold text-slate-700">
+          Affects which actions?
+        </p>
+        {actions.map(a => (
+          <label key={a.id} className="flex items-center gap-2 text-sm">
+            <input
+              type="checkbox"
+              checked={linkedActions.includes(a.id)}
+              onChange={e =>
+                setLinkedActions(prev =>
+                  e.target.checked
+                    ? [...prev, a.id]
+                    : prev.filter(id => id !== a.id)
+                )
+              }
+            />
+            {a.label}
+          </label>
+        ))}
+      </div>
+
+      <button
+        onClick={addConstraint}
+        className="px-6 py-3 bg-slate-800 text-white rounded-xl font-semibold"
+      >
+        Add constraint
+      </button>
+    </div>
+
+    {/* Existing constraints */}
+    {constraints.length > 0 && (
+      <div className="space-y-4">
+        {constraints.map(c => (
+          <div
+            key={c.id}
+            className="p-4 rounded-xl bg-white border border-slate-200 flex justify-between items-start"
+          >
+            <div>
+              <p className="font-semibold text-slate-800">{c.label}</p>
+              <p className="text-xs text-slate-500">
+                {CONSTRAINT_PRIMITIVES[c.type].title} · affects {c.linkedActionIds.length} action(s)
               </p>
+            </div>
+            <button
+              onClick={() =>
+                setConstraints(prev => prev.filter(x => x.id !== c.id))
+              }
+              className="text-slate-400 hover:text-red-500"
+            >
+              ✕
+            </button>
+          </div>
+        ))}
+      </div>
+    )}
+
+    <div className="text-center">
+      <button
+        onClick={() => setStep('detachment')}
+        disabled={constraints.length === 0}
+        className="px-8 py-4 bg-gradient-to-r from-emerald-600 to-emerald-700 text-white rounded-2xl font-semibold disabled:opacity-40"
+      >
+        Notice the grip
+      </button>
+    </div>
+  </motion.section>
+)}
+
+          {step === 'detachment' && (
+            <motion.section
+                key="detachment"
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                className="space-y-10"
+            >
+            <h2 className="text-3xl font-serif font-bold text-slate-800 text-center">
+                Loosening the grip
+            </h2>
+
+            <p className="text-center text-slate-600 max-w-2xl mx-auto">
+                We are not removing constraints.  
+                Only noticing how tightly each one holds right now.
+            </p>
+
+            <div className="space-y-8">
+                {constraints.map(c => {
+                const intervention =
+                    c.type === 'custom'
+                    ? null
+                    : INTERVENTION_MAP[c.type];
+                const current =
+                detachments.find(d => d.constraintId === c.id)?.distance ?? 0;
+
+                return (
+                <div
+  key={c.id}
+  className="p-6 rounded-2xl bg-white/80 border border-slate-200 space-y-4"
+>
+  <div className="flex justify-between items-start gap-4">
+    <div>
+      <h3 className="font-semibold text-slate-800">{c.label}</h3>
+
+      {intervention ? (
+        <p className="text-sm text-slate-500 italic">
+          {intervention.title} · {intervention.tone} style
+        </p>
+      ) : (
+        <p className="text-sm text-slate-500 italic">
+          Custom constraint · counsellor-led reflection
+        </p>
+      )}
+    </div>
+  </div>
+
+  {intervention ? (
+    <p className="text-slate-600 text-sm">
+      {intervention.prompt}
+    </p>
+  ) : (
+    <p className="text-slate-600 text-sm">
+      Sit with this constraint without interpretation.  
+      Let the meaning emerge through dialogue.
+    </p>
+  )}
+
+  <input
+    type="range"
+    min={0}
+    max={4}
+    step={1}
+    value={current}
+    onChange={e =>
+      updateDetachment(c.id, Number(e.target.value))
+    }
+    className="w-full accent-emerald-600"
+  />
+
+  <div className="text-sm text-slate-500">
+    {[
+      'Completely fused',
+      'Very tight',
+      'Some distance',
+      'Mostly observing',
+      'No longer gripping'
+    ][current]}
+  </div>
+</div>
+                );
+                })}
+                </div>
+
+                <div className="text-center">
+                    <button
+                    onClick={() => setStep('dharma')}
+                    className="px-8 py-4 bg-gradient-to-r from-slate-800 to-slate-900 text-white rounded-2xl font-semibold"
+                    >
+                        Move to values
+                    </button>
+                </div>
             </motion.section>
-          )}
+            )}
+          {step === 'dharma' && (
+  <motion.section
+    key="dharma"
+    initial={{ opacity: 0, y: 20 }}
+    animate={{ opacity: 1, y: 0 }}
+    className="space-y-10"
+  >
+    <h2 className="text-3xl font-serif font-bold text-slate-800 text-center">
+      Acting without inner resolution
+    </h2>
+
+    <p className="text-center text-slate-600 max-w-2xl mx-auto">
+      Nothing inside needs to change first.  
+      We are only noticing which actions can exist even while constraints remain.
+    </p>
+
+    {/* Dharma candidates */}
+    <div className="space-y-4">
+      {actions.map(action => {
+        const linkedConstraints = constraints.filter(c =>
+          c.linkedActionIds.includes(action.id)
+        );
+
+        const maxDetachment = linkedConstraints
+          .map(c =>
+            detachments.find(d => d.constraintId === c.id)?.distance ?? 0
+          )
+          .reduce((a, b) => Math.max(a, b), 0);
+
+        const eligible =
+          action.feasibility <= 3 && maxDetachment >= 1;
+
+        if (!eligible) return null;
+
+        return (
+          <div
+            key={action.id}
+            className="p-5 rounded-2xl bg-white/80 border border-slate-200 space-y-2"
+          >
+            <p className="font-semibold text-slate-800">
+              {action.label}
+            </p>
+
+            <p className="text-sm text-slate-600">
+              This action does not require certainty, confidence, or emotional readiness.
+            </p>
+
+            <p className="text-xs text-slate-500 italic">
+              Feels: {['Impossible', 'Very hard', 'Hard', 'Possible', 'Easy'][action.feasibility]}
+            </p>
+          </div>
+        );
+      })}
+    </div>
+
+    {/* If no dharmic actions are visible */}
+    {actions.every(action => {
+      const linkedConstraints = constraints.filter(c =>
+        c.linkedActionIds.includes(action.id)
+      );
+      const maxDetachment = linkedConstraints
+        .map(c =>
+          detachments.find(d => d.constraintId === c.id)?.distance ?? 0
+        )
+        .reduce((a, b) => Math.max(a, b), 0);
+
+      return !(action.feasibility <= 3 && maxDetachment >= 1);
+    }) && (
+      <div className="p-6 rounded-2xl bg-white/60 border border-slate-200 text-center">
+        <p className="text-slate-600">
+          No action is ready to be carried yet.  
+          That itself is information — not a failure.
+        </p>
+      </div>
+    )}
+
+    <div className="text-center space-y-4">
+      <p className="text-sm text-slate-500 italic">
+        Dharma is not effort.  
+        It is orientation.
+      </p>
+
+      <button
+  onClick={() => setStep('micro-dharma')}
+  className="px-8 py-4 bg-gradient-to-r from-emerald-600 to-emerald-700 text-white rounded-2xl font-semibold"
+>
+  Try a small experiment
+</button>
+    </div>
+  </motion.section>
+)}
+
+<ActionSpaceGraph
+  actions={actions}
+  constraints={constraints}
+  detachments={detachments}
+  mode="now"
+/>
+
+    {step === 'micro-dharma' && (
+  <motion.section
+    key="micro-dharma"
+    initial={{ opacity: 0, y: 20 }}
+    animate={{ opacity: 1, y: 0 }}
+    className="space-y-10"
+  >
+    <h2 className="text-3xl font-serif font-bold text-slate-800 text-center">
+      A small dharmic experiment
+    </h2>
+
+    <p className="text-center text-slate-600 max-w-2xl mx-auto">
+      This is not a commitment or a solution.  
+      It is a short experiment — done once, imperfectly.
+    </p>
+
+    <div className="p-6 rounded-2xl bg-white/80 border border-slate-200 space-y-4">
+      <p className="font-semibold text-slate-800">
+        Choose one:
+      </p>
+
+      <ul className="space-y-3 text-slate-700 text-sm">
+        <li>• Take one relevant action for <strong>5 minutes only</strong>.</li>
+        <li>• Do the action without explaining it to anyone.</li>
+        <li>• Stop even if it feels unfinished.</li>
+        <li>• Do not evaluate whether it “worked”.</li>
+      </ul>
+
+      <p className="text-xs text-slate-500 italic">
+        The purpose is not progress — only noticing.
+      </p>
+    </div>
+
+    <div className="text-center">
+      <button
+        onClick={() => setStep('closure')}
+        className="px-8 py-4 bg-gradient-to-r from-emerald-600 to-emerald-700 text-white rounded-2xl font-semibold"
+      >
+        Close this session
+      </button>
+    </div>
+  </motion.section>
+)}
+          {step === 'closure' && (
+  <motion.section
+    key="closure"
+    initial={{ opacity: 0, y: 20 }}
+    animate={{ opacity: 1, y: 0 }}
+    className="space-y-10 text-center"
+  >
+    <h2 className="text-3xl font-serif font-bold text-slate-800">
+      Pause and integrate
+    </h2>
+
+    <p className="text-slate-600 max-w-xl mx-auto">
+      Nothing here needs to be remembered, fixed, or decided.  
+      What mattered was the seeing.
+    </p>
+
+    <div className="p-6 rounded-2xl bg-white/70 border border-slate-200 max-w-xl mx-auto">
+      <p className="text-sm text-slate-600">
+        If something softened, that is enough.  
+        If nothing changed, that is also information.
+      </p>
+    </div>
+
+    <p className="text-xs text-slate-500 italic">
+      Dharma continues quietly — even without effort.
+    </p>
+  </motion.section>
+)}
 
         </AnimatePresence>
       </div>
     </div>
+  );
+}
+
+/* -------------------------------------------------
+   PLACEHOLDER SECTION
+------------------------------------------------- */
+
+function Placeholder({ title, next }: { title: string; next?: () => void }) {
+  return (
+    <motion.section
+      initial={{ opacity: 0, y: 20 }}
+      animate={{ opacity: 1, y: 0 }}
+      className="space-y-8 text-center"
+    >
+      <h2 className="text-3xl font-serif font-bold text-slate-800">{title}</h2>
+      <p className="text-slate-600">
+        This screen will be expanded in the next iteration.
+      </p>
+      {next && (
+        <button
+          onClick={next}
+          className="px-8 py-4 bg-slate-800 text-white rounded-2xl font-semibold"
+        >
+          Continue
+        </button>
+      )}
+    </motion.section>
   );
 }

@@ -809,7 +809,7 @@ const showGratitudeCard = () => {
                 className="bg-gradient-to-br from-emerald-50/80 via-white/90 to-rose-50/50 backdrop-blur-xl p-10 lg:p-12 rounded-3xl border-4 border-emerald-200/60 shadow-xl"
               >
                 <h2 className="text-xl font-serif font-bold text-emerald-700 text-center mb-8">
-                  Gratitude is a powerful tool to manage triggers and restore inner agency...Shall we try?
+                  Gratitude is a powerful tool to manage triggers and restore <strong>your</strong>inner agency...Shall we try?
                 </h2>
 
                 <h4 className="text-xl font-serif font-semibold text-rose-700 text-center mb-8">
@@ -879,23 +879,31 @@ const showGratitudeCard = () => {
     🖼️ Screenshot & Send
   </motion.button>     
 
- <div className="mt-12 text-center">
-  <p className="text-slate-600 mb-3">
-    This was just the surface.
+ <div className="mt-12 text-center max-w-xl mx-auto">
+  <p className="text-slate-500 mb-2 text-sm tracking-wide uppercase">
+    A small signal worth noticing
   </p>
+
+  <p className="text-slate-700 text-lg mb-4">
+    Did expressing gratitude feel{" "}
+    <span className="font-semibold text-rose-700">uneasy</span>?
+  </p>
+
+  <p className="text-slate-600 mb-6 leading-relaxed">
+    That discomfort is often where the most honest insights begin.
+  </p>
+
   <Link
     href="/explain-me"
     className="inline-flex items-center gap-2
                text-rose-700 font-serif font-semibold
                underline underline-offset-8
-               hover:text-emerald-800 transition"
+               hover:text-emerald-700 transition-colors"
   >
-    → Try our clarity report for a more in-depth analysis of your difficult life situation
+    → Explore your clarity report for a more detailed analysis of your difficult life situation.
   </Link>
 </div>
-
-
-              </motion.div>
+</motion.div>
                  
 
                 
