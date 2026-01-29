@@ -57,7 +57,7 @@ export default function Header() {
             priority
           />
           <span className="hidden md:block text-xl font-serif bg-gradient-to-r from-amber-600 via-orange-500 to-rose-500 bg-clip-text text-transparent font-bold">
-            Relationships Lab
+            The Relationships Lab
           </span>
         </Link>
 
@@ -72,16 +72,33 @@ export default function Header() {
             <Sun className="h-4 w-4 text-amber-400 hidden dark:block" />
             <Moon className="h-4 w-4 text-slate-700 dark:hidden" />
           </button>
+<Link
+  href="/contact"
+  className="group relative inline-flex items-center px-7 py-3.5 rounded-2xl
+             bg-gradient-to-br from-amber-50 via-orange-100 to-rose-100
+             text-slate-800 font-semibold
+             shadow-lg
+             overflow-hidden transition-all duration-300
+             hover:scale-[1.03]"
+>
+  <span className="relative z-10">Contact Us</span>
+  <span className="absolute inset-0 bg-gradient-to-br from-amber-200 to-orange-400
+                   opacity-0 group-hover:opacity-20 transition-opacity" />
+</Link>
 
-          <Link
-            href="/Contact"
-            className="inline-flex items-center px-6 py-3 rounded-xl bg-gradient-to-r from-amber-200 to-orange-500 text-slate-900 font-semibold hover:from-amber-300 hover:to-orange-600 hover:shadow-lg transition-all duration-200 hover:scale-[1.02]"
-          >
-           Contact Us
-           
-          </Link>
-
-
+<Link
+  href="/case-studies"
+  className="group relative inline-flex items-center px-7 py-3.5 rounded-2xl
+             bg-gradient-to-br from-rose-50 via-rose-100 to-amber-100
+             text-slate-800 font-semibold
+             shadow-lg
+             overflow-hidden transition-all duration-300
+             hover:scale-[1.03]"
+>
+  <span className="relative z-10">Case Studies</span>
+  <span className="absolute inset-0 bg-gradient-to-br from-rose-300 to-amber-300
+                   opacity-0 group-hover:opacity-20 transition-opacity" />
+</Link>
           {/* Auth Section */}
           {/*
           {!user ? (

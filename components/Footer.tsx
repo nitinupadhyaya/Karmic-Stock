@@ -4,6 +4,7 @@ import {
 } from "lucide-react";
 //import {PhoneIcon} from '@heroicons/react/24/outline';
 import { MessageCircle } from 'lucide-react'; // WhatsApp icon equivalent
+import Image from "next/image";
 
 export default function Footer() {
   return (
@@ -61,7 +62,20 @@ export default function Footer() {
                 <p className="text-sm text-slate-500 dark:text-slate-400">
                   © {new Date().getFullYear()} The Relationships Lab. All rights reserved.
                 </p>
-                 <span className="ml-1 text-sm text-amber-700">In gratitude to the divine and our ancestors.</span>
+                 <div className="flex justify-center items-center gap-2 text-sm text-slate-500 dark:text-slate-400 mt-3">
+                  <Image
+                            src="/India.png"
+                            alt="Made in India"
+                            width={42}
+                            height={42}
+                            className="rounded-2xl shadow-xl group-hover:shadow-2xl"
+                            priority
+                          />
+                 <span className="ml-1 text-sm text-amber-700">
+                    
+                  In gratitude to the divine and our ancestors.
+                 </span>
+                 </div>
               </div>
         
       </div>
