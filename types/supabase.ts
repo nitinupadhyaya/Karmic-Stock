@@ -171,8 +171,10 @@ export type Database = {
           created_at: string | null
           email: string | null
           id: string
+          metadata: Json | null
           module_id: string
           name: string
+          razorpay_order_id: string | null
           razorpay_payment_id: string | null
           start_date: string
           status: string
@@ -181,8 +183,10 @@ export type Database = {
           created_at?: string | null
           email?: string | null
           id: string
+          metadata?: Json | null
           module_id: string
           name: string
+          razorpay_order_id?: string | null
           razorpay_payment_id?: string | null
           start_date: string
           status?: string
@@ -191,8 +195,10 @@ export type Database = {
           created_at?: string | null
           email?: string | null
           id?: string
+          metadata?: Json | null
           module_id?: string
           name?: string
+          razorpay_order_id?: string | null
           razorpay_payment_id?: string | null
           start_date?: string
           status?: string
@@ -206,15 +212,18 @@ export type Database = {
           audio_url: string | null
           clarity_hope: string | null
           created_at: string | null
+          dob: string | null
           email: string
           heaviness: number | null
           id: string
           input_type: string
           name: string | null
           payment_id: string | null
+          pob: string | null
           preview_insight: string | null
           situation: string | null
           status: string | null
+          tob: string | null
         }
         Insert: {
           ai_preview?: string | null
@@ -222,15 +231,18 @@ export type Database = {
           audio_url?: string | null
           clarity_hope?: string | null
           created_at?: string | null
+          dob?: string | null
           email: string
           heaviness?: number | null
           id?: string
           input_type: string
           name?: string | null
           payment_id?: string | null
+          pob?: string | null
           preview_insight?: string | null
           situation?: string | null
           status?: string | null
+          tob?: string | null
         }
         Update: {
           ai_preview?: string | null
@@ -238,15 +250,18 @@ export type Database = {
           audio_url?: string | null
           clarity_hope?: string | null
           created_at?: string | null
+          dob?: string | null
           email?: string
           heaviness?: number | null
           id?: string
           input_type?: string
           name?: string | null
           payment_id?: string | null
+          pob?: string | null
           preview_insight?: string | null
           situation?: string | null
           status?: string | null
+          tob?: string | null
         }
         Relationships: []
       }
@@ -703,6 +718,39 @@ export type Database = {
           archetype_id?: string
           created_at?: string | null
           user_id?: string
+        }
+        Relationships: []
+      }
+      user_consents: {
+        Row: {
+          accepted_at: string | null
+          consent_version: string
+          created_at: string | null
+          full_name: string
+          id: string
+          ip_address: string | null
+          place: string | null
+          user_id: string | null
+        }
+        Insert: {
+          accepted_at?: string | null
+          consent_version: string
+          created_at?: string | null
+          full_name: string
+          id?: string
+          ip_address?: string | null
+          place?: string | null
+          user_id?: string | null
+        }
+        Update: {
+          accepted_at?: string | null
+          consent_version?: string
+          created_at?: string | null
+          full_name?: string
+          id?: string
+          ip_address?: string | null
+          place?: string | null
+          user_id?: string | null
         }
         Relationships: []
       }
