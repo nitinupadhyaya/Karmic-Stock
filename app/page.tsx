@@ -543,7 +543,7 @@ grounded, practical, and structured for self-healing.
           />
 
  <h3 className="text-center text-sm font-semibold tracking-widest uppercase text-slate-500 mb-6">
-            Eplore some of our self-paced no contact modules
+            Explore some of our self-paced no contact modules
           </h3>
 
 

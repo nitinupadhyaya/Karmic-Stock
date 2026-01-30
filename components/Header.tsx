@@ -73,7 +73,7 @@ export default function Header() {
             <Moon className="h-4 w-4 text-slate-700 dark:hidden" />
           </button>
 <Link
-  href="/contact"
+  href="/Contact"
   className="group relative inline-flex items-center px-7 py-3.5 rounded-2xl
              bg-gradient-to-br from-amber-50 via-orange-100 to-rose-100
              text-slate-800 font-semibold

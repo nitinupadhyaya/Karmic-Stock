@@ -73,7 +73,7 @@ export default function Footer() {
                           />
                  <span className="ml-1 text-sm text-amber-700">
                     
-                  In gratitude to the divine and our ancestors.
+                  In gratitude to the divine and all who came before us, whose wisdom supports our path.
                  </span>
                  </div>
               </div>
