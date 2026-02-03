@@ -8,6 +8,27 @@ type Message = {
   content: string;
 };
 
+const crisisKeywords = [
+  "suicide",
+  "kill myself",
+  "end my life",
+  "self-harm",
+  "hopeless",
+  "can't go on",
+  "overwhelmed to death",
+  "murder",
+  "giving up",
+  "give up",
+  "fuck",
+];
+
+function isCrisisMessage(text: string) {
+  return crisisKeywords.some((kw) =>
+    text.toLowerCase().includes(kw.toLowerCase())
+  );
+}
+
+
 export default function CognitiveFirstAid() {
   const [messages, setMessages] = useState<Message[]>([
     {
@@ -32,54 +53,77 @@ export default function CognitiveFirstAid() {
   }, [messages, isThinking]);
 
   async function sendMessage(text: string) {
-    if (!text.trim()) return;
+  if (!text.trim()) return;
 
-    const userMessage: Message = {
-      role: "user",
-      content: text,
-    };
-
-    // optimistic UI update
-    setMessages((prev) => [...prev, userMessage]);
+  // ✅ Crisis detection
+  if (isCrisisMessage(text)) {
+    setMessages((prev) => [
+      ...prev,
+      { role: "user", content: text },
+      {
+        role: "assistant",
+        content:
+      "It sounds like you’re in a very difficult place right now.\n" +
+      "Please reach out to a trained professional immediately:\n" +
+      "In India, Call TeleManas: 14416 \n"+
+      "💬 Or WhatsApp Us: +91 95409 64715",
+      },
+    ]);
     setInput("");
-    setIsThinking(true);
+    setIsThinking(false);
+    return; // don't call AI
+  }
 
-    try {
-      const res = await fetch("/api/chat", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          messages: [...messages, userMessage],
-          useIndianWisdom,
-        }),
-      });
+  const userMessage: Message = { role: "user", content: text };
 
-      const data = await res.json();
+  // optimistic UI update
+  setMessages((prev) => [...prev, userMessage]);
+  setInput("");
+  setIsThinking(true);
 
-      const aiReply =
-        data?.choices?.[0]?.message?.content ??
-        "I’m here. Can you tell me a little more?";
+  try {
+    const res = await fetch("/api/chat", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        messages: [...messages, userMessage],
+        useIndianWisdom,
+      }),
+    });
 
-      // slight human pause
-      setTimeout(() => {
-        setMessages((prev) => [
-          ...prev,
-          { role: "assistant", content: aiReply },
-        ]);
-        setIsThinking(false);
-      }, 600);
-    } catch (err) {
-      setIsThinking(false);
+    if (!res.ok) {
+      // ✅ AI overload / token expired
+      throw new Error("AI service unavailable");
+    }
+
+    const data = await res.json();
+
+    const aiReply =
+      data?.choices?.[0]?.message?.content ??
+      "I’m here. Can you tell me a little more?";
+
+    // slight human pause
+    setTimeout(() => {
       setMessages((prev) => [
         ...prev,
-        {
-          role: "assistant",
-          content:
-            "Something went wrong on my side. Let’s pause and try again gently.",
-        },
+        { role: "assistant", content: aiReply },
       ]);
-    }
+      setIsThinking(false);
+    }, 600);
+  } catch (err) {
+    // fallback for AI errors or token limits
+    setIsThinking(false);
+    setMessages((prev) => [
+      ...prev,
+      {
+        role: "assistant",
+        content:
+          "The AI service is currently unavailable or overloaded. Please reach out directly for support: 💬 [Talk to a counsellor on WhatsApp](https://wa.me/919540964715?text=Hi,%20I%20came%20from%20Cognitive%20First%20Aid).",
+      },
+    ]);
   }
+}
+
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-amber-50 via-white to-rose-50 flex justify-center px-4 py-10">
@@ -90,7 +134,7 @@ export default function CognitiveFirstAid() {
           <h1 className="text-2xl font-serif text-gray-800">
             Cognitive First Aid
           </h1>
-          <p className="text-sm text-gray-500 mt-1">
+          <p className="text-md text-rose-500 mt-1">
             Gentle support for moments of emotional overload
           </p>
         </div>
