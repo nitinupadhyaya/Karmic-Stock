@@ -20,6 +20,7 @@ const crisisKeywords = [
   "giving up",
   "give up",
   "fuck",
+  "Suicidal",
 ];
 
 function isCrisisMessage(text: string) {
