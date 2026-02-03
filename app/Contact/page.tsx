@@ -37,7 +37,7 @@ export default function Contact() {
               Get in touch with The Relationships Lab
             </h1>
             <p className="text-sm md:text-base text-slate-600 max-w-2xl mx-auto">
-              Reach out if you have questions, feedback, or want to explore working together.
+              Reach out for exploring corporate partnerships or for any questions and feedback. 
               You can contact the team over WhatsApp or email—whatever feels easier.
             </p>
           </motion.div>

@@ -73,6 +73,20 @@ export default function Header() {
             <Moon className="h-4 w-4 text-slate-700 dark:hidden" />
           </button>
 <Link
+  href="/cognitive-first-aid"
+  className="group relative inline-flex items-center px-7 py-3.5 rounded-2xl
+             bg-gradient-to-br from-rose-50 via-rose-100 to-amber-100
+             text-slate-800 font-semibold
+             shadow-lg
+             overflow-hidden transition-all duration-300
+             hover:scale-[1.03]"
+>
+  <span className="relative z-10">Cognitive First Aid</span>
+  <span className="absolute inset-0 bg-gradient-to-br from-rose-300 to-amber-300
+                   opacity-0 group-hover:opacity-20 transition-opacity" />
+</Link>
+
+<Link
   href="/Contact"
   className="group relative inline-flex items-center px-7 py-3.5 rounded-2xl
              bg-gradient-to-br from-amber-50 via-orange-100 to-rose-100
@@ -86,19 +100,7 @@ export default function Header() {
                    opacity-0 group-hover:opacity-20 transition-opacity" />
 </Link>
 
-<Link
-  href="/case-studies"
-  className="group relative inline-flex items-center px-7 py-3.5 rounded-2xl
-             bg-gradient-to-br from-rose-50 via-rose-100 to-amber-100
-             text-slate-800 font-semibold
-             shadow-lg
-             overflow-hidden transition-all duration-300
-             hover:scale-[1.03]"
->
-  <span className="relative z-10">Case Studies</span>
-  <span className="absolute inset-0 bg-gradient-to-br from-rose-300 to-amber-300
-                   opacity-0 group-hover:opacity-20 transition-opacity" />
-</Link>
+
           {/* Auth Section */}
           {/*
           {!user ? (
