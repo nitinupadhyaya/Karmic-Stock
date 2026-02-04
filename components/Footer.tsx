@@ -33,7 +33,7 @@ export default function Footer() {
                       <Link href="/about" className="block hover:text-amber-500 transition-colors font-medium">About</Link>
                       <Link href="/Investors" className="block hover:text-amber-500 transition-colors font-medium">Investors</Link>
                       <Link href="/blog" className="block hover:text-amber-500 transition-colors font-medium">Blogs</Link>
-                      <Link href="/coming-soon" className="block hover:text-amber-500 transition-colors font-medium">Coming Soon</Link>
+                      <Link href="/case-studies" className="block hover:text-amber-500 transition-colors font-medium">Case Studies</Link>
                     </div>
                   </div>
                   <div className="space-y-4">

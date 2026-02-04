@@ -6,7 +6,7 @@ export default async function InsightPage({ params }: InsightPageProps) {
   const { id } = await params;
 
   const res = await fetch(
-    `${process.env.NEXT_PUBLIC_BASE_URL || 'http://localhost:3000'}/api/explain-me/insight/${id}`,
+    `${process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000'}/api/explain-me/insight/${id}`,
     { cache: 'no-store' }
   );
 

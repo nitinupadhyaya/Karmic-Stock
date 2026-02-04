@@ -571,8 +571,8 @@ grounded, practical, and structured for self-healing.
                 <li>• Neuroscience-informed + Gita-based reflection</li>
                 <li>• PDF + Audio "Pills" (instant access)</li>
                 <li className="text-rose-700 font-bold text-sm tracking-wide animate-pulse [animation-duration:3s] gap-2">
-  • ✨ Special 45-min online coffee date with us!
-</li>
+                  • ✨ Special 45-min online coffee date with us!
+                </li>
 
                 </ul>
 
