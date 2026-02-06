@@ -4,14 +4,10 @@ import { useState, useRef, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 
 const STORAGE_KEY = 'clarity_request_draft_v2';
-
 type Mode = 'text' | 'audio';
 
-const isValidEmail = (email: string): boolean => {
-  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-  return emailRegex.test(email);
-};
-
+const isValidEmail = (email: string) =>
+  /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
 
 export function ExplainMeForm() {
   const [step, setStep] = useState(0);
@@ -38,9 +34,9 @@ export function ExplainMeForm() {
     pob: '',
   });
 
-  const TOTAL_STEPS = 7;
+  const TOTAL_STEPS = 6;
 
-  /* ---------------- Restore & Persist ---------------- */
+  /* ---------------- Persist draft ---------------- */
   useEffect(() => {
     const saved = sessionStorage.getItem(STORAGE_KEY);
     if (saved) {
@@ -86,102 +82,80 @@ export function ExplainMeForm() {
   const back = () => setStep((s) => Math.max(0, s - 1));
   const goToPreview = () => setShowPreview(true);
 
+  const canContinue = () => {
+    if (step === 0) return isValidEmail(draft.email);
+    if (step === 2 && mode === 'text')
+      return draft.situation.trim().length >= 20;
+    return true;
+  };
+
   /* ---------------- Submit ---------------- */
   const submitForm = async () => {
-  setSubmitting(true);
-  const formData = new FormData();
+    setSubmitting(true);
+    const formData = new FormData();
 
-  // Map frontend fields to exact Supabase column names
-  formData.append('name', draft.name || '');
-  formData.append('email', draft.email || '');
-  formData.append('situation', draft.situation || '');
-  formData.append('attempts', draft.attempts || '');
-  formData.append('clarity_hope', draft.clarityHope || '');  // ✅ snake_case
-  formData.append('heaviness', draft.heaviness.toString());
-  formData.append('dob', draft.dob || '');
-  formData.append('tob', draft.tob || '');
-  formData.append('pob', draft.pob || '');
-  formData.append('input_type', mode);
-  
-  
-  if (mode === 'audio' && audioBlob) {
-    formData.append('audio', audioBlob, 'recording.webm');
-  }
+    Object.entries(draft).forEach(([k, v]) =>
+      formData.append(k, String(v ?? ''))
+    );
+    formData.append('input_type', mode);
 
-  console.log('Submitting formData:', Object.fromEntries(formData)); // Debug log
-
-  try {
-    const res = await fetch('/api/explain-me', {
-      method: 'POST',
-      body: formData,
-    });
-
-    if (!res.ok) {
-      const errorText = await res.text();
-      console.error('API Error:', errorText);
-      throw new Error('Submission failed');
+    if (mode === 'audio' && audioBlob) {
+      formData.append('audio', audioBlob, 'recording.webm');
     }
 
-    sessionStorage.removeItem(STORAGE_KEY);
-    const { id } = await res.json();
-    setSubmitted(true);
+    try {
+      const res = await fetch('/api/explain-me', {
+        method: 'POST',
+        body: formData,
+      });
 
-    setTimeout(() => {
-      window.location.href = `/explain-me/insight/${id}`;
-    }, 1200);
-  } catch (error) {
-    console.error('Submit error:', error);
-    alert('Submission failed. Check console for details.');
-    setSubmitting(false);
-  }
-};
+      if (!res.ok) throw new Error();
+      sessionStorage.removeItem(STORAGE_KEY);
+      const { id } = await res.json();
+      setSubmitted(true);
 
-  /* ---------------- Success ---------------- */
-  if (submitted) {
-    return (
-      <div className="max-w-md mx-auto text-center py-20">
-        <h2 className="text-2xl font-serif text-rose-700">
-          Thank you, {draft.name || 'friend'}
-        </h2>
-        <p className="text-sm text-slate-600 mt-2">
-          Your insight is being prepared with care.
-        </p>
-      </div>
-    );
-  }
+      setTimeout(() => {
+        window.location.href = `/explain-me/insight/${id}`;
+      }, 1200);
+    } catch {
+      alert('Submission failed. Please try again.');
+      setSubmitting(false);
+    }
+  };
+
+  /* ---------------- UI tokens ---------------- */
+  const INPUT =
+    'w-full h-12 px-4 py-3 border-2 rounded-xl bg-white shadow-sm focus:ring-4 focus:ring-indigo-100 focus:border-indigo-500';
+
+  const TEXTAREA =
+    'w-full min-h-[140px] px-4 py-3 border-2 rounded-xl bg-white shadow-sm resize-none focus:ring-4 focus:ring-indigo-100 focus:border-indigo-500';
+
+  const BTN =
+    'w-full bg-gradient-to-r from-indigo-600 to-purple-600 text-white px-8 py-3 rounded-xl font-semibold shadow-lg hover:shadow-xl disabled:from-slate-300 disabled:to-slate-400 disabled:text-slate-600 disabled:cursor-not-allowed';
 
   /* ---------------- Preview ---------------- */
   if (showPreview) {
     return (
-      <div className="max-w-2xl mx-auto card p-8 space-y-6">
+      <div className="max-w-2xl mx-auto p-6 space-y-6">
         <h2 className="text-2xl font-serif text-indigo-700">
-          Here's what we understood
+          Here’s what we understood
         </h2>
+        <p className="text-sm text-slate-600">
+          You’ll see a short AI clarity next. Full report unlocks after payment.
+        </p>
 
-        <div className="text-sm space-y-3 text-slate-700">
+        <div className="text-sm space-y-2 text-slate-700">
           <p><strong>Name:</strong> {draft.name || '—'}</p>
-          <p><strong>Current heaviness:</strong> {draft.heaviness} / 10</p>
-          
-          {mode === 'text' ? (
-            <p className="whitespace-pre-wrap">{draft.situation}</p>
-          ) : (
-            audioUrl && <audio controls src={audioUrl} className="w-full" />
-          )}
-
-          {(draft.dob || draft.tob || draft.pob) && (
-            <p>
-              <strong>Birth context:</strong>{' '}
-              {[draft.dob, draft.tob, draft.pob].filter(Boolean).join(' · ')}
-            </p>
-          )}
+          <p><strong>Heaviness:</strong> {draft.heaviness}/10</p>
+          {mode === 'text'
+            ? <p className="whitespace-pre-wrap">{draft.situation}</p>
+            : audioUrl && <audio controls src={audioUrl} />}
         </div>
 
         <div className="flex gap-3">
-          <button onClick={() => setShowPreview(false)} className="bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 disabled:from-slate-300 disabled:to-slate-400 text-white px-8 py-3 rounded-xl font-semibold shadow-lg hover:shadow-xl transform hover:-translate-y-0.5 transition-all duration-200 disabled:cursor-not-allowed disabled:shadow-none pointer-events-auto">
-            Back
-          </button>
-          <button onClick={submitForm} disabled={submitting} className="bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 disabled:from-slate-300 disabled:to-slate-400 text-white px-8 py-3 rounded-xl font-semibold shadow-lg hover:shadow-xl transform hover:-translate-y-0.5 transition-all duration-200 disabled:cursor-not-allowed disabled:shadow-none pointer-events-auto">
-            {submitting ? 'Submitting…' : 'Confirm & Submit'}
+          <button onClick={() => setShowPreview(false)} className={BTN}>Back</button>
+          <button onClick={submitForm} className={BTN} disabled={submitting}>
+            {submitting ? 'Submitting…' : 'Confirm & Continue'}
           </button>
         </div>
       </div>
@@ -190,359 +164,171 @@ export function ExplainMeForm() {
 
   /* ---------------- Main ---------------- */
   return (
-    <div className="max-w-2xl mx-auto p-4 md:p-0"> {/* Increased max-w and added padding */}
-      <div className="card p-8 bg-gradient-to-br from-white via-rose-50/60 to-indigo-50/40"> {/* Full width card */}
-        <div className="mb-6 flex justify-between items-center">
-          <div>
-            <p className="step-label">
-              Step {step + 1} of {TOTAL_STEPS}
-            </p>
-            <h1 className="text-xl font-serif text-slate-900">
-              Explain Me
-            </h1>
-          </div>
-          <div className="w-28 h-1.5 bg-slate-200 rounded-full overflow-hidden">
-            <div
-              className="h-full bg-indigo-500 transition-all"
-              style={{ width: `${((step + 1) / TOTAL_STEPS) * 100}%` }}
-            />
-          </div>
-        </div>
+    <div className="max-w-2xl mx-auto px-4 pb-32">
+      <div className="p-6 bg-gradient-to-br from-white via-rose-50/60 to-indigo-50/40 rounded-3xl">
+
+        <p className="text-xs text-slate-500 mb-4">
+          Step {step + 1} of {TOTAL_STEPS} · Progress saved automatically
+        </p>
 
         <AnimatePresence mode="wait">
           <motion.div
             key={step}
-            initial={{ opacity: 0, y: 16 }}
+            initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -12 }}
+            exit={{ opacity: 0, y: -8 }}
             transition={{ duration: 0.25 }}
-            className="space-y-5 w-full" // Ensure full width
+            className="space-y-6"
           >
-            {/* STEP 0: Name */}
+
+            {/* STEP 0 */}
             {step === 0 && (
               <>
                 <h2 className="text-xl font-serif text-indigo-800">
-                  What should we call you?
+                  Let’s start gently
                 </h2>
-                <input
-                  className="input w-full"
-                  placeholder="Your name"
+                <input className={INPUT} placeholder="Your name (optional)"
                   value={draft.name}
-                  onChange={(e) =>
-                    setDraft({ ...draft, name: e.target.value })
-                  }
-                />
-                <h2 className="text-xl font-serif text-indigo-800">
-                  Your email
-                </h2>
-<input
-  type="email"
-  className={`input w-full h-12 px-4 py-3 border-2 rounded-xl mt-3 transition-all ${
-    draft.email && !isValidEmail(draft.email)
-      ? 'border-red-300 bg-red-50 focus:border-red-400'
-      : 'border-slate-200 focus:border-indigo-400 hover:border-slate-300'
-  }`}
-  placeholder="your.email@example.com"
-  value={draft.email}
-  onChange={(e) => setDraft({ ...draft, email: e.target.value })}
-/>
-
-{!draft.email && (
-  <p className="text-sm text-slate-500 mt-1">Email required for insights delivery</p>
-)}
-{draft.email && !isValidEmail(draft.email) && (
-  <p className="text-sm text-red-600 mt-1">Please enter a valid email address</p>
-)}
-
-                <button 
-  onClick={next}
-  disabled={!draft.email || !isValidEmail(draft.email)}  // ✅ DISABLES UNTIL VALID EMAIL
-  className={`bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white px-8 py-3 rounded-xl font-semibold shadow-lg hover:shadow-xl transform hover:-translate-y-0.5 transition-all duration-200 ${
-    !draft.email || !isValidEmail(draft.email)
-      ? 'disabled:from-slate-300 disabled:to-slate-400 disabled:cursor-not-allowed disabled:shadow-none opacity-50'
-      : ''
-  }`}
->
-  Continue
-</button>
-
+                  onChange={(e) => setDraft({ ...draft, name: e.target.value })} />
+                <input className={INPUT} placeholder="Email (required)"
+                  value={draft.email}
+                  onChange={(e) => setDraft({ ...draft, email: e.target.value })} />
+                {!isValidEmail(draft.email) && draft.email && (
+                  <p className="text-xs text-rose-600">
+                    Please enter a valid email to continue
+                  </p>
+                )}
               </>
             )}
 
-            {/* STEP 1: Mode */}
+            {/* STEP 2 */}
             {step === 1 && (
               <>
                 <h2 className="text-xl font-serif text-indigo-800">
-                  How would you like to share?
+                  What’s been weighing on you?
                 </h2>
-                <div className="flex flex-col sm:flex-row gap-3">
-                  <button onClick={() => { setMode('text'); next(); }} className="bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 disabled:from-slate-300 disabled:to-slate-400 text-white px-8 py-3 rounded-xl font-semibold shadow-lg hover:shadow-xl transform hover:-translate-y-0.5 transition-all duration-200 disabled:cursor-not-allowed disabled:shadow-none pointer-events-auto">
-                    Write
-                  </button>
-                  <button onClick={() => { setMode('audio'); next(); }} className="bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 disabled:from-slate-300 disabled:to-slate-400 text-white px-8 py-3 rounded-xl font-semibold shadow-lg hover:shadow-xl transform hover:-translate-y-0.5 transition-all duration-200 disabled:cursor-not-allowed disabled:shadow-none pointer-events-auto">
-                    Record voice
-                  </button>
-                </div>
+                <p className="text-sm text-slate-600">
+                  A few sentences are enough. Write the way you’d explain it to a kind friend.
+                </p>
+                <textarea
+                  className={TEXTAREA}
+                  placeholder="What’s happening, and why does it feel heavy right now?"
+                  value={draft.situation}
+                  onChange={(e) => setDraft({ ...draft, situation: e.target.value })}
+                />
               </>
             )}
 
-            {/* STEP 2: Situation */}
+            {/* STEP 3 – Heaviness */}
             {step === 2 && (
-  <>
-    <h2 className="text-xl font-serif text-indigo-800">
-      What's been weighing on you?
-    </h2>
-    
-    {/* Show character requirement clearly */}
-    <div className="mb-4 p-3 bg-amber-50 border border-amber-200 rounded-xl">
-      <p className="text-xs text-amber-800">
-        {mode === 'text' 
-          ? `${draft.situation.trim().length}/20 characters` 
-          : 'Ready to record or write'
-        }
-      </p>
-    </div>
+              <>
+                <h2 className="text-xl font-serif text-indigo-800">
+                  How heavy does this feel emotionally?
+                </h2>
+                <p className="text-sm text-slate-600">
+                  This helps us calibrate emotional load — there’s no right answer.
+                </p>
+                <div className="flex justify-between text-sm text-slate-600">
+                  <span>Light (1)</span>
+                  <span>{draft.heaviness}/10</span>
+                  <span>Very heavy (10)</span>
+                </div>
+                <input
+                  type="range"
+                  min="1"
+                  max="10"
+                  value={draft.heaviness}
+                  onChange={(e) =>
+                    setDraft({ ...draft, heaviness: Number(e.target.value) })
+                  }
+                  className="w-full accent-indigo-600"
+                />
+              </>
+            )}
 
-    {mode === 'text' ? (
-      <textarea
-        rows={6}
-        className="textarea w-full resize-none border-2 border-slate-200 rounded-xl focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100"
-        value={draft.situation}
-        onChange={(e) =>
-          setDraft({ ...draft, situation: e.target.value })
-        }
-        placeholder="Tell us about your situation (20+ characters to continue)...please share as many details as possible so that we can provide a deeper analysis of your situation."
-      />
-    ) : (
-      <>
-        {!recording ? (
-          <button 
-            onClick={startRecording} 
-            className="btn-primary text-center w-full h-16 flex items-center justify-center bg-gradient-to-r from-indigo-600 to-purple-600 text-white rounded-xl shadow-lg"
-          >
-            🎤 Start recording
-          </button>
-        ) : (
-          <button 
-            onClick={stopRecording} 
-            className="btn-secondary text-center w-full h-16 flex items-center justify-center bg-gradient-to-r from-rose-500 to-rose-600 text-white rounded-xl shadow-lg"
-          >
-            ⏹️ Stop recording
-          </button>
-        )}
-      </>
-    )}
+            {/* STEP 4 – Optional */}
+            {step === 3 && (
+              <>
+                <h2 className="text-xl font-serif text-indigo-800">
+                  Optional: Birth context
+                </h2>
+                <p className="text-sm text-slate-600">
+                  Used only for deeper pattern recognition — not prediction.
+                </p>
+                <input type="date" className={INPUT}
+                  value={draft.dob}
+                  onChange={(e) => setDraft({ ...draft, dob: e.target.value })} />
+                <input type="time" className={INPUT}
+                  value={draft.tob}
+                  onChange={(e) => setDraft({ ...draft, tob: e.target.value })} />
+                <input className={INPUT} placeholder="City, Country"
+                  value={draft.pob}
+                  onChange={(e) => setDraft({ ...draft, pob: e.target.value })} />
+              </>
+            )}
 
-    <div className="flex justify-between items-center mt-8 pt-6 border-t border-slate-100">
-      <button 
-        type="button"
-        onClick={(e) => {
-          e.preventDefault(); 
-          back();
-        }} 
-        className="bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 disabled:from-slate-300 disabled:to-slate-400 text-white px-8 py-3 rounded-xl font-semibold shadow-lg hover:shadow-xl transform hover:-translate-y-0.5 transition-all duration-200 disabled:cursor-not-allowed disabled:shadow-none pointer-events-auto"
-      >
-        Back
-      </button>
-      <button 
-        type="button"
-        onClick={(e) => {
-          e.preventDefault();
-          console.log('Step 2 → Step 3, situation length:', draft.situation.trim().length);
-          next();
-        }} 
-        disabled={mode === 'text' && draft.situation.trim().length < 20}
-        className="bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 disabled:from-slate-300 disabled:to-slate-400 text-white px-8 py-3 rounded-xl font-semibold shadow-lg hover:shadow-xl transform hover:-translate-y-0.5 transition-all duration-200 disabled:cursor-not-allowed disabled:shadow-none pointer-events-auto"
-      >
-        Continue →
-      </button>
-    </div>
-  </>
-)}
+            {/* STEP 5 – Optional */}
+            {step === 4 && (
+              <>
+                <h2 className="text-xl font-serif text-indigo-800">
+                  Optional: What have you already tried?
+                </h2>
+                <p className="text-sm text-slate-600">
+                  This helps us avoid repeating what hasn’t helped.
+                </p>
+                <textarea
+                  className={TEXTAREA}
+                  placeholder="Therapy, books, conversations, practices…"
+                  value={draft.attempts}
+                  onChange={(e) => setDraft({ ...draft, attempts: e.target.value })}
+                />
+              </>
+            )}
 
-           {/* STEP 3: Heaviness Slider */}
-{step === 3 && (
-  <>
-    <h2 className="text-xl font-serif text-indigo-800">
-      How heavy does it feel right now? (1-10)
-    </h2>
-    <p className="text-sm text-slate-600">
-      Rate emotional heaviness. 1 = light/heavenly, 10 = very heavy.
-    </p>
-    <div className="space-y-4">
-      <div className="flex items-center justify-between text-sm font-medium text-slate-700">
-        <span>Light (1)</span>
-        <span>{draft.heaviness}/10</span>  {/* ✅ Use heaviness */}
-        <span>Heavy (10)</span>
-      </div>
-      <input
-        type="range"
-        min="1"
-        max="10"
-        step="1"
-        value={draft.heaviness}  
-        onChange={(e) => {
-          const value = parseInt(e.target.value);
-          console.log('Slider updated:', value);  // ✅ Debug
-          setDraft({ ...draft, heaviness: value });
-        }}
-        className="w-full h-3 bg-gradient-to-r from-slate-200 to-indigo-200 rounded-lg appearance-none cursor-pointer accent-indigo-500 hover:accent-indigo-600 shadow-sm"
-      />
-    </div>
-    <div className="flex justify-between mt-6">
-      <button onClick={back} className="bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 disabled:from-slate-300 disabled:to-slate-400 text-white px-8 py-3 rounded-xl font-semibold shadow-lg hover:shadow-xl transform hover:-translate-y-0.5 transition-all duration-200 disabled:cursor-not-allowed disabled:shadow-none pointer-events-auto">Back</button>
-      <button onClick={next} className="bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 disabled:from-slate-300 disabled:to-slate-400 text-white px-8 py-3 rounded-xl font-semibold shadow-lg hover:shadow-xl transform hover:-translate-y-0.5 transition-all duration-200 disabled:cursor-not-allowed disabled:shadow-none pointer-events-auto">
-        Continue →
-      </button>
-    </div>
-  </>
-)}
-
-
-{/* STEP 4: Birth context (MOVED & OPTIONAL) */}
-            
-
-{step === 4 && (
-  <>
-    <div className="space-y-1 mb-6">
-      <h2 className="text-xl font-serif text-indigo-800">
-        Optional: Birth context
-      </h2>
-      <p className="text-sm text-slate-600">
-        Carl Jung used precise timing to map psychological archetypes and life phases—<br/>
-        a tool for deeper pattern recognition, not prediction.
-      </p>
-    </div>
-
-    <div className="space-y-3">
-      {/* Date */}
-      <div>
-        <label className="block text-xs font-medium text-slate-700 mb-1">Date of Birth</label>
-        <input 
-          type="date" 
-          className="w-full h-12 px-4 py-3 border-2 border-slate-200 rounded-xl focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100/50 bg-white shadow-sm transition-all duration-200 placeholder-slate-400"
-          value={draft.dob}
-          onChange={(e) => setDraft({ ...draft, dob: e.target.value })}
-        />
-      </div>
-
-      {/* Time */}
-      <div>
-        <label className="block text-xs font-medium text-slate-700 mb-1">Time of Birth (optional)</label>
-        <input 
-          type="time" 
-          className="w-full h-12 px-4 py-3 border-2 border-slate-200 rounded-xl focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100/50 bg-white shadow-sm transition-all duration-200 placeholder-slate-400"
-          value={draft.tob}
-          onChange={(e) => setDraft({ ...draft, tob: e.target.value })}
-        />
-      </div>
-
-      {/* Place */}
-      <div>
-        <label className="block text-xs font-medium text-slate-700 mb-1">Place of Birth (City, Country)</label>
-        <input
-          className="w-full h-12 px-4 py-3 border-2 border-slate-200 rounded-xl focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100/50 bg-white shadow-sm transition-all duration-200 placeholder-slate-400"
-          placeholder="e.g., Mumbai, India"
-          value={draft.pob}
-          onChange={(e) => setDraft({ ...draft, pob: e.target.value })}
-        />
-      </div>
-    </div>
-
-    {/* Privacy note */}
-    <div className="mt-6 p-4 bg-indigo-50/50 border border-indigo-100 rounded-2xl">
-      <p className="text-xs text-slate-600 leading-relaxed">
-        <span className="font-semibold text-indigo-800">Your privacy:</span> Birth details stay private to your account. 
-        Never shared, sold, or used for marketing. Processed only for personalized insights, then deleted after analysis.
-      </p>
-    </div>
-
-    <div className="flex justify-between items-center mt-8 pt-6 border-t border-slate-100">
-      <button 
-        type="button"
-        onClick={(e) => {
-          e.preventDefault();
-          e.stopPropagation();
-          console.log('🔙 Back from birth step');
-          back();
-        }} 
-        className="bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white px-8 py-3 rounded-xl font-semibold shadow-lg hover:shadow-xl transform hover:-translate-y-0.5 transition-all duration-200 pointer-events-auto active:translate-y-0"
-      >
-        Back
-      </button>
-      <button 
-        type="button"
-        onClick={(e) => {
-          e.preventDefault();
-          e.stopPropagation();
-          console.log('➡️ Continue from birth step to happiness slider');
-          next();
-        }} 
-        className="bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white px-8 py-3 rounded-xl font-semibold shadow-lg hover:shadow-xl transform hover:-translate-y-0.5 transition-all duration-200 pointer-events-auto active:translate-y-0"
-      >
-        Continue →
-      </button>
-    </div>
-  </>
-)}
-
-
-            {/* STEP 5: Previous attempts */}
+            {/* STEP 6 – Optional */}
             {step === 5 && (
               <>
                 <h2 className="text-xl font-serif text-indigo-800">
-                  What have you tried so far?
+                  Optional: What clarity are you hoping for?
                 </h2>
-                <p className="text-sm text-slate-600 mb-4">
-                  Therapy, books, friends? What worked or didn't?
+                <p className="text-sm text-slate-600">
+                  Even a vague answer is okay.
                 </p>
                 <textarea
-                  rows={4}
-                  className="textarea w-full resize-none"
-                  value={draft.attempts}
-                  onChange={(e) =>
-                    setDraft({ ...draft, attempts: e.target.value })
-                  }
-                  placeholder="e.g., 'Talked to friends, read self-help books, tried meditation apps...'"
-                />
-                <div className="flex justify-between">
-                  <button onClick={back} className="bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 disabled:from-slate-300 disabled:to-slate-400 text-white px-8 py-3 rounded-xl font-semibold shadow-lg hover:shadow-xl transform hover:-translate-y-0.5 transition-all duration-200 disabled:cursor-not-allowed disabled:shadow-none pointer-events-auto">Back</button>
-                  <button onClick={next} className="bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 disabled:from-slate-300 disabled:to-slate-400 text-white px-8 py-3 rounded-xl font-semibold shadow-lg hover:shadow-xl transform hover:-translate-y-0.5 transition-all duration-200 disabled:cursor-not-allowed disabled:shadow-none pointer-events-auto">
-                    Continue
-                  </button>
-                </div>
-              </>
-            )}
-
-            {/* STEP 6: What do you hope for */}
-            {step === 6 && (
-              <>
-                <h2 className="text-xl font-serif text-indigo-800">
-                  What clarity do you hope for?
-                </h2>
-                <p className="text-sm text-slate-600 mb-4">
-                  Best outcome from this insight?
-                </p>
-                <textarea
-                  rows={4}
-                  className="textarea w-full resize-none"
+                  className={TEXTAREA}
+                  placeholder="What would feel like relief or clarity right now?"
                   value={draft.clarityHope}
                   onChange={(e) =>
                     setDraft({ ...draft, clarityHope: e.target.value })
                   }
-                  placeholder="e.g., 'Understand why I feel stuck, clear next steps...'"
                 />
-                <div className="flex justify-between">
-                  <button onClick={back} className="bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 disabled:from-slate-300 disabled:to-slate-400 text-white px-8 py-3 rounded-xl font-semibold shadow-lg hover:shadow-xl transform hover:-translate-y-0.5 transition-all duration-200 disabled:cursor-not-allowed disabled:shadow-none pointer-events-auto">Back</button>
-                  <button onClick={goToPreview} className="bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 disabled:from-slate-300 disabled:to-slate-400 text-white px-8 py-3 rounded-xl font-semibold shadow-lg hover:shadow-xl transform hover:-translate-y-0.5 transition-all duration-200 disabled:cursor-not-allowed disabled:shadow-none pointer-events-auto">
-                    Preview & Submit
-                  </button>
-                </div>
               </>
             )}
+
           </motion.div>
         </AnimatePresence>
+      </div>
+
+      {/* Sticky footer */}
+      <div className="fixed bottom-0 left-0 right-0 bg-white/90 backdrop-blur border-t border-slate-200 p-4 z-50">
+        <div className="flex gap-3 max-w-2xl mx-auto">
+          {step > 0 && (
+            <button onClick={back} className={BTN}>
+              Back
+            </button>
+          )}
+          <button
+            onClick={step === TOTAL_STEPS - 1 ? goToPreview : next}
+            disabled={!canContinue()}
+            className={BTN}
+          >
+            {step === TOTAL_STEPS - 1 ? 'Preview & Continue' : 'Continue'}
+          </button>
+        </div>
       </div>
     </div>
   );
 }
+
+
+

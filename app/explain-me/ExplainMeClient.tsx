@@ -60,6 +60,32 @@ export default function ExplainMeClient() {
   ✨ This is a preview. Yours will be written just for <em>your</em> situation.
 </p>
 
+<div className="mt-6 text-center">
+  <a
+    href="/Sample-Clarity-Report.pdf"
+    target="_blank"
+    className="
+      inline-flex items-center gap-2
+      px-6 py-3
+      rounded-2xl
+      bg-gradient-to-r from-rose-100 via-amber-100 to-indigo-100
+      text-slate-800 text-sm font-medium
+      border border-rose-100
+      shadow-sm
+      hover:shadow-md
+      transition
+    "
+  >
+    📄 View a Sample Clarity Report
+  </a>
+
+  <p className="text-xs text-slate-500 mt-2">
+    An anonymised example to show structure and depth
+  </p>
+</div>
+
+
+
       </div>
 
       {/* Submission Options */}
@@ -67,11 +93,11 @@ export default function ExplainMeClient() {
 
         <div>
           <h3 className="font-semibold text-lg mb-2 text-slate-800">
-            Option 1: Write your situation
+            Write your situation
           </h3>
           <ExplainMeForm />
         </div>
-
+       {/*
         <div className="border-t pt-6">
           <h3 className="font-semibold text-lg mb-2 text-slate-800">
             Option 2: Leave a short voice note
@@ -93,11 +119,14 @@ export default function ExplainMeClient() {
             Please include your email in the message. No live chat or calls.
           </p>
         </div>
-
+        */}
+        {/*  
         <p className="text-sm text-slate-500 text-center">
           Payment is requested only after you feel this process resonates with you.
         </p>
+        */}
       </div>
+       
     </div>
   );
 }
