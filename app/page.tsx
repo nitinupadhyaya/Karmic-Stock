@@ -524,13 +524,13 @@ grounded, practical, and structured for self-healing.
             className="mt-6 flex flex-wrap justify-center gap-3 text-l"
           >
             <span className="px-3 py-1 rounded-full bg-rose-50 text-rose-700 border border-rose-100">
-              Going through heartbreak, tough situationship, or feel friendzoned?
+              Going through heartbreak or tough inter-personal relationships?
             </span>
             <span className="px-3 py-1 rounded-full bg-amber-50 text-amber-800 border border-amber-100">
-              Have you been ghosted, benched or breadcrumbed?
+              Are you dealing with a toxic boss or marital discord?
             </span>
             <span className="px-3 py-1 rounded-full bg-slate-50 text-slate-700 border border-slate-200">
-              Struggling with existential questions- YOLO vs Dharma?
+              Struggling with existential questions- you only live once vs Dharma?
             </span>
           </motion.div>
 
