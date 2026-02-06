@@ -241,13 +241,13 @@ function HelpFunnel() {
             {/* Situational prompts row */}
             <div className="flex flex-wrap gap-2 mb-4 text-xs">
               <span className="px-3 py-1 rounded-full bg-rose-50 text-rose-700 border border-rose-100">
-                Going through heartbreak or tough situationship?
+                Going through heartbreak or tough inter-personal relationships?
               </span>
               <span className="px-3 py-1 rounded-full bg-amber-50 text-amber-800 border border-amber-100">
-                Have you been ghosted, benched or breadcrumbed?
+                Are you dealing with a toxic boss or marital discord?
               </span>
               <span className="px-3 py-1 rounded-full bg-slate-50 text-slate-700 border border-slate-200">
-                Do you fear missing out or struggle with tough conversations?
+                Do you have a fear of missing out or struggle with tough conversations?
               </span>
             </div>
 
