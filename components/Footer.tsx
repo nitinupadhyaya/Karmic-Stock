@@ -42,6 +42,7 @@ export default function Footer() {
                       <Link href="/privacy" className="block hover:text-amber-500 transition-colors font-medium">Privacy</Link>
                       <Link href="/terms" className="block hover:text-amber-500 transition-colors font-medium">Terms</Link>
                       <Link href="/Contact" className="block hover:text-amber-500 transition-colors font-medium">Contact</Link>
+                      <Link href="/books" className="block hover:text-amber-500 transition-colors font-medium">Reading Room</Link>
                     </div>
                   </div>
                 </div>
