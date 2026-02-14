@@ -1,12 +1,14 @@
-import { NextResponse } from 'next/server';
-import type { NextRequest } from 'next/server';
+import { NextResponse } from 'next/server'
+import type { NextRequest } from 'next/server'
 
 export function middleware(request: NextRequest) {
-  const host = request.headers.get('host') || '';
+  const host = request.headers.get('host') || ''
 
-  if (host.startsWith('books.')) {
-    return NextResponse.rewrite(new URL('/books', request.url));
+  if (host.startsWith('books.therelationshipslab.com')) {
+    const url = request.nextUrl.clone()
+    url.pathname = '/books'
+    return NextResponse.rewrite(url)
   }
 
-  return NextResponse.next();
+  return NextResponse.next()
 }
