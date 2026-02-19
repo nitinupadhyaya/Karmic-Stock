@@ -12,7 +12,7 @@ type Book = {
   originalPrice?: number;
   category: string;
   condition: string;
-  rarity: number; 
+  rarity: number;
   note: string;
   image: string;
   video?: string;
@@ -21,33 +21,50 @@ type Book = {
 const BOOKS: Book[] = [
   {
     id: 1,
-    title: "Classical Mechanics",
-    author: "Herbert Goldstein",
-    price: 650,
-    originalPrice: 1200,
-    category: "Physics",
+    title: "Digital Image Processing, Second Edition (Paperback)",
+    author: "Rafael Gonzalez and Richard Woods",
+    price: 550,
+    originalPrice: 770,
+    category: "Image Processing",
     condition: "Good + annotated",
     rarity: 3,
-    note: "Best for advanced undergraduate mechanics. Chapters 1–4 heavily studied.",
-    image: "/books/Images/men.png",
-    video: "/books/videos/goldstein.mp4"
+    note: "A classic text for undergraduate students interested in spatial and frequency domain image processing.",
+    image: "/books/Images/Gonzalez_Image.jpeg",
+    video: "/books/videos/Gonzalez_Video.mp4"
   },
   {
     id: 2,
-    title: "Linear Algebra Done Right",
-    author: "Sheldon Axler",
-    price: 500,
-    originalPrice: 900,
-    category: "Mathematics",
+    title: "Group theory in a nutshell for physicists (Hardcover)",
+    author: "A. Zee",
+    price: 1100,
+    originalPrice: 5886,
+    category: "Physics",
     condition: "Very good",
     rarity: 3,
-    note: "Ideal for conceptual understanding before functional analysis.",
-    image: "/books/Images/men.png",
-    video: "/books/videos/goldstein.mp4"
+    note: "Conceptual gateway to symmetry, representation theory, and modern theoretical physics.",
+    image: "/books/Images/Zee_Image.jpeg",
+    video: "/books/videos/Zee_Video.mp4"
   }
 ];
 
+function rarityLabel(r: number) {
+  if (r === 1) return "COMMON CIRCULATION";
+  if (r === 2) return "LIMITED ACADEMIC USE";
+  if (r === 3) return "RARE SCHOLARLY TEXT";
+  if (r === 4) return "HARD TO OBTAIN";
+  return "ARCHIVAL EDITION";
+}
+
+function rarityStyle(r: number) {
+  if (r === 1) return "border-gray-400 text-gray-600";
+  if (r === 2) return "border-green-700 text-green-800";
+  if (r === 3) return "border-amber-700 text-amber-900";
+  if (r === 4) return "border-stone-700 text-stone-900";
+  return "border-black text-black font-semibold";
+}
+
 export default function BooksPage() {
+
   const [search, setSearch] = useState('');
   const [category, setCategory] = useState('All');
 
@@ -59,71 +76,44 @@ export default function BooksPage() {
   );
 
   return (
-    <div className="space-y-12">
+
+    <div
+      className="min-h-screen space-y-14 px-4 md:px-8 py-10"
+      style={{
+        background: "#f7f1e3"
+      }}
+    >
 
       {/* HERO */}
       <motion.section
-        initial={{ opacity: 0, y: 30 }}
+        initial={{ opacity: 0, y: 25 }}
         animate={{ opacity: 1, y: 0 }}
-        className="bg-white/90 backdrop-blur-2xl rounded-4xl p-10 shadow-xl border border-amber-100 text-center"
+        className="max-w-3xl mx-auto text-center space-y-4"
       >
-       <h1 className="font-serif text-4xl text-slate-900">
-  The Reading Room
-</h1>
+        <h1 className="text-5xl text-[#2f2a24] tracking-wide"
+          style={{ fontFamily: "serif" }}
+        >
+          The Reading Room
+        </h1>
 
-<p className="text-slate-600 mt-3 max-w-xl mx-auto">
-  A curated collection of pre-owned academic books for serious learners.
-  Each copy has been personally studied, evaluated, and documented —
-  including real condition previews and academic guidance.
-</p>
+        <p className="text-[#6b6257] leading-relaxed max-w-xl mx-auto">
+          A curated archive of pre-owned academic books for serious learners.
+          Each volume is studied, evaluated, and documented — including
+          real condition verification and scholarly guidance.
+        </p>
 
+        <div className="text-sm text-[#8c6b2a] tracking-widest">
+          KNOWLEDGE · CONTINUITY · SUSTAINIBILITY
+        </div>
       </motion.section>
 
-      <section className="bg-white/90 backdrop-blur-2xl rounded-4xl p-8 lg:p-10 shadow-xl border border-amber-100 space-y-5 max-w-4xl mx-auto">
-  
-  <h2 className="font-serif text-2xl md:text-3xl text-slate-900 text-center">
-    The Philosophy of the Reading Room
-  </h2>
 
-  <p className="text-slate-700 leading-relaxed">
-    Reading is not only about absorbing information — it is about how the mind moves,
-    slows, and integrates experience.
-  </p>
-
-  <p className="text-slate-700 leading-relaxed">
-    When we read physical books and write by hand, the brain engages more deeply.
-    Attention becomes steadier. Memory retention improves. Understanding becomes
-    more embodied. Turning pages, underlining ideas, and writing reflections creates
-    a physical relationship with knowledge that screens rarely reproduce.
-  </p>
-
-  <p className="text-slate-700 leading-relaxed">
-    Digital reading is efficient. Physical reading is transformative.
-  </p>
-
-  <p className="text-slate-700 leading-relaxed">
-    Every reused book is also an ecological decision. Extending the life of a book
-    reduces waste, lowers environmental impact, and honours the material history of learning.
-  </p>
-
-  <p className="text-slate-700 leading-relaxed font-medium">
-    A pre-owned book is not second-hand knowledge.
-    It is knowledge that has already been lived with.
-  </p>
-
-  <div className="text-center pt-3 text-amber-700 font-serif">
-    Deep cognition · Reflective learning · Ecological responsibility
-  </div>
-
-</section>
-
-
-      {/* SEARCH + FILTER */}
-      <div className="flex flex-col md:flex-row gap-4 justify-between">
+      {/* SEARCH */}
+      <div className="flex flex-col md:flex-row gap-4 justify-between max-w-6xl mx-auto">
 
         <input
-          placeholder="Search by title..."
-          className="px-4 py-3 rounded-2xl border border-slate-200 w-full md:w-80"
+          placeholder="Search catalogue..."
+          className="px-4 py-3 rounded-xl border border-[#e6dcc8] bg-[#fbf7ee]"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
         />
@@ -133,10 +123,10 @@ export default function BooksPage() {
             <button
               key={cat}
               onClick={() => setCategory(cat)}
-              className={`px-4 py-2 rounded-xl border ${
+              className={`px-4 py-2 rounded-full border text-sm tracking-wide ${
                 category === cat
-                  ? 'bg-amber-500 text-white'
-                  : 'bg-white'
+                  ? 'bg-[#c89b3c] text-white'
+                  : 'bg-[#fbf7ee]'
               }`}
             >
               {cat}
@@ -145,62 +135,79 @@ export default function BooksPage() {
         </div>
       </div>
 
+
       {/* BOOK GRID */}
-      <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+      <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-10 max-w-6xl mx-auto">
 
         {filtered.map(book => (
 
           <motion.div
             key={book.id}
-            whileHover={{ y: -5 }}
-            className="bg-white rounded-3xl shadow-lg border border-amber-100 overflow-hidden"
+            whileHover={{ y: -4 }}
+            className="bg-[#fbf7ee] border border-[#e6dcc8] rounded-2xl overflow-hidden"
           >
 
-            <div className="relative h-60">
-              <Image src={book.image} alt={book.title} fill className="object-cover" />
-            </div>
+            <div className="relative h-64 bg-[#f3ead7] flex items-center justify-center p-4">
+  <Image
+    src={book.image}
+    alt={book.title}
+    width={300}
+    height={400}
+    className="object-contain h-full w-auto"
+  />
+</div>
+
+
             {book.video && (
-  <video
-    controls
-    className="w-full rounded-xl mt-3"
-  >
-    <source src={book.video} type="video/mp4" />
-  </video>
-)}
+              <div className="px-4 pt-4">
+                <div className="text-[11px] tracking-widest border border-amber-700 text-amber-900 inline-block px-3 py-1 rounded-full mb-2">
+                  ✓ REAL CONDITION VIDEO VERIFIED
+                </div>
+                <video
+                    controls
+                    preload="metadata"
+                    className="w-full rounded-lg"
+                >
+                    <source src={book.video} type="video/mp4" />
+                </video>
 
+              </div>
+            )}
 
-            <div className="p-6 space-y-3">
+            <div className="p-6 space-y-4">
 
-              <h3 className="font-serif text-lg text-slate-900">
+              {/* RARITY */}
+              <div className={`text-[11px] tracking-widest px-3 py-1 rounded-full border inline-block ${rarityStyle(book.rarity)}`}>
+                {rarityLabel(book.rarity)}
+              </div>
+
+              <h3 className="text-xl text-[#2f2a24]" style={{ fontFamily: "serif" }}>
                 {book.title}
               </h3>
 
-              <p className="text-sm text-slate-600">
+              <p className="text-sm text-[#6b6257]">
                 {book.author}
               </p>
 
-              <span className="text-xs px-3 py-1 bg-amber-100 rounded-full">
-                {book.condition}
-              </span>
+              <div className="text-xs tracking-widest text-[#6b6257]">
+                CONDITION · {book.condition}
+              </div>
 
-              <span className="text-xs px-3 py-1 bg-purple-100 rounded-full">
-  Rarity R{book.rarity}
-
-
-</span>
-
-
-              <p className="text-sm text-slate-700">
+              {/* SCHOLAR NOTE */}
+              <div className="border-l-2 border-[#e6dcc8] pl-4 italic text-[#6b6257] text-sm">
+                <div className="text-xs uppercase tracking-widest mb-1">
+                  Reader’s Study Note
+                </div>
                 {book.note}
-              </p>
+              </div>
 
-              <div className="flex items-center gap-3 pt-2">
-                <span className="text-xl font-semibold text-slate-900">
+              {/* PRICE */}
+              <div className="flex items-center gap-3">
+                <span className="text-2xl text-[#2f2a24] font-semibold">
                   ₹{book.price}
                 </span>
-
                 {book.originalPrice && (
-                  <span className="line-through text-slate-400">
+                  <span className="line-through text-[#a59b8e]">
                     ₹{book.originalPrice}
                   </span>
                 )}
@@ -209,86 +216,50 @@ export default function BooksPage() {
               <a
                 href={`https://wa.me/919540964715?text=I want to buy ${book.title}`}
                 target="_blank"
-                className="block text-center mt-4 bg-gradient-to-r from-emerald-500 to-teal-500 text-white py-3 rounded-xl font-medium"
-              >
-                Order on WhatsApp
+                className="block text-center mt-3 bg-[#2f2a24] text-white py-3 rounded-xl tracking-wide">
+                Reserve This Copy
               </a>
 
             </div>
           </motion.div>
-
         ))}
 
       </div>
 
-      {/* RARITY EXPLANATION */}
-<section className="text-center max-w-2xl mx-auto">
-  <p className="text-sm text-slate-500">
-    Rarity reflects availability in academic circulation.
-    Higher score indicates harder-to-find editions, limited prints,
-    or books with significant scholarly value.
-  </p>
-</section>
 
+      {/* COMMUNITY */}
+      <div className="grid md:grid-cols-2 gap-10 max-w-5xl mx-auto pt-6">
 
-{/* COMMUNITY ACTIONS */}
-<div className="grid md:grid-cols-2 gap-8 max-w-5xl mx-auto">
+        <div className="bg-[#fbf7ee] border border-[#e6dcc8] rounded-2xl p-8 text-center space-y-4">
+          <h2 className="text-2xl" style={{ fontFamily: "serif" }}>
+            Request a Book
+          </h2>
+          <p className="text-[#6b6257]">
+            Tell us what you are searching for.
+            We actively source books based on reader demand.
+          </p>
+          <a href="https://docs.google.com/forms/d/1rcp9smLef7JKdLZ5NikosndXGnrgsSizWuMvSFlKp9w/edit"
+            target="_blank"
+            className="inline-block bg-[#c89b3c] text-white px-6 py-3 rounded-xl">
+            Submit Request
+          </a>
+        </div>
 
-  {/* REQUEST BOOK */}
-  <motion.section
-    initial={{ opacity: 0, y: 20 }}
-    whileInView={{ opacity: 1, y: 0 }}
-    viewport={{ once: true }}
-    className="bg-white/90 backdrop-blur-2xl rounded-4xl p-8 shadow-xl border border-amber-100 text-center space-y-4"
-  >
-    <h2 className="font-serif text-2xl text-slate-900">
-      Request a Book
-    </h2>
+        <div className="bg-[#fbf7ee] border border-[#e6dcc8] rounded-2xl p-8 text-center space-y-4">
+          <h2 className="text-2xl" style={{ fontFamily: "serif" }}>
+            Donate or Sell Books
+          </h2>
+          <p className="text-[#6b6257]">
+            Give your academic books a second intellectual life.
+          </p>
+          <a href="https://docs.google.com/forms/d/1IUbG1dcZ4BSLEiKShaV8TIowPHavPhbVJFgZ-zKQSjI/edit"
+            target="_blank"
+            className="inline-block bg-[#2f2a24] text-white px-6 py-3 rounded-xl">
+            Offer Books
+          </a>
+        </div>
 
-    <p className="text-slate-600">
-      Searching for a specific academic title?  
-      Tell us what you need — we actively source books
-      based on reader demand.
-    </p>
-
-    <a
-      href="https://docs.google.com/forms/d/1rcp9smLef7JKdLZ5NikosndXGnrgsSizWuMvSFlKp9w/edit"
-      target="_blank"
-      className="inline-block mt-4 px-6 py-3 bg-gradient-to-r from-indigo-400 to-indigo-400 text-white rounded-2xl font-medium shadow-lg hover:shadow-xl transition"
-    >
-      Submit Book Request
-    </a>
-  </motion.section>
-
-
-  {/* DONATE / SELL */}
-  <motion.section
-    initial={{ opacity: 0, y: 20 }}
-    whileInView={{ opacity: 1, y: 0 }}
-    viewport={{ once: true }}
-    className="bg-white/90 backdrop-blur-2xl rounded-4xl p-8 shadow-xl border border-amber-100 text-center space-y-4"
-  >
-    <h2 className="font-serif text-2xl text-slate-900">
-      Donate or Sell Books
-    </h2>
-
-    <p className="text-slate-600">
-      Give your academic books a second life.  
-      We accept donations, refurbish them and put them for sale.  We also purchase quality titles
-      for redistribution to serious learners.
-    </p>
-
-    <a
-      href="https://docs.google.com/forms/d/1IUbG1dcZ4BSLEiKShaV8TIowPHavPhbVJFgZ-zKQSjI/edit"
-      target="_blank"
-      className="inline-block mt-4 px-6 py-3 bg-gradient-to-r from-indigo-400 to-indigo-400 text-white rounded-2xl font-medium shadow-lg hover:shadow-xl transition"
-    >
-      Offer Your Books
-    </a>
-  </motion.section>
-
-</div>
-
+      </div>
 
     </div>
   );
