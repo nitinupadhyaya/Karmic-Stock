@@ -122,14 +122,6 @@ const testimonials = [
 
   {
     text:
-      'Thank you for the wonderful work you are doing at The Relationships Lab. In today’s fast-paced world, guidance around relationships and emotional clarity is truly the need of the hour, and your initiative addresses this with empathy and professionalism. Your approach creates a safe space for reflection, healing, and growth, helping people navigate emotional ambiguity with confidence. Wishing you continued success in making a meaningful difference in many lives. Truly, you only live once—and work like yours helps make that journey more mindful and worthwhile.',
-    name: 'Mr. Sanjay Raina',
-    location: 'New Delhi, India',
-    role: 'Award-Winning Filmmaker & Storyteller,(Honorary Doctorate in Cinema & Television)',
-    img: '/testimonials/SanjayRaina.jpeg',
-  },
-  {
-    text:
       'The Relationships Lab effectively uses simple application of trusted techniques to resolve  complex issues. I especially like the set up of the 7-day programs. When one is experiencing a pre- or active mental health issue, taking small steps in set increments is less stressful on the mind as it creates new habits. The Relationship Lab has multiple ways to interact. Choose the way that feels the most comfortable for you.',
     name: 'Dr. Michelle Mras',
     location: 'Denver, USA',

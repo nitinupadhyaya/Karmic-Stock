@@ -703,6 +703,27 @@ export type Database = {
         }
         Relationships: []
       }
+      suhag_users: {
+        Row: {
+          created_at: string | null
+          id: string
+          kundli: Json
+          updated_at: string | null
+        }
+        Insert: {
+          created_at?: string | null
+          id: string
+          kundli: Json
+          updated_at?: string | null
+        }
+        Update: {
+          created_at?: string | null
+          id?: string
+          kundli?: Json
+          updated_at?: string | null
+        }
+        Relationships: []
+      }
       user_archetypes: {
         Row: {
           archetype_id: string
