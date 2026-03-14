@@ -12,7 +12,7 @@ import { ArrowRight } from 'lucide-react';
 import GroundedReflectionEntry from '@/components/GroundedReflectionEntry';
 import TriggerTeaser from '@/components/TriggerTeaser';
 import RelationshipInsight from '@/components/RelationshipInsight';
-
+import ArgumentTriggerExplorer from '@/components/ArgumentTriggerExplorer';
 
 interface PillarProps {
   title: string;
@@ -445,13 +445,14 @@ export default function Home() {
 
   <Reveal>
     <div className="mt-16">
-      <GroundedReflectionEntry />
+      {/*<GroundedReflectionEntry />*/}
+      <ArgumentTriggerExplorer />
       {/* <TriggerTeaser /> */}  
     </div>
   </Reveal>
 </section>
 
-{/* TRANSITION PAUSE */}
+{/* TRANSITION PAUSE 
 <section className="relative py-24">
   <div className="mx-auto h-px w-1/3
                   bg-gradient-to-r
@@ -459,6 +460,73 @@ export default function Home() {
                   via-slate-200
                   to-transparent" />
 </section>
+*/}
+
+<motion.div
+            initial={{ width: 0 }}
+            animate={{ width: '160px' }}
+            transition={{ duration: 1, delay: 0.8 }}
+            className="h-[2px] mx-auto mt-6 bg-gradient-to-r from-transparent via-amber-500 to-transparent"
+          />
+
+          {/* Situation badges directly under hero copy */}
+          <motion.div
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 1.3, duration: 0.5 }}
+            className="mt-6 flex flex-wrap justify-center gap-3 text-l"
+          >
+            {/*
+            <span className="px-3 py-1 rounded-full bg-rose-50 text-rose-700 border border-rose-100">
+              Going through heartbreak or tough inter-personal relationships?
+            </span>
+            <span className="px-3 py-1 rounded-full bg-amber-50 text-amber-800 border border-amber-100">
+              Are you dealing with a toxic boss or marital discord?
+            </span>
+            <span className="px-3 py-1 rounded-full bg-slate-50 text-slate-700 border border-slate-200">
+              Struggling with existential questions- you only live once vs Dharma?
+            </span>
+           */}
+            <span className="px-3 py-1 rounded-full bg-amber-50 text-amber-800 border border-amber-100">
+              When arguments escalate, most of us lose awareness in the moment. The Argument Lab helps you practice staying calm before the conflict spirals.
+            </span>
+             
+          </motion.div>
+
+<Reveal>
+<section className="max-w-5xl mx-auto px-6 py-20 text-center">
+
+<p className="text-xs font-semibold tracking-widest uppercase text-amber-600 mb-2">
+Interactive Practice
+</p>
+
+<h3 className="font-serif text-3xl text-slate-900 mb-4">
+Argument Lab: Learning to Pause Escalation
+</h3>
+
+<p className="text-slate-600 max-w-2xl mx-auto mb-8">
+Many arguments escalate not because of the issue itself,
+but because we lose awareness in the moment.
+In the Argument Lab we simulate common conflicts
+and practice techniques to pause escalation,
+recognise emotional triggers,
+and respond with clarity.
+</p>
+
+<Link
+  href="/argument-lab"
+  className="inline-flex items-center px-6 py-4 rounded-2xl
+  bg-gradient-to-r from-amber-500 to-orange-500
+  text-white font-semibold hover:shadow-lg transition"
+>
+  Book a Live Practice Session
+  <ArrowRight className="ml-2 w-5 h-5" />
+</Link>
+
+</section>
+</Reveal>
+ 
+
 
           {/* CLARITY DIVIDER */}
           <motion.div
@@ -480,8 +548,31 @@ grounded, practical, and structured for self-healing.
 
           </motion.p>
 
-           <section className="relative">
-  {/* soft divider */}
+          {/* HERO ACTIONS 
+<motion.div
+  initial={{ opacity: 0, y: 10 }}
+  animate={{ opacity: 1, y: 0 }}
+  transition={{ delay: 1.2, duration: 0.6 }}
+  className="mt-10 flex flex-col sm:flex-row gap-4 justify-center"
+>
+  <Link
+    href="/prescription/preview"
+    className="px-6 py-4 rounded-2xl bg-gradient-to-r from-rose-500 to-pink-500 text-white font-semibold shadow hover:shadow-lg transition"
+  >
+    Start Emotional Reset
+  </Link>
+
+  <Link
+    href="/argument-lab"
+    className="px-6 py-4 rounded-2xl border border-amber-300 text-amber-700 font-semibold hover:bg-amber-50 transition"
+  >
+    Argument Lab: Learn to Pause Escalation
+  </Link>
+</motion.div>
+*/}
+
+{/*
+<section className="relative">
   <div className="mx-auto h-px w-3/4
                   bg-gradient-to-r
                   from-transparent
@@ -500,31 +591,7 @@ grounded, practical, and structured for self-healing.
     </div>
   </Reveal>
 </section>
-
- <motion.div
-            initial={{ width: 0 }}
-            animate={{ width: '160px' }}
-            transition={{ duration: 1, delay: 0.8 }}
-            className="h-[2px] mx-auto mt-6 bg-gradient-to-r from-transparent via-amber-500 to-transparent"
-          />
-
-          {/* Situation badges directly under hero copy */}
-          <motion.div
-            initial={{ opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 1.3, duration: 0.5 }}
-            className="mt-6 flex flex-wrap justify-center gap-3 text-l"
-          >
-            <span className="px-3 py-1 rounded-full bg-rose-50 text-rose-700 border border-rose-100">
-              Going through heartbreak or tough inter-personal relationships?
-            </span>
-            <span className="px-3 py-1 rounded-full bg-amber-50 text-amber-800 border border-amber-100">
-              Are you dealing with a toxic boss or marital discord?
-            </span>
-            <span className="px-3 py-1 rounded-full bg-slate-50 text-slate-700 border border-slate-200">
-              Struggling with existential questions- you only live once vs Dharma?
-            </span>
-          </motion.div>
+*/}
 
  
  <motion.div
@@ -535,7 +602,7 @@ grounded, practical, and structured for self-healing.
           />
 
  <h3 className="text-center text-sm font-semibold tracking-widest uppercase text-slate-500 mb-6">
-            Explore some of our self-paced no contact modules
+            Or explore some of our self-paced no contact modules
           </h3>
 
 
@@ -724,7 +791,7 @@ grounded, practical, and structured for self-healing.
 
 
 
-            {/* Counselling mini card */}
+           {/* Counselling mini card */}
             <Link
               href="/counselling"
               className="min-w-[280px] max-w-[320px] flex-shrink-0
@@ -755,7 +822,7 @@ grounded, practical, and structured for self-healing.
                 <ArrowRight className="ml-2 w-5 h-5" />
               </span>
             </Link>
-
+ 
 
             
             
