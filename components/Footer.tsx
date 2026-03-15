@@ -18,7 +18,7 @@ export default function Footer() {
                      <Link href="/" className="block hover:text-amber-500 transition-colors font-medium">The Relationships Lab </Link>
                   </h2>
                   <p className="text-lg text-slate-600 dark:text-slate-300 max-w-md leading-relaxed">
-                    Science and Ancient Wisdom backed relationship recovery. Track urges, build habits, heal emotions.
+                    Science and Ancient Wisdom backed relationship recovery. Resolve conflicts, build habits, heal emotions.
                   </p>
                   <p className="text-base font-medium text-slate-700 dark:text-slate-300 flex items-center gap-2">
   <MessageCircle className="w-5 h-5 text-emerald-500 hover:text-emerald-600 transition-colors" />
