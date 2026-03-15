@@ -4,6 +4,7 @@ import {
 } from "lucide-react";
 //import {PhoneIcon} from '@heroicons/react/24/outline';
 import { MessageCircle } from 'lucide-react'; // WhatsApp icon equivalent
+import { Instagram } from "lucide-react";
 import Image from "next/image";
 
 export default function Footer() {
@@ -53,9 +54,19 @@ export default function Footer() {
                   <Link href="https://www.youtube.com/@TheRelationshipsLabs" className="group p-4 rounded-2xl bg-slate-100/50 dark:bg-slate-800/50 hover:bg-amber-100 hover:dark:bg-amber-900/30 backdrop-blur-sm shadow-lg hover:shadow-xl transition-all duration-500 hover:scale-110" target="_blank" rel="noopener noreferrer">
                     <Youtube className="w-7 h-7 text-slate-600 dark:text-slate-300 group-hover:text-amber-500" />
                   </Link>
+                  {/*
                   <Link href="https://www.linkedin.com/company/therelationshipslab/" className="group p-4 rounded-2xl bg-slate-100/50 dark:bg-slate-800/50 hover:bg-amber-100 hover:dark:bg-amber-900/30 backdrop-blur-sm shadow-lg hover:shadow-xl transition-all duration-500 hover:scale-110" target="_blank" rel="noopener noreferrer">
                     <Linkedin className="w-7 h-7 text-slate-600 dark:text-slate-300 group-hover:text-amber-500" />
                   </Link>
+                  */}
+                  <Link 
+  href="https://www.instagram.com/therelationshipslab/" 
+  className="group p-4 rounded-2xl bg-slate-100/50 dark:bg-slate-800/50 hover:bg-amber-100 hover:dark:bg-amber-900/30 backdrop-blur-sm shadow-lg hover:shadow-xl transition-all duration-500 hover:scale-110" 
+  target="_blank" 
+  rel="noopener noreferrer"
+>
+  <Instagram className="w-7 h-7 text-slate-600 dark:text-slate-300 group-hover:text-amber-500" />
+</Link>
                   <Link href="https://www.facebook.com/TheRelationshipsLab" className="group p-4 rounded-2xl bg-slate-100/50 dark:bg-slate-800/50 hover:bg-amber-100 hover:dark:bg-amber-900/30 backdrop-blur-sm shadow-lg hover:shadow-xl transition-all duration-500 hover:scale-110" target="_blank" rel="noopener noreferrer">
                     <Facebook className="w-7 h-7 text-slate-600 dark:text-slate-300 group-hover:text-amber-500" />
                   </Link>
