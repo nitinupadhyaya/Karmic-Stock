@@ -14,36 +14,6 @@ export type Database = {
   }
   public: {
     Tables: {
-      activities: {
-        Row: {
-          analysis: string | null
-          created_at: string | null
-          id: number
-          task_type: string | null
-          title: string | null
-          url: string | null
-          user_id: string | null
-        }
-        Insert: {
-          analysis?: string | null
-          created_at?: string | null
-          id?: number
-          task_type?: string | null
-          title?: string | null
-          url?: string | null
-          user_id?: string | null
-        }
-        Update: {
-          analysis?: string | null
-          created_at?: string | null
-          id?: number
-          task_type?: string | null
-          title?: string | null
-          url?: string | null
-          user_id?: string | null
-        }
-        Relationships: []
-      }
       blog_categories: {
         Row: {
           blog_id: string
@@ -265,101 +235,6 @@ export type Database = {
         }
         Relationships: []
       }
-      daily_checkins: {
-        Row: {
-          created_at: string | null
-          day_number: number
-          id: string
-          mood_score: number | null
-          program_code: string
-          sleep_quality: number | null
-          small_win: string | null
-          submitted_at: string | null
-          trigger_summary: string | null
-          urge_to_contact: number | null
-          user_id: string | null
-          week: number
-        }
-        Insert: {
-          created_at?: string | null
-          day_number: number
-          id?: string
-          mood_score?: number | null
-          program_code?: string
-          sleep_quality?: number | null
-          small_win?: string | null
-          submitted_at?: string | null
-          trigger_summary?: string | null
-          urge_to_contact?: number | null
-          user_id?: string | null
-          week: number
-        }
-        Update: {
-          created_at?: string | null
-          day_number?: number
-          id?: string
-          mood_score?: number | null
-          program_code?: string
-          sleep_quality?: number | null
-          small_win?: string | null
-          submitted_at?: string | null
-          trigger_summary?: string | null
-          urge_to_contact?: number | null
-          user_id?: string | null
-          week?: number
-        }
-        Relationships: []
-      }
-      daily_insights: {
-        Row: {
-          actionable_step: string
-          checkin_id: string | null
-          created_at: string
-          day_number: number
-          encouragement: string
-          gita_insight: string
-          id: string
-          program_code: string
-          psychology_nudge: string
-          user_id: string | null
-          week: number
-        }
-        Insert: {
-          actionable_step: string
-          checkin_id?: string | null
-          created_at?: string
-          day_number: number
-          encouragement: string
-          gita_insight: string
-          id?: string
-          program_code?: string
-          psychology_nudge: string
-          user_id?: string | null
-          week: number
-        }
-        Update: {
-          actionable_step?: string
-          checkin_id?: string | null
-          created_at?: string
-          day_number?: number
-          encouragement?: string
-          gita_insight?: string
-          id?: string
-          program_code?: string
-          psychology_nudge?: string
-          user_id?: string | null
-          week?: number
-        }
-        Relationships: [
-          {
-            foreignKeyName: "daily_insights_checkin_id_fkey"
-            columns: ["checkin_id"]
-            isOneToOne: false
-            referencedRelation: "daily_checkins"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
       download_events: {
         Row: {
           access_mode: string | null
@@ -459,400 +334,60 @@ export type Database = {
         }
         Relationships: []
       }
-      manifestation_tracker: {
+      reflection_sessions: {
         Row: {
-          action_alignment: number | null
+          audio_url: string | null
+          completed: boolean | null
           created_at: string | null
+          duration_seconds: number | null
+          emotional_state: string | null
+          followup_method: string | null
+          followup_opt_in: boolean | null
           id: string
-          insights: string | null
-          sankalpa_id: string | null
-          speech_alignment: number | null
-          thought_alignment: number | null
-          unexpected_outcomes: string | null
-          updated_at: string | null
-          user_id: string | null
-          week_start: string
-        }
-        Insert: {
-          action_alignment?: number | null
-          created_at?: string | null
-          id?: string
-          insights?: string | null
-          sankalpa_id?: string | null
-          speech_alignment?: number | null
-          thought_alignment?: number | null
-          unexpected_outcomes?: string | null
-          updated_at?: string | null
-          user_id?: string | null
-          week_start: string
-        }
-        Update: {
-          action_alignment?: number | null
-          created_at?: string | null
-          id?: string
-          insights?: string | null
-          sankalpa_id?: string | null
-          speech_alignment?: number | null
-          thought_alignment?: number | null
-          unexpected_outcomes?: string | null
-          updated_at?: string | null
-          user_id?: string | null
-          week_start?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "manifestation_tracker_sankalpa_id_fkey"
-            columns: ["sankalpa_id"]
-            isOneToOne: false
-            referencedRelation: "sankalpa_boards"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      program_enrollments: {
-        Row: {
-          current_week: number | null
-          id: string
-          is_active: boolean | null
-          paid_upgrade: boolean | null
-          pricing_tier: string | null
-          program_code: string
-          razorpay_payment_id: string | null
-          started_at: string | null
-          trial_completed: boolean | null
-          trial_started_at: string | null
-          user_id: string | null
-        }
-        Insert: {
-          current_week?: number | null
-          id?: string
-          is_active?: boolean | null
-          paid_upgrade?: boolean | null
-          pricing_tier?: string | null
-          program_code?: string
-          razorpay_payment_id?: string | null
-          started_at?: string | null
-          trial_completed?: boolean | null
-          trial_started_at?: string | null
-          user_id?: string | null
-        }
-        Update: {
-          current_week?: number | null
-          id?: string
-          is_active?: boolean | null
-          paid_upgrade?: boolean | null
-          pricing_tier?: string | null
-          program_code?: string
-          razorpay_payment_id?: string | null
-          started_at?: string | null
-          trial_completed?: boolean | null
-          trial_started_at?: string | null
-          user_id?: string | null
-        }
-        Relationships: []
-      }
-      reflections: {
-        Row: {
-          content: string | null
-          created_at: string | null
-          day_number: number | null
-          id: string
-          program_code: string
+          reflection: Json | null
+          session_type: string | null
+          status: string | null
           title: string | null
-          user_id: string | null
-          week: number
-        }
-        Insert: {
-          content?: string | null
-          created_at?: string | null
-          day_number?: number | null
-          id?: string
-          program_code?: string
-          title?: string | null
-          user_id?: string | null
-          week: number
-        }
-        Update: {
-          content?: string | null
-          created_at?: string | null
-          day_number?: number | null
-          id?: string
-          program_code?: string
-          title?: string | null
-          user_id?: string | null
-          week?: number
-        }
-        Relationships: []
-      }
-      sankalpa_boards: {
-        Row: {
-          action_karma: string | null
-          ai_reflection: string | null
-          created_at: string | null
-          id: string
-          sankalpa_text: string | null
-          speech_karma: string | null
-          thought_karma: string | null
+          transcript: string | null
           updated_at: string | null
-          user_id: string
-          vision_text: string | null
-        }
-        Insert: {
-          action_karma?: string | null
-          ai_reflection?: string | null
-          created_at?: string | null
-          id?: string
-          sankalpa_text?: string | null
-          speech_karma?: string | null
-          thought_karma?: string | null
-          updated_at?: string | null
-          user_id: string
-          vision_text?: string | null
-        }
-        Update: {
-          action_karma?: string | null
-          ai_reflection?: string | null
-          created_at?: string | null
-          id?: string
-          sankalpa_text?: string | null
-          speech_karma?: string | null
-          thought_karma?: string | null
-          updated_at?: string | null
-          user_id?: string
-          vision_text?: string | null
-        }
-        Relationships: []
-      }
-      sankalpa_tracking: {
-        Row: {
-          action_entry: string | null
-          created_at: string
-          date: string
-          id: string
-          reflection: string | null
-          sankalpa_id: string
-          speech_entry: string | null
-          thought_entry: string | null
-          updated_at: string
-        }
-        Insert: {
-          action_entry?: string | null
-          created_at?: string
-          date?: string
-          id?: string
-          reflection?: string | null
-          sankalpa_id: string
-          speech_entry?: string | null
-          thought_entry?: string | null
-          updated_at?: string
-        }
-        Update: {
-          action_entry?: string | null
-          created_at?: string
-          date?: string
-          id?: string
-          reflection?: string | null
-          sankalpa_id?: string
-          speech_entry?: string | null
-          thought_entry?: string | null
-          updated_at?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "sankalpa_tracking_sankalpa_id_fkey"
-            columns: ["sankalpa_id"]
-            isOneToOne: false
-            referencedRelation: "sankalpas"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      sankalpas: {
-        Row: {
-          created_at: string
-          duration: number
-          id: string
-          name: string
-          sankalpa: string
-          start_date: string
-          status: string
-          updated_at: string
-          user_id: string
-        }
-        Insert: {
-          created_at?: string
-          duration: number
-          id?: string
-          name: string
-          sankalpa: string
-          start_date?: string
-          status?: string
-          updated_at?: string
-          user_id: string
-        }
-        Update: {
-          created_at?: string
-          duration?: number
-          id?: string
-          name?: string
-          sankalpa?: string
-          start_date?: string
-          status?: string
-          updated_at?: string
-          user_id?: string
-        }
-        Relationships: []
-      }
-      suhag_users: {
-        Row: {
-          created_at: string | null
-          id: string
-          kundli: Json
-          updated_at: string | null
-        }
-        Insert: {
-          created_at?: string | null
-          id: string
-          kundli: Json
-          updated_at?: string | null
-        }
-        Update: {
-          created_at?: string | null
-          id?: string
-          kundli?: Json
-          updated_at?: string | null
-        }
-        Relationships: []
-      }
-      user_archetypes: {
-        Row: {
-          archetype_id: string
-          created_at: string | null
-          user_id: string
-        }
-        Insert: {
-          archetype_id: string
-          created_at?: string | null
-          user_id: string
-        }
-        Update: {
-          archetype_id?: string
-          created_at?: string | null
-          user_id?: string
-        }
-        Relationships: []
-      }
-      user_consents: {
-        Row: {
-          accepted_at: string | null
-          consent_version: string
-          created_at: string | null
-          full_name: string
-          id: string
-          ip_address: string | null
-          place: string | null
           user_id: string | null
+          user_intention: string | null
         }
         Insert: {
-          accepted_at?: string | null
-          consent_version: string
+          audio_url?: string | null
+          completed?: boolean | null
           created_at?: string | null
-          full_name: string
+          duration_seconds?: number | null
+          emotional_state?: string | null
+          followup_method?: string | null
+          followup_opt_in?: boolean | null
           id?: string
-          ip_address?: string | null
-          place?: string | null
+          reflection?: Json | null
+          session_type?: string | null
+          status?: string | null
+          title?: string | null
+          transcript?: string | null
+          updated_at?: string | null
           user_id?: string | null
+          user_intention?: string | null
         }
         Update: {
-          accepted_at?: string | null
-          consent_version?: string
+          audio_url?: string | null
+          completed?: boolean | null
           created_at?: string | null
-          full_name?: string
+          duration_seconds?: number | null
+          emotional_state?: string | null
+          followup_method?: string | null
+          followup_opt_in?: boolean | null
           id?: string
-          ip_address?: string | null
-          place?: string | null
+          reflection?: Json | null
+          session_type?: string | null
+          status?: string | null
+          title?: string | null
+          transcript?: string | null
+          updated_at?: string | null
           user_id?: string | null
-        }
-        Relationships: []
-      }
-      user_growth_plans: {
-        Row: {
-          archetype_id: string | null
-          created_at: string | null
-          id: string
-          plan: Json
-          problem_area_id: string | null
-          progress: Json | null
-          user_id: string | null
-        }
-        Insert: {
-          archetype_id?: string | null
-          created_at?: string | null
-          id?: string
-          plan: Json
-          problem_area_id?: string | null
-          progress?: Json | null
-          user_id?: string | null
-        }
-        Update: {
-          archetype_id?: string | null
-          created_at?: string | null
-          id?: string
-          plan?: Json
-          problem_area_id?: string | null
-          progress?: Json | null
-          user_id?: string | null
-        }
-        Relationships: []
-      }
-      user_problem_areas: {
-        Row: {
-          created_at: string | null
-          id: string
-          notes: string | null
-          problem_area_id: string | null
-          user_id: string | null
-        }
-        Insert: {
-          created_at?: string | null
-          id?: string
-          notes?: string | null
-          problem_area_id?: string | null
-          user_id?: string | null
-        }
-        Update: {
-          created_at?: string | null
-          id?: string
-          notes?: string | null
-          problem_area_id?: string | null
-          user_id?: string | null
-        }
-        Relationships: []
-      }
-      user_progress: {
-        Row: {
-          current_day: number
-          current_week: number
-          id: string
-          program_code: string
-          updated_at: string
-          user_id: string
-        }
-        Insert: {
-          current_day?: number
-          current_week?: number
-          id?: string
-          program_code?: string
-          updated_at?: string
-          user_id: string
-        }
-        Update: {
-          current_day?: number
-          current_week?: number
-          id?: string
-          program_code?: string
-          updated_at?: string
-          user_id?: string
+          user_intention?: string | null
         }
         Relationships: []
       }
@@ -883,83 +418,6 @@ export type Database = {
           id?: string
           user_id?: string | null
           verse_id?: string | null
-        }
-        Relationships: [
-          {
-            foreignKeyName: "user_sessions_verse_id_fkey"
-            columns: ["verse_id"]
-            isOneToOne: false
-            referencedRelation: "verses"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      verses: {
-        Row: {
-          audio_url: string | null
-          created_at: string | null
-          id: string
-          meaning: string | null
-          original_verse: string | null
-          source: string | null
-          text: string
-        }
-        Insert: {
-          audio_url?: string | null
-          created_at?: string | null
-          id?: string
-          meaning?: string | null
-          original_verse?: string | null
-          source?: string | null
-          text: string
-        }
-        Update: {
-          audio_url?: string | null
-          created_at?: string | null
-          id?: string
-          meaning?: string | null
-          original_verse?: string | null
-          source?: string | null
-          text?: string
-        }
-        Relationships: []
-      }
-      weekly_progress: {
-        Row: {
-          avg_mood: number | null
-          checkins_completed: number | null
-          created_at: string | null
-          id: string
-          min_required_checkins: number | null
-          program_code: string
-          stage: string | null
-          updated_at: string | null
-          user_id: string | null
-          week: number
-        }
-        Insert: {
-          avg_mood?: number | null
-          checkins_completed?: number | null
-          created_at?: string | null
-          id?: string
-          min_required_checkins?: number | null
-          program_code?: string
-          stage?: string | null
-          updated_at?: string | null
-          user_id?: string | null
-          week: number
-        }
-        Update: {
-          avg_mood?: number | null
-          checkins_completed?: number | null
-          created_at?: string | null
-          id?: string
-          min_required_checkins?: number | null
-          program_code?: string
-          stage?: string | null
-          updated_at?: string | null
-          user_id?: string | null
-          week?: number
         }
         Relationships: []
       }
