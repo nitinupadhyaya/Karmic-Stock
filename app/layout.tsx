@@ -22,7 +22,7 @@ const playfair = Playfair_Display({
 
 export const metadata = {
   title: {
-    default: 'The Relationships Lab – Emotional clarity & communication support',
+    default: 'The Relationshipsss Lab – Emotional clarity & communication support',
     template: '%s | The Relationships Lab',
   },
   description:
@@ -50,6 +50,9 @@ export const metadata = {
     ],
     type: 'website',
   },
+  icons: {
+    icon: '/images/icon.png',
+  },
 };
 
 
@@ -62,7 +65,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     >
        
 
-      <body className="font-sans antialiased bg-gradient-to-br from-amber-50 via-white to-rose-50/50 dark:from-slate-900 dark:to-slate-800 min-h-screen">
+      <body className="font-sans antialiased bg-[#FBF8F0] text-neutral-800 min-h-screen">  
         <ThemeProvider attribute="class" defaultTheme="light" enableSystem>
           <Header />
           <main className="pt-[80px] pb-24">

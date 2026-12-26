@@ -1,5 +1,6 @@
 
 import Link from "next/link";
+import Image from "next/image";
 import RelationshipsStory from "@/components/RelationshipsStory";
 import FeaturedSection from "@/components/FeaturedSection";
 
@@ -34,12 +35,9 @@ export default function Home() {
   return (
     <main className="bg-[#FBF8F0] pt-32 text-neutral-800">
 
-      
-      
       {/* Hero */}
       <section className="mx-auto max-w-5xl px-8 pb-20 pt-16 md:pb-28 md:pt-20">
 
-        {/* Animated Brand Name */}
         <div className="mb-14 md:mb-20">
           <p className="animate-brand-fade text-xs tracking-[0.3em] text-[#77775E]">
             सांस · संबंध · संकल्प
@@ -50,22 +48,20 @@ export default function Home() {
               THE
             </span>
 
-            <span className="animate-brand-word-delay block mt-2 text-4xl tracking-[-0.035em] text-[#77775E] sm:text-5xl md:text-7xl lg:text-8xl">
+            <span className="animate-brand-word-delay mt-2 block text-4xl tracking-[-0.035em] text-[#77775E] sm:text-5xl md:text-7xl lg:text-8xl">
               RELATIONSHIPS
             </span>
 
-            <span className="animate-brand-lab block mt-1 text-4xl tracking-[0.02em] text-[#D98273] sm:text-5xl md:text-7xl lg:text-8xl">
+            <span className="animate-brand-lab mt-1 block text-4xl tracking-[0.02em] text-[#D98273] sm:text-5xl md:text-7xl lg:text-8xl">
               LAB<span className="text-[#A5A88A]">.</span>
             </span>
           </h1>
 
-          {/* Animated underline */}
           <div className="mt-7 h-px w-20 origin-left animate-brand-line bg-[#D98273]" />
         </div>
 
-        {/* Main Message */}
         <div className="max-w-3xl">
-          <h2 className="font-serif text-4xl leading-tight text-neutral-900 md:text-6xl">
+          <h2 className="font-serif text-4xl leading-tight text-[#77775E] md:text-6xl">
             Breathe. Relate. Act.
           </h2>
 
@@ -80,14 +76,14 @@ export default function Home() {
           <div className="mt-10 flex flex-wrap gap-3">
             <Link
               href="/counselling"
-              className="rounded-full bg-emerald-700 px-7 py-3.5 text-sm font-medium text-white transition hover:bg-emerald-800"
+              className="rounded-full bg-[#77775E] px-7 py-3.5 text-sm font-medium text-white transition hover:bg-[#65664F]"
             >
               Talk to someone
             </Link>
 
             <a
               href="#latest"
-              className="rounded-full border border-emerald-600 px-7 py-3.5 text-sm font-medium text-emerald-700 transition hover:bg-emerald-50"
+              className="rounded-full border border-[#A5A88A] px-7 py-3.5 text-sm font-medium text-[#77775E] transition hover:bg-[#A5A88A]/10"
             >
               Explore our work
             </a>
@@ -95,15 +91,14 @@ export default function Home() {
         </div>
       </section>
 
-
       {/* What we do */}
       <section className="mx-auto max-w-5xl px-8 pb-20">
         <div className="mb-12 max-w-2xl">
-          <p className="text-sm tracking-wide text-emerald-700">
+          <p className="text-sm tracking-wide text-[#A5A88A]">
             WHAT WE DO
           </p>
 
-          <h2 className="mt-4 font-serif text-3xl leading-snug text-neutral-900 md:text-4xl">
+          <h2 className="mt-4 font-serif text-3xl leading-snug text-[#77775E] md:text-4xl">
             Different ways of understanding ourselves and the world.
           </h2>
         </div>
@@ -112,13 +107,13 @@ export default function Home() {
           {pillars.map((p) => (
             <div
               key={p.t}
-              className="border-t border-emerald-600 pt-6"
+              className="border-t border-[#D98273] pt-6"
             >
-              <p className="text-xs tracking-wide text-emerald-700">
+              <p className="text-xs tracking-wide text-[#A5A88A]">
                 {p.eyebrow}
               </p>
 
-              <h3 className="mt-4 font-serif text-2xl text-neutral-900">
+              <h3 className="mt-4 font-serif text-2xl text-[#77775E]">
                 {p.t}
               </h3>
 
@@ -128,7 +123,7 @@ export default function Home() {
 
               <Link
                 href={p.href}
-                className="mt-6 inline-block text-sm font-medium text-emerald-700 hover:underline"
+                className="mt-6 inline-block text-sm font-medium text-[#77775E] transition hover:text-[#D98273]"
               >
                 {p.cta} →
               </Link>
@@ -141,18 +136,19 @@ export default function Home() {
       <section id="latest">
         <FeaturedSection />
       </section>
-
+      
+      
       {/* Relationships story */}
       <RelationshipsStory />
 
-      {/* Our philosophy: interconnected wellbeing */}
+      {/* Our philosophy */}
       <section className="mx-auto max-w-5xl px-8 py-20 md:py-24">
         <div className="max-w-3xl">
-          <p className="text-sm tracking-wide text-emerald-700">
+          <p className="text-sm tracking-wide text-[#A5A88A]">
             A THOUGHT THAT GUIDES US
           </p>
 
-          <h2 className="mt-5 font-serif text-3xl leading-snug text-neutral-900 md:text-5xl">
+          <h2 className="mt-5 font-serif text-3xl leading-snug text-[#77775E] md:text-5xl">
             Wellbeing doesn't happen in isolation.
           </h2>
 
@@ -181,14 +177,14 @@ export default function Home() {
             we think.
           </p>
 
-          <div className="mt-8 border-l-2 border-emerald-600 pl-5">
+          <div className="mt-8 border-l-2 border-[#D98273] pl-5">
             <p className="text-sm font-medium text-neutral-700">
               A little research behind this idea
             </p>
 
             <div className="mt-2 flex flex-wrap gap-x-4 gap-y-2 text-sm">
               <a
-                className="text-emerald-700 underline underline-offset-4"
+                className="text-[#77775E] underline underline-offset-4 hover:text-[#D98273]"
                 href="https://pubmed.ncbi.nlm.nih.gov/36280190/"
                 target="_blank"
                 rel="noopener noreferrer"
@@ -197,7 +193,7 @@ export default function Home() {
               </a>
 
               <a
-                className="text-emerald-700 underline underline-offset-4"
+                className="text-[#77775E] underline underline-offset-4 hover:text-[#D98273]"
                 href="https://www.ucl.ac.uk/news/2019/dec/depression-and-suicide-risk-linked-air-pollution"
                 target="_blank"
                 rel="noopener noreferrer"
@@ -208,10 +204,9 @@ export default function Home() {
           </div>
         </div>
 
-        {/* Gentle disclaimer */}
-        <div className="mt-16 max-w-3xl rounded-2xl bg-[#F2F6F1] px-6 py-6">
+        <div className="mt-16 max-w-3xl rounded-2xl border border-[#A5A88A]/25 bg-[#F4F0E5] px-6 py-6">
           <p className="text-sm leading-7 text-neutral-600">
-            <span className="font-medium text-neutral-800">
+            <span className="font-medium text-[#77775E]">
               A gentle note:
             </span>{" "}
             Our articles, videos and community initiatives are
@@ -230,12 +225,13 @@ export default function Home() {
         id="join"
         className="mx-auto max-w-5xl px-8 pb-24 pt-8"
       >
-        <div className="rounded-3xl bg-[#F2F6F1] px-7 py-14 text-center md:px-16 md:py-20">
-          <p className="text-sm tracking-wide text-emerald-700">
+        <div className="rounded-3xl border border-[#A5A88A]/30 bg-[#F4F0E5] px-7 py-14 text-center md:px-16 md:py-20">
+
+          <p className="text-sm tracking-wide text-[#A5A88A]">
             LET'S CONNECT
           </p>
 
-          <h2 className="mx-auto mt-5 max-w-2xl font-serif text-3xl leading-snug text-neutral-900 md:text-4xl">
+          <h2 className="mx-auto mt-5 max-w-2xl font-serif text-3xl leading-snug text-[#77775E] md:text-4xl">
             There is always room for a conversation.
           </h2>
 
@@ -254,7 +250,7 @@ export default function Home() {
             href={WHATSAPP}
             target="_blank"
             rel="noopener noreferrer"
-            className="mt-8 inline-block rounded-full bg-emerald-700 px-8 py-3.5 text-sm font-medium text-white transition hover:bg-emerald-800"
+            className="mt-8 inline-block rounded-full bg-[#77775E] px-8 py-3.5 text-sm font-medium text-white transition hover:bg-[#65664F]"
           >
             Let's talk
           </a>
