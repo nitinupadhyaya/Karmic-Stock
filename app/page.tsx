@@ -32,29 +32,38 @@ const pillars = [
 
 export default function Home() {
   return (
-    <main className="bg-[#FBFDFC] pt-32 text-neutral-800">
+    <main className="bg-[#FBF8F0] pt-32 text-neutral-800">
 
+      
       
       {/* Hero */}
       <section className="mx-auto max-w-5xl px-8 pb-20 pt-16 md:pb-28 md:pt-20">
 
-        {/* Brand name */}
-        <div className="mb-12 md:mb-16">
-          <p className="text-xs font-medium tracking-[0.3em] text-emerald-700">
+        {/* Animated Brand Name */}
+        <div className="mb-14 md:mb-20">
+          <p className="animate-brand-fade text-xs tracking-[0.3em] text-[#77775E]">
             सांस · संबंध · संकल्प
           </p>
 
-          <h1 className="mt-5 font-serif text-4xl font-medium leading-tight tracking-[0.08em] text-[#294638] sm:text-5xl md:text-6xl lg:text-7xl">
-            THE RELATIONSHIPS
-            <span className="mt-1 block text-emerald-800">
-              LAB<span className="text-[#B69B68]">.</span>
+          <h1 className="mt-5 font-serif font-normal leading-[1.05]">
+            <span className="animate-brand-word block text-3xl tracking-[0.16em] text-[#77775E] sm:text-4xl md:text-5xl">
+              THE
+            </span>
+
+            <span className="animate-brand-word-delay block mt-2 text-4xl tracking-[-0.035em] text-[#77775E] sm:text-5xl md:text-7xl lg:text-8xl">
+              RELATIONSHIPS
+            </span>
+
+            <span className="animate-brand-lab block mt-1 text-4xl tracking-[0.02em] text-[#D98273] sm:text-5xl md:text-7xl lg:text-8xl">
+              LAB<span className="text-[#A5A88A]">.</span>
             </span>
           </h1>
 
-          <div className="mt-7 h-px w-20 bg-[#B69B68]" />
+          {/* Animated underline */}
+          <div className="mt-7 h-px w-20 origin-left animate-brand-line bg-[#D98273]" />
         </div>
 
-        {/* Main message */}
+        {/* Main Message */}
         <div className="max-w-3xl">
           <h2 className="font-serif text-4xl leading-tight text-neutral-900 md:text-6xl">
             Breathe. Relate. Act.

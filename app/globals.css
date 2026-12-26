@@ -192,3 +192,60 @@
   }
 }
 
+
+/* Relationships Lab brand animations */
+
+@keyframes brandFade {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes brandLine {
+  from {
+    transform: scaleX(0);
+    opacity: 0;
+  }
+  to {
+    transform: scaleX(1);
+    opacity: 1;
+  }
+}
+
+.animate-brand-fade {
+  animation: brandFade 1s ease-out both;
+}
+
+.animate-brand-word {
+  animation: brandFade 1.1s ease-out 0.15s both;
+}
+
+.animate-brand-word-delay {
+  animation: brandFade 1.2s ease-out 0.4s both;
+}
+
+.animate-brand-lab {
+  animation: brandFade 1.2s ease-out 0.65s both;
+}
+
+.animate-brand-line {
+  animation: brandLine 1s ease-out 1s both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-brand-fade,
+  .animate-brand-word,
+  .animate-brand-word-delay,
+  .animate-brand-lab,
+  .animate-brand-line {
+    animation: none;
+    opacity: 1;
+    transform: none;
+  }
+}
+
