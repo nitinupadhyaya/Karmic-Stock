@@ -34,40 +34,58 @@ export default function Home() {
   return (
     <main className="bg-[#FBFDFC] pt-32 text-neutral-800">
 
+      
       {/* Hero */}
-      <section className="mx-auto max-w-5xl px-8 py-20 md:py-28">
-        <p className="text-sm tracking-wide text-emerald-700">
-          सांस · संबंध · संकल्प
-        </p>
+      <section className="mx-auto max-w-5xl px-8 pb-20 pt-16 md:pb-28 md:pt-20">
 
-        <h1 className="mt-5 max-w-3xl font-serif text-5xl leading-tight text-neutral-900 md:text-7xl">
-          Breathe. Relate. Act.
-        </h1>
+        {/* Brand name */}
+        <div className="mb-12 md:mb-16">
+          <p className="text-xs font-medium tracking-[0.3em] text-emerald-700">
+            सांस · संबंध · संकल्प
+          </p>
 
-        <p className="mt-8 max-w-2xl text-lg leading-9 text-neutral-600 md:text-xl">
-          The way we relate to ourselves, to one another, and to the
-          world around us shapes the lives we live.
-          <br className="hidden md:block" />
-          {" "}We create spaces for understanding, reflection and
-          meaningful change.
-        </p>
+          <h1 className="mt-5 font-serif text-4xl font-medium leading-tight tracking-[0.08em] text-[#294638] sm:text-5xl md:text-6xl lg:text-7xl">
+            THE RELATIONSHIPS
+            <span className="mt-1 block text-emerald-800">
+              LAB<span className="text-[#B69B68]">.</span>
+            </span>
+          </h1>
 
-        <div className="mt-10 flex flex-wrap gap-3">
-          <Link
-            href="/counselling"
-            className="rounded-full bg-emerald-700 px-7 py-3.5 text-sm font-medium text-white transition hover:bg-emerald-800"
-          >
-            Talk to someone
-          </Link>
+          <div className="mt-7 h-px w-20 bg-[#B69B68]" />
+        </div>
 
-          <a
-            href="#latest"
-            className="rounded-full border border-emerald-600 px-7 py-3.5 text-sm font-medium text-emerald-700 transition hover:bg-emerald-50"
-          >
-            Explore our work
-          </a>
+        {/* Main message */}
+        <div className="max-w-3xl">
+          <h2 className="font-serif text-4xl leading-tight text-neutral-900 md:text-6xl">
+            Breathe. Relate. Act.
+          </h2>
+
+          <p className="mt-7 max-w-2xl text-lg leading-9 text-neutral-600 md:text-xl">
+            The way we relate to ourselves, to one another, and to the
+            world around us shapes the lives we live.
+            <br className="hidden md:block" />
+            {" "}We create spaces for understanding, reflection and
+            meaningful change.
+          </p>
+
+          <div className="mt-10 flex flex-wrap gap-3">
+            <Link
+              href="/counselling"
+              className="rounded-full bg-emerald-700 px-7 py-3.5 text-sm font-medium text-white transition hover:bg-emerald-800"
+            >
+              Talk to someone
+            </Link>
+
+            <a
+              href="#latest"
+              className="rounded-full border border-emerald-600 px-7 py-3.5 text-sm font-medium text-emerald-700 transition hover:bg-emerald-50"
+            >
+              Explore our work
+            </a>
+          </div>
         </div>
       </section>
+
 
       {/* What we do */}
       <section className="mx-auto max-w-5xl px-8 pb-20">
