@@ -1,5 +1,6 @@
 // app/blog/[slug]/page.tsx
-import { createServerClient } from '@/lib/supabase/serverClient';
+//import { createServerClient } from '@/lib/supabase/serverClient';
+import {createServerClient} from "@/lib/supabase/serverClient";
 
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from "remark-gfm";
