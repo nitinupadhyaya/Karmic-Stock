@@ -1,11 +1,28 @@
 
 import Link from "next/link";
-import Image from "next/image";
 import RelationshipsStory from "@/components/RelationshipsStory";
 import FeaturedSection from "@/components/FeaturedSection";
+import Image from "next/image";
 
 const WHATSAPP = "https://wa.me/919540964715";
 const YOUTUBE = "https://www.youtube.com/@TheRelationshipsLabs";
+
+/*
+  Add actual awards and recognitions here.
+  Keep this array empty until you have recognition to announce.
+  Do not publish placeholder awards.
+*/
+const recognitions = [
+  {
+    title: "Sarojini Naidu Award for Working Women",
+    organisation: "Asian Academy of Film & Television (AAFT), Noida",
+    year: "2026",
+    description:
+      "Our Co-Founder, Gurleen Khokhar, received the Sarojini Naidu Award in recognition of 15 years of dedicated work in counselling, research and advocacy for emotional wellbeing. The award was presented by Dr. Sandeep Marwah, Founder and President AAFT",
+    image: "/images/awards/award-2026.jpeg",
+    imageAlt: "Sarojini Naidu Award presented to Gurleen Khokhar",
+  },
+];
 
 const pillars = [
   {
@@ -13,7 +30,8 @@ const pillars = [
     t: "Counselling",
     d: "Sometimes, a little space to talk can make a difference. We offer confidential conversations about relationships, emotional wellbeing and life's difficult moments, with a qualified psychologist.",
     href: "/counselling",
-    cta: "Talk to someone",
+    cta: "Explore counselling",
+    featured: true,
   },
   {
     eyebrow: "02 · A space to reflect",
@@ -21,6 +39,7 @@ const pillars = [
     d: "Through essays, podcasts and books, we explore everyday human experiences, questions about relationships, and insights from Indian wisdom. Sometimes, a different perspective is all we need.",
     href: "/blog",
     cta: "Explore our writings",
+    featured: false,
   },
   {
     eyebrow: "03 · A space to make a difference",
@@ -28,6 +47,7 @@ const pillars = [
     d: "The world around us shapes how we live and feel. Through videos, community conversations and collective action, we explore the things that affect our shared wellbeing — from the air we breathe to the cities we call home.",
     href: YOUTUBE,
     cta: "Watch and get involved",
+    featured: false,
   },
 ];
 
@@ -35,7 +55,7 @@ export default function Home() {
   return (
     <main className="bg-[#FBF8F0] pt-32 text-neutral-800">
 
-      {/* Hero */}
+      {/* HERO */}
       <section className="mx-auto max-w-5xl px-8 pb-20 pt-16 md:pb-28 md:pt-20">
 
         <div className="mb-14 md:mb-20">
@@ -62,15 +82,19 @@ export default function Home() {
 
         <div className="max-w-3xl">
           <h2 className="font-serif text-4xl leading-tight text-[#77775E] md:text-6xl">
-            Breathe. Relate. Act.
+            A space to understand yourself and your relationships.
           </h2>
 
           <p className="mt-7 max-w-2xl text-lg leading-9 text-neutral-600 md:text-xl">
-            The way we relate to ourselves, to one another, and to the
-            world around us shapes the lives we live.
-            <br className="hidden md:block" />
-            {" "}We create spaces for understanding, reflection and
-            meaningful change.
+            Life brings difficult emotions, changing relationships and
+            moments when we aren't sure what to do next. The Relationships
+            Lab brings together counselling, psychology, Indian wisdom
+            and thoughtful conversations to help us find greater clarity
+            and connection.
+          </p>
+
+          <p className="mt-5 text-sm tracking-wide text-[#A5A88A]">
+            Breathe. Relate. Act.
           </p>
 
           <div className="mt-10 flex flex-wrap gap-3">
@@ -78,7 +102,7 @@ export default function Home() {
               href="/counselling"
               className="rounded-full bg-[#77775E] px-7 py-3.5 text-sm font-medium text-white transition hover:bg-[#65664F]"
             >
-              Talk to someone
+              Explore counselling
             </Link>
 
             <a
@@ -91,8 +115,8 @@ export default function Home() {
         </div>
       </section>
 
-      {/* What we do */}
-      <section className="mx-auto max-w-5xl px-8 pb-20">
+      {/* WHAT WE DO */}
+      <section className="mx-auto max-w-5xl px-8 pb-24">
         <div className="mb-12 max-w-2xl">
           <p className="text-sm tracking-wide text-[#A5A88A]">
             WHAT WE DO
@@ -107,7 +131,11 @@ export default function Home() {
           {pillars.map((p) => (
             <div
               key={p.t}
-              className="border-t border-[#D98273] pt-6"
+              className={`border-t pt-6 ${
+                p.featured
+                  ? "border-[#D98273] md:border-t-2"
+                  : "border-[#A5A88A]"
+              }`}
             >
               <p className="text-xs tracking-wide text-[#A5A88A]">
                 {p.eyebrow}
@@ -132,49 +160,104 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Featured work */}
-      <section id="latest">
-        <FeaturedSection />
-      </section>
-      
-      
-      {/* Relationships story */}
+      {/* OUR STORY */}
       <RelationshipsStory />
 
-      {/* Our philosophy */}
+      {/* LATEST FROM THE LAB */}
+      <section id="latest" className="scroll-mt-24">
+        <FeaturedSection />
+      </section>
+
+      {/* RECOGNITION & MILESTONES */}
+      {recognitions.length > 0 && (
+        <section className="mx-auto max-w-5xl px-8 py-16 md:py-20">
+          <div className="border-t border-[#A5A88A]/40 pt-10">
+            <div className="max-w-2xl">
+              <p className="text-sm tracking-wide text-[#A5A88A]">
+                RECOGNITION & MILESTONES
+              </p>
+
+              <h2 className="mt-4 font-serif text-3xl leading-snug text-[#77775E] md:text-4xl">
+                Encouragement along the way.
+              </h2>
+
+              <p className="mt-4 leading-8 text-neutral-600">
+                We are grateful for the people and organisations
+                who have recognised, encouraged and supported
+                the work of The Relationships Lab.
+              </p>
+            </div>
+            <div className="mt-10 grid gap-10 md:grid-cols-2">
+  {recognitions.map((item) => (
+    <article
+      key={`${item.title}-${item.year}`}
+      className="overflow-hidden rounded-2xl border border-[#A5A88A]/25 bg-white/60"
+    >
+      <div className="relative aspect-[16/10] bg-[#F4F0E5]">
+        <Image
+          src={item.image}
+          alt={item.imageAlt}
+          fill
+          className="object-contain p-4"
+          sizes="(max-width: 768px) 100vw, 50vw"
+        />
+      </div>
+
+      <div className="border-t border-[#A5A88A]/20 p-6">
+        <p className="text-xs tracking-wide text-[#A5A88A]">
+          {item.organisation} · {item.year}
+        </p>
+
+        <h3 className="mt-3 font-serif text-2xl text-[#77775E]">
+          {item.title}
+        </h3>
+
+        <p className="mt-3 leading-7 text-neutral-600">
+          {item.description}
+        </p>
+      </div>
+    </article>
+  ))}
+</div>
+          </div>
+        </section>
+      )}
+
+      {/* A WIDER PERSPECTIVE */}
       <section className="mx-auto max-w-5xl px-8 py-20 md:py-24">
         <div className="max-w-3xl">
+
           <p className="text-sm tracking-wide text-[#A5A88A]">
-            A THOUGHT THAT GUIDES US
+            A WIDER PERSPECTIVE
           </p>
 
           <h2 className="mt-5 font-serif text-3xl leading-snug text-[#77775E] md:text-5xl">
-            Wellbeing doesn't happen in isolation.
+            Our relationships extend beyond ourselves.
           </h2>
 
           <p className="mt-8 text-lg leading-9 text-neutral-600">
-            We often think of wellbeing as something that exists
-            entirely within us. But our surroundings matter, too.
-            The air we breathe, the spaces we inhabit, the
-            communities we belong to and the relationships we
-            nurture all shape our everyday experience.
+            The way we experience life is shaped not only by what
+            happens within us, but also by the people, places and
+            communities around us. Our relationships with one
+            another, with our surroundings and with the natural
+            world are all part of a larger picture of wellbeing.
           </p>
 
           <p className="mt-5 leading-8 text-neutral-600">
-            Research has increasingly explored the links between
-            long-term exposure to air pollution and mental health
-            challenges, including depression and anxiety. These
-            findings do not mean that pollution explains an
-            individual's suffering, or that environmental exposure
-            alone determines mental health. They remind us of
-            something important: our wellbeing is connected to
-            the world around us.
+            Consider the air we breathe. Research is increasingly
+            exploring how long-term exposure to air pollution may
+            be associated with mental health challenges, including
+            depression and anxiety. This does not mean that
+            environmental exposure explains an individual's
+            difficulties. It reminds us that our wellbeing does
+            not exist separately from the environment we inhabit.
           </p>
 
           <p className="mt-5 leading-8 text-neutral-600">
-            Caring for ourselves and caring for our shared
-            environment may be more closely connected than
-            we think.
+            This is why our work looks beyond individual
+            experiences. Alongside counselling and conversations,
+            we want to encourage awareness, curiosity and collective
+            action on issues that affect our shared wellbeing.
           </p>
 
           <div className="mt-8 border-l-2 border-[#D98273] pl-5">
@@ -204,6 +287,7 @@ export default function Home() {
           </div>
         </div>
 
+        {/* GENTLE NOTE */}
         <div className="mt-16 max-w-3xl rounded-2xl border border-[#A5A88A]/25 bg-[#F4F0E5] px-6 py-6">
           <p className="text-sm leading-7 text-neutral-600">
             <span className="font-medium text-[#77775E]">
@@ -220,7 +304,7 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Join the conversation */}
+      {/* FINAL INVITATION */}
       <section
         id="join"
         className="mx-auto max-w-5xl px-8 pb-24 pt-8"
@@ -246,17 +330,27 @@ export default function Home() {
             We'd be happy to hear from you.
           </p>
 
-          <a
-            href={WHATSAPP}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="mt-8 inline-block rounded-full bg-[#77775E] px-8 py-3.5 text-sm font-medium text-white transition hover:bg-[#65664F]"
-          >
-            Let's talk
-          </a>
+          <div className="mt-8 flex flex-wrap justify-center gap-3">
+            <Link
+              href="/counselling"
+              className="inline-block rounded-full bg-[#77775E] px-8 py-3.5 text-sm font-medium text-white transition hover:bg-[#65664F]"
+            >
+              Explore counselling
+            </Link>
+
+            <a
+              href={WHATSAPP}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-block rounded-full border border-[#A5A88A] px-8 py-3.5 text-sm font-medium text-[#77775E] transition hover:bg-[#A5A88A]/10"
+            >
+              Say hello on WhatsApp
+            </a>
+          </div>
         </div>
       </section>
 
     </main>
   );
 }
+
