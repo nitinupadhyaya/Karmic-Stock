@@ -22,7 +22,7 @@ const playfair = Playfair_Display({
 
 export const metadata = {
   title: {
-    default: 'The Relationshipsss Lab – Emotional clarity & communication support',
+    default: 'The Relationships Lab – Emotional clarity & communication support',
     template: '%s | The Relationships Lab',
   },
   description:

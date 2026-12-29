@@ -16,7 +16,7 @@ const BOOK = {
   blurb:
     "What happens when two timeless Indian texts enter into a dialogue with modern scientific thought? This book explores questions of consciousness, identity, action and the nature of reality through the Bhagavad Gita, the Vishnu Sahasranama and ideas from physics.",
   image: "/books/Vishnu-Gita-front-cover.png",
-  href: "/blog",
+  href: "https://amzn.in/d/04rROPKt",
 };
 
 const FEATURED_VIDEO = {
@@ -107,15 +107,16 @@ export default function FeaturedSection({
 
               <div className="mt-8 flex flex-wrap items-center gap-4">
                 <span className="rounded-full bg-[#77775E] px-6 py-3 text-sm font-medium text-white">
-                  Coming soon on Kindle
-                </span>
+                  
+              
 
                 <Link
                   href={BOOK.href}
-                  className="text-sm font-medium text-[#77775E] transition hover:text-[#D98273]"
+                  className="text-sm font-medium text-white transition hover:text-[#D98273]"
                 >
-                  Explore our writing →
+                  Available on Kindle
                 </Link>
+                </span>
               </div>
 
               <p className="mt-5 text-xs text-neutral-500">

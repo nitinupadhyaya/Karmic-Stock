@@ -29,13 +29,14 @@ const people = [
   },
   {
     name: 'Dr. Nitin Upadhyaya',
-    role: 'Emotional Learning Designer · Systems Designer · Educator',
+    role: 'Physicist · Educator',
     image: '/Nitin.jpeg',
     linkedin: 'https://www.linkedin.com/in/nitin-upadhyay-565797112/',
     paragraphs: [
-      'Nitin is interested in the structures that help us make sense of complexity. With over a decade of experience in higher education, teaching mathematics, physics and systems thinking, he explores how difficult ideas can be translated into clear, learnable frameworks.',
-      'At The Relationships Lab, he works on the learning architecture, reflection flows and technology that support the Lab’s work. His approach draws on classical Indian texts alongside modern cognitive and behavioural science.',
-      'He believes emotional understanding need not remain abstract. Like any meaningful area of learning, it can be explored, practised and gradually brought into everyday life — one small step at a time.',
+      'Nitin Upadhyaya (Ph.D., Leiden University; B.Tech., IIT Delhi) is a physicist, educator, and Co-Founder of The Relationships Lab',
+      'Having experienced his own share of lifes ups and downs, Nitin has come to believe that many of lifes challenges, whether in relationships, emotional well-being, or personal growth, can become opportunities for deeper understanding and transformation.',
+      'His journey has inspired him to explore how the insights of modern psychology can be meaningfully brought together with the timeless wisdom of Indian scriptures to help people navigate lifes complexities.',
+      'With over a decade of international research and teaching experience, he brings a spirit of curiosity and a scientific outlook to this exploration. Through his work at The Relationships Lab and his writing, he hopes to make these ancient and modern insights accessible, practical, and relevant to everyday life, helping people find greater clarity, build healthier relationships, and discover more fulfilling ways of living.',
     ],
   },
 ];
